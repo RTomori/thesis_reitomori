@@ -35,7 +35,7 @@ N :: 'N_' ::= {{ com negative type }}
     | bool :: :: bool
     | unit :: :: unit {{ com unit }}
     | N1 /\ N2 :: :: inter {{ tex [[N1]] \sqcap [[N2]] }} {{ com intersections }}
-    | N1 * N2 :: :: pair {{ tex [[N1]] \otimes [[N2]] }} {{ com product type }}
+    | N1 & N2 :: :: pair {{ tex [[N1]] \& [[N2]] }} {{ com product type }}
     | top :: :: top {{ tex \top }} {{ com top type }}
     | { l1 : N1 , .. , ln : Nn } :: :: rcd {{ com record }}
     | [ k1 : N1 , .. , kn : Nn ] :: :: variant {{ com variant }}

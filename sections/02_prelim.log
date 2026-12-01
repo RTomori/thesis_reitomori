@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025/nixos.org) (preloaded format=xelatex 1980.1.1)  25 NOV 2026 02:54
+This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025/nixos.org) (preloaded format=xelatex 1980.1.1)  27 NOV 2026 15:54
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -41,8 +41,8 @@ Missing character: There is no 究 ("7A76) in font nullfont!
 Missing character: There is no で ("3067) in font nullfont!
 Missing character: There is no 扱 ("6271) in font nullfont!
 Missing character: There is no う ("3046) in font nullfont!
-Missing character: There is no 言 ("8A00) in font nullfont!
-Missing character: There is no 語 ("8A9E) in font nullfont!
+Missing character: There is no 体 ("4F53) in font nullfont!
+Missing character: There is no 系 ("7CFB) in font nullfont!
 Missing character: There is no の ("306E) in font nullfont!
 Missing character: There is no 構 ("69CB) in font nullfont!
 Missing character: There is no 文 ("6587) in font nullfont!
@@ -64,8 +64,153 @@ Missing character: There is no 義 ("7FA9) in font nullfont!
 Missing character: There is no す ("3059) in font nullfont!
 Missing character: There is no る ("308B) in font nullfont!
 Missing character: There is no ． ("FF0E) in font nullfont!
+Missing character: There is no 体 ("4F53) in font nullfont!
+Missing character: There is no 系 ("7CFB) in font nullfont!
+Missing character: There is no は ("306F) in font nullfont!
+Missing character: There is no [ ("5B) in font nullfont!
+\citation{DBLP:conf/popl/DolanM17}
+./02_prelim.tex:2: Undefined control sequence.
+<write> ...: Citation `\@citeb ' on page \thepage 
+                                                  \space undefined\on@line .^^J
+l.2 ...付け規則を定義する．体系は\cite{DBLP:conf/popl/DolanM17}
+                                                  の同型再帰型が strictly positive ...
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+
+LaTeX Warning: Citation `DBLP:conf/popl/DolanM17' on page  undefined on input l
+ine 2.
+
+Missing character: There is no ] ("5D) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no 同 ("540C) in font nullfont!
+Missing character: There is no 型 ("578B) in font nullfont!
+Missing character: There is no 再 ("518D) in font nullfont!
+Missing character: There is no 帰 ("5E30) in font nullfont!
+Missing character: There is no 型 ("578B) in font nullfont!
+Missing character: There is no が ("304C) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no c ("63) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no l ("6C) in font nullfont!
+Missing character: There is no y ("79) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no v ("76) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no と ("3068) in font nullfont!
+Missing character: There is no な ("306A) in font nullfont!
+Missing character: There is no る ("308B) in font nullfont!
+Missing character: There is no よ ("3088) in font nullfont!
+Missing character: There is no う ("3046) in font nullfont!
+Missing character: There is no 制 ("5236) in font nullfont!
+Missing character: There is no 約 ("7D04) in font nullfont!
+Missing character: There is no し ("3057) in font nullfont!
+Missing character: There is no ， ("FF0C) in font nullfont!
+Missing character: There is no M ("4D) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no l ("6C) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no - ("2D) in font nullfont!
+Missing character: There is no M ("4D) in font nullfont!
+Missing character: There is no y ("79) in font nullfont!
+Missing character: There is no c ("63) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no f ("66) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no 計 ("8A08) in font nullfont!
+Missing character: There is no 算 ("7B97) in font nullfont!
+Missing character: There is no [ ("5B) in font nullfont!
+\citation{Myc84}
+./02_prelim.tex:2: Undefined control sequence.
+<write> ...: Citation `\@citeb ' on page \thepage 
+                                                  \space undefined\on@line .^^J
+l.2 ...tive となるよう制約し，Milner-Mycroft 計算\cite{Myc84}
+                                                  に由来する多相再帰的定義の型付け規則を加えたものである．
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+
+LaTeX Warning: Citation `Myc84' on page  undefined on input line 2.
+
+Missing character: There is no ] ("5D) in font nullfont!
+Missing character: There is no に ("306B) in font nullfont!
+Missing character: There is no 由 ("7531) in font nullfont!
+Missing character: There is no 来 ("6765) in font nullfont!
+Missing character: There is no す ("3059) in font nullfont!
+Missing character: There is no る ("308B) in font nullfont!
+Missing character: There is no 多 ("591A) in font nullfont!
+Missing character: There is no 相 ("76F8) in font nullfont!
+Missing character: There is no 再 ("518D) in font nullfont!
+Missing character: There is no 帰 ("5E30) in font nullfont!
+Missing character: There is no 的 ("7684) in font nullfont!
+Missing character: There is no 定 ("5B9A) in font nullfont!
+Missing character: There is no 義 ("7FA9) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no 型 ("578B) in font nullfont!
+Missing character: There is no 付 ("4ED8) in font nullfont!
+Missing character: There is no け ("3051) in font nullfont!
+Missing character: There is no 規 ("898F) in font nullfont!
+Missing character: There is no 則 ("5247) in font nullfont!
+Missing character: There is no を ("3092) in font nullfont!
+Missing character: There is no 加 ("52A0) in font nullfont!
+Missing character: There is no え ("3048) in font nullfont!
+Missing character: There is no た ("305F) in font nullfont!
+Missing character: There is no も ("3082) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no で ("3067) in font nullfont!
+Missing character: There is no あ ("3042) in font nullfont!
+Missing character: There is no る ("308B) in font nullfont!
+Missing character: There is no ． ("FF0E) in font nullfont!
+Missing character: There is no 型 ("578B) in font nullfont!
+Missing character: There is no 付 ("4ED8) in font nullfont!
+Missing character: There is no け ("3051) in font nullfont!
+Missing character: There is no 規 ("898F) in font nullfont!
+Missing character: There is no 則 ("5247) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no 表 ("8868) in font nullfont!
+Missing character: There is no 記 ("8A18) in font nullfont!
+Missing character: There is no は ("306F) in font nullfont!
+Missing character: There is no [ ("5B) in font nullfont!
+\citation{DBLP:conf/popl/DolanM17}
 ./02_prelim.tex:3: Undefined control sequence.
-l.3 \subsection
+<write> ...: Citation `\@citeb ' on page \thepage 
+                                                  \space undefined\on@line .^^J
+l.3 型付け規則の表記は\cite{DBLP:conf/popl/DolanM17}
+                                           に倣う．
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+
+LaTeX Warning: Citation `DBLP:conf/popl/DolanM17' on page  undefined on input l
+ine 3.
+
+Missing character: There is no ] ("5D) in font nullfont!
+Missing character: There is no に ("306B) in font nullfont!
+Missing character: There is no 倣 ("5023) in font nullfont!
+Missing character: There is no う ("3046) in font nullfont!
+Missing character: There is no ． ("FF0E) in font nullfont!
+./02_prelim.tex:4: Undefined control sequence.
+l.4 \subsection
                {構文}
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
@@ -75,6 +220,138 @@ and I'll forget about whatever was undefined.
 
 Missing character: There is no 構 ("69CB) in font nullfont!
 Missing character: There is no 文 ("6587) in font nullfont!
+Missing character: There is no 型 ("578B) in font nullfont!
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <7> on input line 5.
+LaTeX Font Info:    External font `cmex10' loaded for size
+(Font)              <5> on input line 5.
+Missing character: There is no は ("306F) in font nullfont!
+Missing character: There is no そ ("305D) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no 極 (U+6975) in font [lmroman10-bold]:mapping=tex-
+text;!
+Missing character: There is no 性 (U+6027) in font [lmroman10-bold]:mapping=tex-
+text;!
+Missing character: There is no に ("306B) in font nullfont!
+Missing character: There is no よ ("3088) in font nullfont!
+Missing character: There is no り ("308A) in font nullfont!
+Missing character: There is no ， ("FF0C) in font nullfont!
+Missing character: There is no 正 ("6B63) in font nullfont!
+Missing character: There is no 負 ("8CA0) in font nullfont!
+Missing character: There is no が ("304C) in font nullfont!
+Missing character: There is no 割 ("5272) in font nullfont!
+Missing character: There is no り ("308A) in font nullfont!
+Missing character: There is no 当 ("5F53) in font nullfont!
+Missing character: There is no て ("3066) in font nullfont!
+Missing character: There is no ら ("3089) in font nullfont!
+Missing character: There is no れ ("308C) in font nullfont!
+Missing character: There is no る ("308B) in font nullfont!
+Missing character: There is no ． ("FF0E) in font nullfont!
+Missing character: There is no 正 ("6B63) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no 型 ("578B) in font nullfont!
+Missing character: There is no お ("304A) in font nullfont!
+Missing character: There is no よ ("3088) in font nullfont!
+Missing character: There is no び ("3073) in font nullfont!
+Missing character: There is no 負 ("8CA0) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no 型 ("578B) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no 構 ("69CB) in font nullfont!
+Missing character: There is no 文 ("6587) in font nullfont!
+Missing character: There is no を ("3092) in font nullfont!
+Missing character: There is no 次 ("6B21) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no よ ("3088) in font nullfont!
+Missing character: There is no う ("3046) in font nullfont!
+Missing character: There is no に ("306B) in font nullfont!
+Missing character: There is no 帰 ("5E30) in font nullfont!
+Missing character: There is no 納 ("7D0D) in font nullfont!
+Missing character: There is no 的 ("7684) in font nullfont!
+Missing character: There is no に ("306B) in font nullfont!
+Missing character: There is no 定 ("5B9A) in font nullfont!
+Missing character: There is no め ("3081) in font nullfont!
+Missing character: There is no る ("308B) in font nullfont!
+Missing character: There is no ． ("FF0E) in font nullfont!
+
+./02_prelim.tex:6: LaTeX Error: Environment definition undefined.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.6 \begin{definition}
+                       [型の構文]
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+
+Missing character: There is no [ ("5B) in font nullfont!
+Missing character: There is no 型 ("578B) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no 構 ("69CB) in font nullfont!
+Missing character: There is no 文 ("6587) in font nullfont!
+Missing character: There is no ] ("5D) in font nullfont!
+Missing character: There is no 正 ("6B63) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no 型 ("578B) in font nullfont!
+Missing character: There is no ， ("FF0C) in font nullfont!
+Missing character: There is no 負 ("8CA0) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no 型 ("578B) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no 構 ("69CB) in font nullfont!
+Missing character: There is no 文 ("6587) in font nullfont!
+Missing character: There is no を ("3092) in font nullfont!
+Missing character: There is no ， ("FF0C) in font nullfont!
+Missing character: There is no 以 ("4EE5) in font nullfont!
+Missing character: There is no 下 ("4E0B) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no よ ("3088) in font nullfont!
+Missing character: There is no う ("3046) in font nullfont!
+Missing character: There is no に ("306B) in font nullfont!
+Missing character: There is no 帰 ("5E30) in font nullfont!
+Missing character: There is no 納 ("7D0D) in font nullfont!
+Missing character: There is no 的 ("7684) in font nullfont!
+Missing character: There is no に ("306B) in font nullfont!
+Missing character: There is no 定 ("5B9A) in font nullfont!
+Missing character: There is no 義 ("7FA9) in font nullfont!
+Missing character: There is no す ("3059) in font nullfont!
+Missing character: There is no る ("308B) in font nullfont!
+Missing character: There is no ． ("FF0E) in font nullfont!
+./02_prelim.tex:8: Undefined control sequence.
+l.8 \nonterms
+             {P}
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+Missing character: There is no P ("50) in font nullfont!
+./02_prelim.tex:9: Undefined control sequence.
+l.9 \nonterms
+             {N}
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+Missing character: There is no N ("4E) in font nullfont!
+
+./02_prelim.tex:10: LaTeX Error: \begin{document} ended by \end{definition}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.10 \end{definition}
+                     
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+
 Missing character: There is no 項 ("9805) in font nullfont!
 Missing character: There is no お ("304A) in font nullfont!
 Missing character: There is no よ ("3088) in font nullfont!
@@ -132,11 +409,11 @@ Missing character: There is no F ("46) in font nullfont!
 Missing character: There is no + ("2B) in font nullfont!
 Missing character: There is no [ ("5B) in font nullfont!
 \citation{gunter92}
-./02_prelim.tex:4: Undefined control sequence.
+./02_prelim.tex:11: Undefined control sequence.
 <write> ...: Citation `\@citeb ' on page \thepage 
                                                   \space undefined\on@line .^^J
-l.4 ...コード及びヴァリアントにより拡張した体系である PCF+\cite{gunter92}
-                                                  に基づく．
+l.11 ...ード及びヴァリアントにより拡張した体系である PCF+\cite{gunter92}
+                                                  に ADT と let 多相を加えたものである．
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
 misspelled it (e.g., `\hobx'), type `I' and the correct
@@ -144,23 +421,38 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-LaTeX Warning: Citation `gunter92' on page  undefined on input line 4.
+LaTeX Warning: Citation `gunter92' on page  undefined on input line 11.
 
 Missing character: There is no ] ("5D) in font nullfont!
 Missing character: There is no に ("306B) in font nullfont!
-Missing character: There is no 基 ("57FA) in font nullfont!
-Missing character: There is no づ ("3065) in font nullfont!
-Missing character: There is no く ("304F) in font nullfont!
+Missing character: There is no A ("41) in font nullfont!
+Missing character: There is no D ("44) in font nullfont!
+Missing character: There is no T ("54) in font nullfont!
+Missing character: There is no と ("3068) in font nullfont!
+Missing character: There is no l ("6C) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no 多 ("591A) in font nullfont!
+Missing character: There is no 相 ("76F8) in font nullfont!
+Missing character: There is no を ("3092) in font nullfont!
+Missing character: There is no 加 ("52A0) in font nullfont!
+Missing character: There is no え ("3048) in font nullfont!
+Missing character: There is no た ("305F) in font nullfont!
+Missing character: There is no も ("3082) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no で ("3067) in font nullfont!
+Missing character: There is no あ ("3042) in font nullfont!
+Missing character: There is no る ("308B) in font nullfont!
 Missing character: There is no ． ("FF0E) in font nullfont!
 
-./02_prelim.tex:6: LaTeX Error: Environment definition undefined.
+./02_prelim.tex:13: LaTeX Error: Environment definition undefined.
 
 See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.6 \begin{definition}
-                      [項の構文]
+l.13 \begin{definition}
+                       [項の構文]
 Your command was ignored.
 Type  I <command> <return>  to replace it with another command,
 or  <return>  to continue without it.
@@ -172,14 +464,13 @@ Missing character: There is no 構 ("69CB) in font nullfont!
 Missing character: There is no 文 ("6587) in font nullfont!
 Missing character: There is no ] ("5D) in font nullfont!
 Missing character: There is no 項 ("9805) in font nullfont!
-LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <7> on input line 7.
-LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <5> on input line 7.
 Missing character: There is no お ("304A) in font nullfont!
 Missing character: There is no よ ("3088) in font nullfont!
 Missing character: There is no び ("3073) in font nullfont!
-Missing character: There is no 型 ("578B) in font nullfont!
+Missing character: There is no パ ("30D1) in font nullfont!
+Missing character: There is no タ ("30BF) in font nullfont!
+Missing character: There is no ー ("30FC) in font nullfont!
+Missing character: There is no ン ("30F3) in font nullfont!
 Missing character: There is no を ("3092) in font nullfont!
 Missing character: There is no ， ("FF0C) in font nullfont!
 Missing character: There is no 以 ("4EE5) in font nullfont!
@@ -197,15 +488,509 @@ Missing character: There is no 義 ("7FA9) in font nullfont!
 Missing character: There is no す ("3059) in font nullfont!
 Missing character: There is no る ("308B) in font nullfont!
 Missing character: There is no ． ("FF0E) in font nullfont!
+./02_prelim.tex:15: Undefined control sequence.
+l.15 \nonterms
+              {t}
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
 
-./02_prelim.tex:8: LaTeX Error: \begin{document} ended by \end{definition}.
+Missing character: There is no t ("74) in font nullfont!
+./02_prelim.tex:16: Undefined control sequence.
+l.16 \nonterms
+              {p}
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+Missing character: There is no p ("70) in font nullfont!
+
+./02_prelim.tex:17: LaTeX Error: \begin{document} ended by \end{definition}.
 
 See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.8 \end{definition}
-                    
+l.17 \end{definition}
+                     
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+
+
+Overfull \hbox (20.0pt too wide) in paragraph at lines 1--18
+[]
+ []
+
+
+Overfull \hbox (5.43pt too wide) in paragraph at lines 1--18
+[]
+ []
+
+
+Overfull \hbox (5.43pt too wide) in paragraph at lines 1--18
+[]
+ []
+
+
+Overfull \hbox (5.43pt too wide) in paragraph at lines 1--18
+[]
+ []
+
+
+Overfull \hbox (11.10349pt too wide) in paragraph at lines 1--18
+\OML/cmm/m/it/10 ^^\$\TU/lmr/bx/n/10 極性
+ []
+
+
+Overfull \hbox (7.80904pt too wide) in paragraph at lines 1--18
+\OML/cmm/m/it/10 P$
+ []
+
+
+Overfull \hbox (9.12497pt too wide) in paragraph at lines 1--18
+\OML/cmm/m/it/10 N$
+ []
+
+
+Overfull \hbox (5.43pt too wide) in paragraph at lines 1--18
+[]
+ []
+
+
+Overfull \hbox (8.64236pt too wide) in paragraph at lines 1--18
+\OML/cmm/m/it/10 t$$p$
+ []
+
+
+./02_prelim.tex:19: LaTeX Error: Missing \begin{document}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.19 次
+      に，宣言的な型付け規則を定める．まず，単相的文脈$\Gamma$および typing を次のように定めよう．
+You're in trouble here.  Try typing  <return>  to proceed.
+If that doesn't work, type  X <return>  to quit.
+
+Missing character: There is no 次 ("6B21) in font nullfont!
+Missing character: There is no に ("306B) in font nullfont!
+Missing character: There is no ， ("FF0C) in font nullfont!
+Missing character: There is no 宣 ("5BA3) in font nullfont!
+Missing character: There is no 言 ("8A00) in font nullfont!
+Missing character: There is no 的 ("7684) in font nullfont!
+Missing character: There is no な ("306A) in font nullfont!
+Missing character: There is no 型 ("578B) in font nullfont!
+Missing character: There is no 付 ("4ED8) in font nullfont!
+Missing character: There is no け ("3051) in font nullfont!
+Missing character: There is no 規 ("898F) in font nullfont!
+Missing character: There is no 則 ("5247) in font nullfont!
+Missing character: There is no を ("3092) in font nullfont!
+Missing character: There is no 定 ("5B9A) in font nullfont!
+Missing character: There is no め ("3081) in font nullfont!
+Missing character: There is no る ("308B) in font nullfont!
+Missing character: There is no ． ("FF0E) in font nullfont!
+Missing character: There is no ま ("307E) in font nullfont!
+Missing character: There is no ず ("305A) in font nullfont!
+Missing character: There is no ， ("FF0C) in font nullfont!
+Missing character: There is no 単 ("5358) in font nullfont!
+Missing character: There is no 相 ("76F8) in font nullfont!
+Missing character: There is no 的 ("7684) in font nullfont!
+Missing character: There is no 文 ("6587) in font nullfont!
+Missing character: There is no 脈 ("8108) in font nullfont!
+Missing character: There is no お ("304A) in font nullfont!
+Missing character: There is no よ ("3088) in font nullfont!
+Missing character: There is no び ("3073) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no y ("79) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no g ("67) in font nullfont!
+Missing character: There is no を ("3092) in font nullfont!
+Missing character: There is no 次 ("6B21) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no よ ("3088) in font nullfont!
+Missing character: There is no う ("3046) in font nullfont!
+Missing character: There is no に ("306B) in font nullfont!
+Missing character: There is no 定 ("5B9A) in font nullfont!
+Missing character: There is no め ("3081) in font nullfont!
+Missing character: There is no よ ("3088) in font nullfont!
+Missing character: There is no う ("3046) in font nullfont!
+Missing character: There is no ． ("FF0E) in font nullfont!
+
+./02_prelim.tex:20: LaTeX Error: Environment definition undefined.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.20 \begin{definition}
+                       [単相的文脈]
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+
+Missing character: There is no [ ("5B) in font nullfont!
+Missing character: There is no 単 ("5358) in font nullfont!
+Missing character: There is no 相 ("76F8) in font nullfont!
+Missing character: There is no 的 ("7684) in font nullfont!
+Missing character: There is no 文 ("6587) in font nullfont!
+Missing character: There is no 脈 ("8108) in font nullfont!
+Missing character: There is no ] ("5D) in font nullfont!
+Missing character: There is no 単 ("5358) in font nullfont!
+Missing character: There is no 相 ("76F8) in font nullfont!
+Missing character: There is no 的 ("7684) in font nullfont!
+Missing character: There is no 文 ("6587) in font nullfont!
+Missing character: There is no 脈 ("8108) in font nullfont!
+Missing character: There is no と ("3068) in font nullfont!
+Missing character: There is no は ("306F) in font nullfont!
+Missing character: There is no ， ("FF0C) in font nullfont!
+Missing character: There is no 変 ("5909) in font nullfont!
+Missing character: There is no 数 ("6570) in font nullfont!
+Missing character: There is no か ("304B) in font nullfont!
+Missing character: There is no ら ("3089) in font nullfont!
+Missing character: There is no 型 ("578B) in font nullfont!
+Missing character: There is no へ ("3078) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no 有 ("6709) in font nullfont!
+Missing character: There is no 限 ("9650) in font nullfont!
+Missing character: There is no 写 ("5199) in font nullfont!
+Missing character: There is no 像 ("50CF) in font nullfont!
+Missing character: There is no で ("3067) in font nullfont!
+Missing character: There is no あ ("3042) in font nullfont!
+Missing character: There is no る ("308B) in font nullfont!
+Missing character: There is no : ("3A) in font nullfont!
+./02_prelim.tex:22: Undefined control sequence.
+l.22 \nonterms
+              {D}
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+Missing character: There is no D ("44) in font nullfont!
+
+./02_prelim.tex:23: LaTeX Error: \begin{document} ended by \end{definition}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.23 \end{definition}
+                     
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+
+
+./02_prelim.tex:24: LaTeX Error: Environment definition undefined.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.24 \begin{definition}
+                       [Typing]
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+
+Missing character: There is no [ ("5B) in font nullfont!
+Missing character: There is no T ("54) in font nullfont!
+Missing character: There is no y ("79) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no g ("67) in font nullfont!
+Missing character: There is no ] ("5D) in font nullfont!
+Missing character: There is no T ("54) in font nullfont!
+Missing character: There is no y ("79) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no g ("67) in font nullfont!
+Missing character: There is no と ("3068) in font nullfont!
+Missing character: There is no は ("306F) in font nullfont!
+Missing character: There is no ， ("FF0C) in font nullfont!
+Missing character: There is no 単 ("5358) in font nullfont!
+Missing character: There is no 相 ("76F8) in font nullfont!
+Missing character: There is no 的 ("7684) in font nullfont!
+Missing character: There is no 文 ("6587) in font nullfont!
+Missing character: There is no 脈 ("8108) in font nullfont!
+Missing character: There is no と ("3068) in font nullfont!
+Missing character: There is no 型 ("578B) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no 組 ("7D44) in font nullfont!
+Missing character: There is no で ("3067) in font nullfont!
+Missing character: There is no あ ("3042) in font nullfont!
+Missing character: There is no る ("308B) in font nullfont!
+Missing character: There is no : ("3A) in font nullfont!
+./02_prelim.tex:26: Undefined control sequence.
+l.26 \nonterms
+              {Tau}
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+Missing character: There is no T ("54) in font nullfont!
+Missing character: There is no a ("61) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+
+./02_prelim.tex:27: LaTeX Error: \begin{document} ended by \end{definition}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.27 \end{definition}
+                     
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+
+
+./02_prelim.tex:28: LaTeX Error: Environment definition undefined.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.28 \begin{definition}
+                       [多相的文脈]
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+
+Missing character: There is no [ ("5B) in font nullfont!
+Missing character: There is no 多 ("591A) in font nullfont!
+Missing character: There is no 相 ("76F8) in font nullfont!
+Missing character: There is no 的 ("7684) in font nullfont!
+Missing character: There is no 文 ("6587) in font nullfont!
+Missing character: There is no 脈 ("8108) in font nullfont!
+Missing character: There is no ] ("5D) in font nullfont!
+Missing character: There is no 多 ("591A) in font nullfont!
+Missing character: There is no 相 ("76F8) in font nullfont!
+Missing character: There is no 的 ("7684) in font nullfont!
+Missing character: There is no 文 ("6587) in font nullfont!
+Missing character: There is no 脈 ("8108) in font nullfont!
+Missing character: There is no は ("306F) in font nullfont!
+Missing character: There is no l ("6C) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no - ("2D) in font nullfont!
+Missing character: There is no b ("62) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no d ("64) in font nullfont!
+Missing character: There is no な ("306A) in font nullfont!
+Missing character: There is no 変 ("5909) in font nullfont!
+Missing character: There is no 数 ("6570) in font nullfont!
+Missing character: There is no か ("304B) in font nullfont!
+Missing character: There is no ら ("3089) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no y ("79) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no g ("67) in font nullfont!
+Missing character: There is no へ ("3078) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no 有 ("6709) in font nullfont!
+Missing character: There is no 限 ("9650) in font nullfont!
+Missing character: There is no 写 ("5199) in font nullfont!
+Missing character: There is no 像 ("50CF) in font nullfont!
+Missing character: There is no で ("3067) in font nullfont!
+Missing character: There is no あ ("3042) in font nullfont!
+Missing character: There is no る ("308B) in font nullfont!
+Missing character: There is no : ("3A) in font nullfont!
+./02_prelim.tex:30: Undefined control sequence.
+l.30 \nonterms
+              {ctx}
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+Missing character: There is no c ("63) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no x ("78) in font nullfont!
+
+./02_prelim.tex:31: LaTeX Error: \begin{document} ended by \end{definition}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.31 \end{definition}
+                     
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+
+Missing character: There is no こ ("3053) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no も ("3082) in font nullfont!
+Missing character: There is no と ("3068) in font nullfont!
+Missing character: There is no で ("3067) in font nullfont!
+Missing character: There is no ， ("FF0C) in font nullfont!
+Missing character: There is no 項 ("9805) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no 型 ("578B) in font nullfont!
+Missing character: There is no 付 ("4ED8) in font nullfont!
+Missing character: There is no け ("3051) in font nullfont!
+Missing character: There is no を ("3092) in font nullfont!
+Missing character: There is no 以 ("4EE5) in font nullfont!
+Missing character: There is no 下 ("4E0B) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no よ ("3088) in font nullfont!
+Missing character: There is no う ("3046) in font nullfont!
+Missing character: There is no に ("306B) in font nullfont!
+Missing character: There is no 定 ("5B9A) in font nullfont!
+Missing character: There is no め ("3081) in font nullfont!
+Missing character: There is no る ("308B) in font nullfont!
+Missing character: There is no ． ("FF0E) in font nullfont!
+
+./02_prelim.tex:33: LaTeX Error: Environment figure undefined.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.33 \begin{figure}
+                   [H]
+Your command was ignored.
+Type  I <command> <return>  to replace it with another command,
+or  <return>  to continue without it.
+
+Missing character: There is no [ ("5B) in font nullfont!
+Missing character: There is no H ("48) in font nullfont!
+Missing character: There is no ] ("5D) in font nullfont!
+./02_prelim.tex:34: Undefined control sequence.
+l.34 \drules
+            [T] {$\Pi \Vdash t : \tau$} {} {Var-Mono, Var-Poly, Abs, App, Le...
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+Missing character: There is no [ ("5B) in font nullfont!
+Missing character: There is no T ("54) in font nullfont!
+Missing character: There is no ] ("5D) in font nullfont!
+./02_prelim.tex:34: Undefined control sequence.
+l.34 \drules[T] {$\Pi \Vdash
+                             t : \tau$} {} {Var-Mono, Var-Poly, Abs, App, Le...
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+Missing character: There is no V ("56) in font nullfont!
+Missing character: There is no a ("61) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no - ("2D) in font nullfont!
+Missing character: There is no M ("4D) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no , ("2C) in font nullfont!
+Missing character: There is no V ("56) in font nullfont!
+Missing character: There is no a ("61) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no - ("2D) in font nullfont!
+Missing character: There is no P ("50) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no l ("6C) in font nullfont!
+Missing character: There is no y ("79) in font nullfont!
+Missing character: There is no , ("2C) in font nullfont!
+Missing character: There is no A ("41) in font nullfont!
+Missing character: There is no b ("62) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no , ("2C) in font nullfont!
+Missing character: There is no A ("41) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no p ("70) in font nullfont!
+Missing character: There is no , ("2C) in font nullfont!
+Missing character: There is no L ("4C) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no , ("2C) in font nullfont!
+Missing character: There is no C ("43) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no s ("73) in font nullfont!
+Missing character: There is no , ("2C) in font nullfont!
+Missing character: There is no P ("50) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no j ("6A) in font nullfont!
+Missing character: There is no , ("2C) in font nullfont!
+Missing character: There is no V ("56) in font nullfont!
+Missing character: There is no a ("61) in font nullfont!
+Missing character: There is no r ("72) in font nullfont!
+Missing character: There is no i ("69) in font nullfont!
+Missing character: There is no a ("61) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no t ("74) in font nullfont!
+Missing character: There is no , ("2C) in font nullfont!
+Missing character: There is no S ("53) in font nullfont!
+Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no b ("62) in font nullfont!
+Missing character: There is no , ("2C) in font nullfont!
+Missing character: There is no R ("52) in font nullfont!
+Missing character: There is no e ("65) in font nullfont!
+Missing character: There is no c ("63) in font nullfont!
+Missing character: There is no - ("2D) in font nullfont!
+Missing character: There is no M ("4D) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+Missing character: There is no n ("6E) in font nullfont!
+Missing character: There is no o ("6F) in font nullfont!
+
+./02_prelim.tex:35: LaTeX Error: \caption outside float.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.35 \caption
+             {項の型付け規則(一部抜粋)}
+You're in trouble here.  Try typing  <return>  to proceed.
+If that doesn't work, type  X <return>  to quit.
+
+Missing character: There is no 項 ("9805) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no 型 ("578B) in font nullfont!
+Missing character: There is no 付 ("4ED8) in font nullfont!
+Missing character: There is no け ("3051) in font nullfont!
+Missing character: There is no 規 ("898F) in font nullfont!
+Missing character: There is no 則 ("5247) in font nullfont!
+Missing character: There is no ( ("28) in font nullfont!
+Missing character: There is no 一 ("4E00) in font nullfont!
+Missing character: There is no 部 ("90E8) in font nullfont!
+Missing character: There is no 抜 ("629C) in font nullfont!
+Missing character: There is no 粋 ("7C8B) in font nullfont!
+Missing character: There is no ) ("29) in font nullfont!
+
+./02_prelim.tex:36: LaTeX Error: \begin{document} ended by \end{figure}.
+
+See the LaTeX manual or LaTeX Companion for explanation.
+Type  H <return>  for immediate help.
+ ...                                              
+                                                  
+l.36 \end{figure}
+                 
 Your command was ignored.
 Type  I <command> <return>  to replace it with another command,
 or  <return>  to continue without it.
@@ -218,11 +1003,11 @@ or  <return>  to continue without it.
 
  
 Here is how much of TeX's memory you used:
- 25 strings out of 468176
- 544 string characters out of 5407950
+ 28 strings out of 468176
+ 609 string characters out of 5407950
  426408 words of memory out of 5000000
- 28843 multiletter control sequences out of 15000+600000
+ 28846 multiletter control sequences out of 15000+600000
  627737 words of font info for 42 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 19i,2n,31p,136b,102s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 19i,2n,31p,217b,102s stack positions out of 10000i,1000n,20000p,200000b,200000s
 No pages of output.
