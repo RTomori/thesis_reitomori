@@ -1,71 +1,185 @@
 \section{はじめに}
-本研究では，部分型多相と多相再帰的な定義の型推論機能の相互作用を，その型付け能力から明らかにすることを目的とする．このセクションでは，その議論に必要ないくつかの前提を概説する．
-
+\section{背景}
 \subsection{部分型多相のもとでの型推論}
 パラメタ多相と部分型多相を併せ持つプログラミング言語は Java や Scala などが知られ，広く用いられている．しかしながら，一般の状況において，部分型多相のもとでの型推論を実現した実用的な言語は知られていない\footnote{Pretnar らの Eff 言語\cite{DBLP:journals/corr/abs-1203-1539}などでは，effect に限って部分型に関する推論を行なっている．}．
 
-その原因の一つは，パラメタ多相の型推論で用いられる単一化にある．単一化は型変数を一様に置換することで等式制約を解消するので，とりわけ型変数を抑える部分型制約を正しく解消できない．そのため，部分型多相とパラメタ多相を併せ持つ体系に対して提案された型推論アルゴリズムの殆どは，Pottier の研究\cite{pottier1998type}に代表されるように型変数に対する部分型制約を型の中に残す方針を取ってきた．しかしながら，既存の研究にはいくつかの欠点がある．以下，主要な 2 つの問題点を示す．
+その原因の一つは，パラメタ多相の型推論で用いられる単一化にある．単一化は型変数を一様に置換する代入を行なうことで等式制約を解消するので，とりわけ型変数を抑える部分型制約を正しく解消できない．そのため，部分型多相とパラメタ多相を併せ持つ体系に対して提案された型推論アルゴリズムの殆どは，Pottier の研究\cite{pottier1998type}に代表されるように型変数に対する部分型制約を型の中に残す，いわゆる\textbf{制約付き型}(\emph{constrained type})を用いる方針を取ってきた．しかしながら，既存の研究にはいくつかの欠点がある．以下，主要な 2 つの問題点を示す．
 
-一つには，推論された型の複雑さが挙げられる．一般に部分型制約による型強制は型検査の任意の時点で行なえるが，型推論を決定可能にするために部分型制約は函数適用などが起こる場合に生成される．そのため，入り組んだプログラムほど型に付随した制約は複雑になる．プログラマにとって巨大な制約付き型の意味を即座に理解することは容易ではない．そこで，制約の入出力に対する寄与を見ることで制約をより簡単なものに書き換える方法が提案されてきた(e.g.\cite{DBLP:journals/iandc/Pottier01})．しかしながら，たとえこれらのヒューリスティクスで制約を簡単なものに出来たとしても，等価な制約のうち最小のものを出力できるとは限らない．それは，制約の簡単化が決定可能か知られておらず，PSPACE-hard であると予想される non-structural subtyping entailment(以下 NSSE)という問題を解くことを意味するためである\footnote{限定的なケースにおいては進展が見られている．\cite{heng26}らは，2026 年 10 月に$\bot$, $\top$および各引数が任意の variance を持つ有限の arity の単一の型構築子のもとでの NSSE の決定可能性を示したとする論文を発表した．}．
+一点目には，推論された型の複雑さが挙げられる．部分型制約による型強制は型検査の任意の時点で行なえるが，型推論を決定可能にするために実装上は函数適用などが起こる箇所で適用される．そのため，入り組んだプログラムほど型に付随した制約は複雑になる．プログラマにとって巨大な制約付き型の意味を即座に理解することは容易ではない．そこで，制約の入出力に対する寄与を見ることで，制約をより簡単なものに書き換える方法が提案されてきた(e.g.\cite{DBLP:journals/iandc/Pottier01})．しかしながら，たとえこれらのヒューリスティクスで制約を簡単なものに出来たとしても，等価な制約のうち最小のものを出力できるとは限らない．さらに，与えられた 2 つの制約たちが等価であることを確かめるには，一般に PSPACE 困難であり，決定可能かが知られていない non-structural subtyping entailment(NSSE)と呼ばれる問題を解く必要がある．
+\footnote{限定的なケースにおいては進展が見られている．\cite{heng26}らは，2026 年 10 月に$\bot$, $\top$および各引数が任意の variance を持つ有限の arity の単一の型構築子のもとでの NSSE の決定可能性を示したとする論文を発表した．}．
 
-加えて，部分型を持つ既存の体系，とりわけ交差型と合併型を持つ体系のうちいくつかでは，たとえばレコード型$\tau_l$と函数型$\tau_f$の交わりが最小型$\bot$によってのみ inhabit されるといったように，ad-hoc な順序を定めていた．このような順序の問題点は，部分型順序からたとえば$\tau_l \sqcap \tau_f \leq \tt{bool}$が誘導されることにある．仮にレコードと函数の両方として振る舞う項$t$を言語に加えた場合\footnote{Python にはこのような項が存在し，callable object と呼ばれている．}，$t$は$\tt{bool}$型としても使えることになり，言語の健全性が壊れてしまう．この欠陥は，型のなす前順序が適切に定められていないことに起因する．
+二点目に，部分型を持つ既存の体系，とりわけ交差型と合併型を持つ体系のうちいくつかでは，たとえばレコード型$\tau_l$と函数型$\tau_f$の交わりが最小型$\bot$によってのみ inhabit されるといったように，ad-hoc な順序を定めていた．このような順序の問題点は，部分型順序からたとえば$\tau_l \sqcap \tau_f \leq \tt{bool}$が誘導されることにある．仮にレコードと函数の両方として振る舞う項$t$を言語に加えた場合\footnote{Python にはこのような項が存在し，callable object と呼ばれている．}，$t$は$\tt{bool}$型としても使えることになり，言語の健全性が壊れてしまう．この欠陥は，型のなす前順序が適切に定められていないことに起因する．他にも，新たな型，たとえば$\top$や$\bot$，ないしは全称型を加えた際，部分型の判定さえ困難になる(e.g. \cite{pie92})ことが知られている
 
-以上 2 つの問題点を解消することに成功したのが， Dolan によって提案された体系 である MLsub\cite{DBLP:conf/popl/DolanM17}\cite{dolan2017}である．Dolan のアイデアは，
-型の構文を型構成子に対応する函手の直和のなす分配束上の始代数として定め，さらに部分型制約の解消が可能で，正規言語と対応する型のサブセット(以下，これを\textbf{極性化された型}(\emph{polarized type/polar type})という)の上でのみ型推論を行なうというものである．これにより，次の利点を得る:
+以上 2 つの問題点を解消することに成功したのが， Dolan によって提案された体系 である MLsub\cite{DBLP:conf/popl/DolanM17}\cite{dolan2017}である．Dolan のアイデアの骨子は，
+型の代数を型構成子に対応する函手の直和のなす分配束上の始代数として定め，さらに，型推論を行なうのは部分型制約の解消が可能で，正規言語と対応する型のサブセット(以下，これを\textbf{極性化された型}(\emph{polarised type/polar type})という)の上に限るというものである\footnote{polarity の意味は分野によって異なる．たとえば，証明論のコミュニティでは polarity は論理結合子の導入則の可逆性に対して定義される．証明論的な polarity の意義については\cite{girard2011}, Part IV を，線型論理や直観主義論理における証明探索への応用については\cite{10.1093/logcom/2.3.297}\cite{LIANG20094747}を見よ．証明論的な polarity と部分型における polarity の関係は後述する．}．このアイデアのもとで型推論アルゴリズムを構成すると，次の利点を得る:
 \begin{itemize}
 \item 正規言語上の操作を型にまつわる操作に転用できる．とりわけ，型の最小化はオートマトンの最小化に，型同士の包摂関係の判定は対応するオートマトンの間の模倣関係の決定にそれぞれ帰着される．
-\item 異なる型構成子同士，たとえば矢印型とレコード型の「交わり」は構成できなくなるので，上記の不健全性は回避される．さらに，型の代数の initiality から，既存の型の構文が壊れない限り，新たな型を加えても既存の型上の順序が壊れないことが保証される．
+\item 異なる型構成子同士，たとえば矢印型とレコード型の「交わり」に属する型は存在しないので，上記の不健全性は回避される．さらに，型の代数の initiality から，既存の型の構文が壊れない限り，新たな型を加えても既存の型上の順序が壊れないことが保証される．
 \end{itemize}
-とりわけ，制約付き型の単純化などで出現した entailment の問題は Dolan の体系では解消される．さらに，\S\ref{sec:defn}で示すように，少なくとも本論文で扱う範囲において型推論問題は polarized type の範囲で十分となる．しかしながら，型を分配束上で定義したことにより，\S\ref{subsubsec:rectype-and-subtyping}に示すようないくつかの問題が生じる．
+とりわけ，制約付き型の単純化などで出現した entailment の問題はオートマトン間の模倣関係の決定に還元されるので，制約が陽に現れない Dolan の体系では解消される．さらに，\S\ref{sec:defn}で示すように，少なくとも本論文で扱う範囲において型推論問題は polarised type の範囲で十分となる．しかしながら，型を分配束上で定義したことにより，\S\ref{subsubsec:rectype-and-subtyping}に示すようないくつかの問題が生じる．
 \subsubsection{部分型の存在のもとでの再帰型}
 \label{subsubsec:rectype-and-subtyping}
 
-帰納的データ型，より一般に再帰的データ型は，リストや種々の木構造，ドメイン固有言語の構文の定義をはじめとして，至る所で用いられる重要な言語機能である．
+帰納的データ型，より一般に再帰型は，リスト，ドメイン固有言語の構文の定義をはじめとする種々の木構造を定義するために至る所で用いられる重要な言語機能である．再帰型の表現としては，\textbf{同型再帰型}(\emph{iso-recursive type})と\textbf{同値再帰型}(\emph{equi-recursive type})の二通りが存在する．同型再帰においては再帰型とその展開は互いに可逆な関数${\tt fold, unfold}$の定める同型によって同一視される一方，同値再帰においては構文的に同一視される．図式的には図\ref{fig:iso-vs-equi}のように表わされる．
+\begin{figure}[H]
+\centering
+\begin{subfigure}[b]{.5\textwidth}
+\centering
+\begin{tikzcd}
+\mu\alpha.\tau \arrow[r, bend left=50, "{\tt unfold}"{name=F}]
+&\tau\left[\mu\alpha.\tau/\alpha\right]\arrow[l, bend left=50, "{\tt fold}"{name=U}]
+\arrow[phantom, from=F, to=U, "\cong"]
+\end{tikzcd}
+\caption{同型再帰型．}
+\label{fig:iso}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{.5\textwidth}
+\centering
+\begin{tikzcd}
+\mu\alpha.\tau \equiv\tau\left[\mu\alpha.\tau/\alpha\right]
+\end{tikzcd}
+\caption{同値再帰型．}
+\label{fig:equi}
+\end{subfigure}
+\caption{同型再帰型と同値再帰型の違い．}
+\label{fig:iso-vs-equi}
+\end{figure}
+ただし，$\tau\left[\mu\alpha.\tau/\alpha\right]$は再帰型$\mu\alpha.\tau$を一度展開した型式で，$\equiv$は構文的な等しさを表わす．これは，同型再帰型では再帰型の導入と除去がそれぞれ${\tt unfold}$と${\tt fold}$がプログラム中に明示的に出現することで起こる一方，同値再帰では暗黙に起こることを意味する．
+
 通常の Hindley-Milner においては，再帰型を実現するためにどちらの方法を使うかは principality と直交する\cite{PoRe05}ので，どちらによって再帰型をサポートするかは言語設計者に委ねられている．
 
 しかしながら，とりわけ$\bot$，$\top$型や width subtyping のいずれかを伴う部分型多相の場合，同型再帰のみを許すことは principality の喪失をもたらす\footnote{$\top$型の存在のもとで型付け可能だが有限の主要型を持たない項として$\tt{
 let\ rec\ f\ =\ \lambda x.\lambda k. if\ k(f\ x)\ then\ true\ else\ false}$
-，レコードの width subtyping が許されるもとで型付け可能だが有限の主要型を持たない項として
-$\tt{let\ rec\ f\ =\ \lambda x. x \{l = f\}}$が挙げられる．ヴァリアントについてはレコードの例の再帰的定義の本体を$\tt{\lambda x.x(l\ f)}$に置き換えれば得られる．}．$\bot$型のもとでの例を例\ref{ex:principality-loss}に示す．
+，レコードおよびヴァリアントの width subtyping が許されるもとで型付け可能だが有限の主要型を持たない項として，それぞれ
+$\tt{let\ rec\ f\ =\ \lambda x. x \{l = f\}}, \tt{let\ rec\ f\ = \ \lambda x. x (l\ f)}$が挙げられる．}．$\bot$型のもとでの例を例\ref{ex:principality-loss}に示す．
 \begin{example}[同型再帰なしでは主要性を失う項の例\cite{dolan2017}]\label{ex:principality-loss}
 項$f$を，\begin{lstlisting}
     let rec f = fun g -> f (g false)
 \end{lstlisting}
 のように定める．最小型$\bot$が存在するもとでは，$f$は型$(\tt{bool} \to \bot) \to \bot, (\tt{bool} \to \tt{bool} \to \bot) \to \bot, \ldots$により型付け可能だが，主要型は同値再帰型を許した場合にのみ得られる$(\mu \alpha . \tt{bool} \to \alpha) \to \bot$に限られ，有限な主要型は存在しない．
-
-実際，ある$n \in \mathbb{N}$が存在し，$f$の主要型が$\tau_p = \underbrace{(\tt{bool} \to \tt{bool} \to \ldots \to \bot)}_{\text{depth}\ n + 1} \to \bot$で与えられるとする．このとき，任意の型$\tau$に対して$\Vdash f : \tau \Rightarrow \tau_p \leq^{\forall} \tau$が必要．
-とくに$f$は$\tau = \underbrace{(\tt{bool}\to\ldots\to \tt{bool}  \to \bot)}_{\text{depth}\ n+2} \to \bot$で型付け可能である．$\tau_p$の主要性および部分型関係に関する逆転補題から，最終的に$\tt{bool} \to \bot \leq^\forall \bot$が必要となり，$\bot$の最小性に矛盾する．
-
 \end{example}
 
-したがって，部分型の順序が分配束から誘導されるとき，principality の維持のためには同値再帰型が不可欠となる．しかしながら，同値再帰型の導入を許すと，任意の純粋$\lambda$計算の項が型付け可能となる．これは再帰型により領域方程式$D \simeq D \to D$の非自明な解が表現可能であることから従う\footnote{$\mu \alpha . \alpha \to \alpha$およびその類似物を考えよ．}．$Y$コンビネータ及びデータ型の Church encoding を用いれば任意の PCF 項をエンコードした純粋$\lambda$項が構成できるので，型付け問題は自明化する．na\"ive に同値再帰型を許すことは，型付け能力の評価という我々の目的に似わない．
+したがって，部分型の順序が有界な分配束から誘導されるとき，principality の維持のためには同値再帰型が不可欠となる．しかしながら，同値再帰型の導入を許すと，任意の純粋$\lambda$計算の項が型付け可能となる．これは再帰型により領域方程式$D \simeq D \to D$の非自明な解，つまり型無し$\lambda$計算のモデルが表現可能であることから従う\footnote{$\mu \alpha . \alpha \to \alpha$およびその類似物を考えよ．}．これは，型付け問題が自明化することを意味する．na\"ive に同値再帰型を許すことは，型付け能力の評価という我々の目的に似わない．
 
-次節で述べるが，決定可能な範囲で多相再帰的定義を型付けるためには体系の principality を保つ必要がある．素性の悪い項の型付け可能性を排除しつつ，principality を保つためには相互排他的でないいくつかの選択肢が存在する:
+次節で述べるが，決定可能な範囲で多相再帰的定義を型付けるためには体系の principality を保つ必要がある．素性の悪い項の型付け可能性を排除しつつ，principality を保つためにはいくつかの選択肢が存在する:
 \begin{enumerate}
 \item structural subtyping のみを許す方法．
 \item 型の順序を特徴付ける代数的構造の変更．
 \item 再帰型の制限．
 \end{enumerate}
-1 つめの選択肢のもとでは，部分型関係は$\tt{int} \leq \tt{float}$のように型パラメタの出現しない基底型の間にのみ定まる．このもとでの型推論は，Mitchell の研究\cite{Mitchell_1991}などにより単一化を用いれば十分であることが分かっている．そこで，残り 2 つの候補を検討することにしよう．
+1 つめの選択肢のもとでは，部分型関係は$\tt{int} \leq \tt{float}$のように型パラメタの出現しない基底型の間にのみ定まる．このもとでの型推論は，Mitchell の研究\cite{Mitchell_1991}などにより単一化を用いれば十分であることが分かっている．これは，我々の興味あるところではない．そこで，残り 2 つの候補を検討することにしよう．
 
-\textbf{型の代数の変更}．上記の体系において，同値再帰型を除いた場合に principality が損なわれる原因は$\bot$および$\top$型の存在であった．型のなす束から$\top$および$\bot$を取り除き，残りの項同士の順序を保つ構造は自然な選択肢だろう．
-このような代数的構造は\textbf{擬束}(\emph{pseudolattice})と呼ばれる．
+\textbf{型の代数の変更}．上記の体系において，同値再帰型を除いた場合に principality が損なわれる原因は$\bot$および$\top$型，および width subtyping の存在であった．型のなす束から$\top$および$\bot$を取り除き，残りの項同士の順序を保つ構造は自然な選択肢だろう．後に，この制限は主要型付けの推論に影響せず，さらに得られる体系から一般再帰を除いたものは強正規化可能であることを示す．
 
 \textbf{再帰型の制限}．
-再帰型，より一般に inductive datatype は，帰納的に定義された述語を特徴付けるために古くから定理証明系で用いられてきた．しかしながら，無制限に再帰型を許容した場合，定理証明系にとって不可欠である強正規化可能性，ひいては体系の無矛盾性を壊すことが知られている．たとえば，以下の再帰型を考えよ．
-\begin{example}[パラドキシカルな再帰型の例\cite{inductively-defined-types}]
-    以下の
-    \begin{lstlisting}
-        inductive D : Type :=
-            | bad : (D -> D) -> D 
-    \end{lstlisting}
-\end{example}
-この再帰型は任意の型無し$\lambda$計算の項をエンコード出来る．とりわけ，以下の発散項に型を与えることができる:
-\begin{lstlisting}
+より制限的でない方法を考えるために，再帰型を許しつつ強正規化可能性を保つことに成功している定理証明系に目を向ける．定理証明系においても，帰納的データ型，より一般に再帰型は，帰納的に定義された述語を特徴付けるために用いられてきた．しかしながら，無制限に再帰型を許容した場合，同値再帰型と同じ理由で正規化可能でない項が型付く．そのため，定理証明系にとって不可欠である体系の無矛盾性を壊すことが知られている．
+\begin{example}[定理証明系における矛盾の"証明"]
+以下に，定理証明系 Agda における型無し$\lambda$計算および発散コンビネータ$\Omega = (\lambda x. xx)(\lambda x.xx)$のエンコード，そして$\Omega$を用いた矛盾の証明項$\tt{absurd}$を示す．ここにおいて，コンストラクタを持たない型$\mathtt{Emp}$は矛盾を表わす空型である．
+\begin{figure}[H]
+\centering
+\begin{lstlisting}[language = agda]
+-- D は strict positivity を破るので，デフォルトで有効になっている検査を外す必要がある
+{-# OPTIONS --no-positivity-check #-}
+data Emp : Set where
 
+data D : Set where
+  intro : (D -> D) -> D
+--         ^ positivity condition を破る D の出現． 
+abs : (D -> D) -> D
+abs f = intro f
+
+app : D -> D -> D
+app (intro f) a = f a
+
+omega : D
+omega = app (abs (\x -> app x x)) (abs (\x -> app x x))
+
+absurd : Emp
+absurd = loop omega
+  where
+    loop : D -> Emp 
+    loop (intro f) = loop (f (intro f))
 \end{lstlisting}
-\subsection{多相再帰の型推論}
-一様でない再帰的定義，すなわち再帰的に定義された関数
+\caption{Agda において無制限に再帰型を許した場合の矛盾の"証明"．}\label{fig:absurdity}
+\end{figure}
+\end{example}
+データ型を述語とみなすと，構成子は論理的には導入則に対応づけられる．その意味では空型$\tt{Emp}$は本来導入則を持たないが，内部で自己適用が起こり，一般に発散する関数$\tt{loop}$により空型の項$\tt{absurd}$が構成できている．空型は矛盾に対応するので，これは矛盾の「証明」とみなせる．自己適用が許されることに由来するこの現象を防ぐため，再帰型のいくつかの制限が考案されてきた．
+\begin{enumerate}
+\item \textbf{厳密な正性} (\emph{strict positivity})．再帰型のコンストラクタの定義において，定義される再帰型が 0 個の関数型の左にのみ出現することを許す制限．これにより，無限リストや非正則な無限木のような余帰納的データ型は表現できる．しかし，再帰型$\mu \alpha. (\alpha \to \alpha) \to \alpha$では関数型の左に$\alpha$が出現するので，図\ref{fig:absurdity}における$D$のようなデータ型は表現できず，パラドックスは防がれる．
+%todo
+\item \textbf{ガード付き再帰} (\emph{guarded recursion})．再帰型を
+\end{enumerate}
+
+後述するが，今回は同型再帰的に表現された ADT を含む体系を考える．二種類の再帰型が混在する体系のメタ理論は必要以上に煩雑となるので，今回は同値再帰を禁じる\footnote{ADT に対してこの種の制限を課すことも当然可能である．}．
+\subsection{多相再帰的定義の型推論}
+多相的な関数が\textbf{多相再帰的} (\emph{polymorphically recursive})であるとは，その関数が再帰的に定義され，しかも定義の本体において関数が相異なる型に具体化されて使われていることを指す．多相再帰的定義は，例\ref{ex:balancedtree}および\ref{ex:typed-arith}で見るように，データ型の型変数がその宣言の中で変化するような\textbf{ネストされたデータ型} (NDT;\emph{nested datatype})，とりわけ\textbf{一般化された代数的データ型} (GADT;\emph{generalised algebraic datatype}) 上を走査する関数においてしばしば見られる．
+\begin{example}[多相再帰的な関数の例(1)]
+\label{ex:balancedtree}
+次の Haskell コード片は，平衡二分木を表わす nested datatype である $\mathtt{PSeq}$と，$\mathtt{PSeq}$で定まる木を前順序で辿ったときに得られる最後の要素を返す関数$\mathtt{last :: PSeq\ a \to a}$を定義したものである．定義の三つ目の節において，$\tt{last}$は
+型${\tt PSeq (a,a)\to (a,a)}$に具体化されて使われているので，$\tt{last}$は多相再帰的である．
+\begin{figure}[H]
+\begin{lstlisting}[language=Haskell]
+data PSeq a = PNil | PCons a (PSeq (a, a))
+
+last :: PSeq a -> a
+last PNil = undefined
+last (PCons x PNil) = x
+last (PCons x y) = snd (last y)  
+\end{lstlisting}
+\caption{平衡二分木のデータ型と，その上の多相再帰的関数の例．}
+\end{figure}
+$\hfill\blacksquare$
+\end{example}
+
+\begin{example}[多相再帰的な関数の例(2)]
+\label{ex:typed-arith}
+次の Haskell コード片は，型付き算術式を定義した GADT である$\tt{Exp}\ a$とその評価器${\tt eval :: Exp\ a \to a}$である．コンストラクタ$\tt{Ifc}$の節の${\tt if}$文の条件部において，${\tt eval}$は型${\tt Exp\ Bool \to Bool}$に具体化されて使われているので，${\tt eval}$は多相再帰的である．
+\begin{figure}[H]
+\begin{lstlisting}[language=Haskell]
+{-# LANGUAGE GADTs #-}
+data Exp a where
+  Lit :: a -> Exp a
+  Ifc :: Exp Bool -> Exp a -> Exp a -> Exp a
+  Succ :: Exp Int -> Exp Int
+  Pred :: Exp Int -> Exp Int
+  IsZero :: Exp Int -> Exp Bool
+
+eval :: Exp a -> a
+eval (Lit c) = c
+eval (Ifc e1 e2 e3) = if (eval e1) then (eval e2) else (eval e3)
+eval (Succ e) = eval e + 1
+eval (Pred e) = eval e - 1
+eval (IsZero e) = eval e == 0 
+\end{lstlisting}
+\caption{型付き算術式を定義した GADT と，その上の評価器．}
+\end{figure}
+$\hfill\blacksquare$
+\end{example}
+しかしながら，このようなデータ型を定義できるほど表現力の高い型システムを備えた Haskell や OCaml といった 主流の言語でさえ，多相再帰的な定義の型を推論できるものはなく，多相再帰的な定義を用いる際は型注釈を明記する必要がある．型注釈は型推論を助ける他にもドキュメントとして重要な役割を果たすが，ヘルパー関数を段階的に組み合わせて大きなプログラムを書く関数プログラミングにおいては，小さな関数に対しても型注釈を求められることによる負担はプログラマにとって無視できない．
+
+既存の言語において，多相再帰的定義の型推論がサポートされていないことには歴史的な背景がある．1984 年に，Mycroft\cite{Myc84}は Damas-Milner 型システムを多相再帰的定義の型推論を行なえるよう拡張した体系である\textbf{Milner-Mycroft 計算}(\emph{Milner-Mycroft calculus})を提案した．\cite{Myc84}の提案した Algorithm W の拡張では，再帰的定義${\tt fix}\ x .e_1$の主要型は図\ref{alg:milner-mycroft}に示す手続きで計算される(\S6, Algorithm $W(A,e)$; $W(A,e)$は型環境と項を取り，代入と型の組$(S, \tau)$またはエラーを返す\footnote{実際には停止しないケースが存在するのでセミアルゴリズム．})．
+\begin{figure}[H]
+\begin{enumerate}
+  \item 型スキーム$\sigma_0$を$\sigma_o = \forall \beta.\beta$($\beta$は fresh な型変数)とし，型環境$A$に$x : \sigma_0$を加えたものを$A_0$とする．
+\item 各$i \geq 0$について型スキーム$\sigma_i,\sigma_{i+1}$が$S_{i + 1}\sigma_i = \sigma_{i + 1}$を満たすまで以下を繰り返す:\begin{itemize}
+\item $(S_{i + 1}, \tau_{i + 1}) \coloneq W(A_i, e_1)$
+\item  $\sigma_{i+1} = \overline{S_{i+1}A_i}(\tau_{i+1})$，ただし$\overline{S_{i+1}A_i}(\tau_{i+1})$は$S_{i+1}A_{i}$で自由でない$\tau_{i+1}$の自由な型変数を全称量化したもの．
+\item $A_{i + 1}\coloneq(S_{i+1}A_i)\cup \{x:\sigma_{i+1}\}$
+\end{itemize}
+\item $(S_{i+1}\ldots S_2 S_1, \tau_{i + 1})$を出力する．
+\end{enumerate}
+\caption{Milner-Mycroft 計算の型推論セミアルゴリズム$W(A,e)$ (抜粋)}\label{alg:milner-mycroft}
+\end{figure}
+このとき，繰り返しの度に得られる型はより詳細なものになる: 
+各$i$について型付け$\tau_{i+1}$は$\tau_i$の型変数を具体化して得られる．最小型から始め，順次型の近似を改善して不動点を求める方法は，不動点の存在が Kleene の不動点定理によって保証されることから，しばしば\emph{Kleene-Mycroft iteration}と呼ばれる．
+しかしながら，1993 年に Henglein \cite{henglein1993type} は このアルゴリズムが一般に決定不能な問題である\textbf{半単一化}と相互に帰着可能で，したがって決定不能である\footnote{Mycroft は\cite{Myc84}において，既に上記のセミアルゴリズムが発散する例として$\mu f.\lambda x. f$を示し，それと共に Milner-Mycroft 計算の決定可能な「サブセット」を提案しているが，実際にはサブセットではなく，$\mu x. xx$のような Milner-Mycroft で型付け可能な項が型付かないことが明らかとなっている．\cite{1691222},\S 6 を見よ．}ことを示した．たとえば，繰り返しの度に新たな引数を要求する項$\mu f. \lambda x. f$の型推論は停止せず，決定不能である．そのため，既存の多くの言語は双方向型付けを利用し，多相再帰的定義を使う際はプログラマに型を明記する責任を負わせることでこの問題を回避してきた．多相再帰的定義の型\.検\.査は決定可能である．誤ったプログラムに対してコンパイラが発散する可能性があり，多相再帰的定義の型検査が決定可能である事実は，コンパイラがかかる機能をサポートしない理由となる\footnote{たとえある言語機能の型検査が決定不能であったとしても，それ自体が当該機能を実際の型検査器に含めない理由になるとは限らない．実際，Haskell の標準的なコンパイラである Glasgow Haskell Compiler には型クラスや ランク N 多相のための言語拡張のように，型検査自体を発散させうるものも含まれている．無限ループを防ぐために，実装では型検査器の反復回数の上限を定めている．}．
+
+完全な型推論は不可能な一方，プログラムの型式がプログラムの大きさの多項式程度で抑えられる場合は効率的に型付け可能性が判定できる(\cite{henglein1993type}, Theorem 8)ので，型レベルで不変条件を埋め込んだデータ型上の再帰を行なう多相再帰的定義の型推論を一部でも可能にすることには一定の意義がある．Milner-Mycroft の決定可能な制限が複数提案されている．代表的な体系を，その強さの順に 3 つ紹介する．
+Comini らの体系$\vdash_0^k$および型推論アルゴリズム$\mathrm{PT}_0^k$\cite{polrectysysabsint}は，Mycroft の型システムの繰り返し回数の上限$k \in \mathbb{N}$で添字付けられた型システムの族である． この体系では，ある型システムが principal typing を持つとき，多相再帰的定義の型付けのためには決定可能な問題である複数の型式間のマッチングを解けば十分であることを利用している．この体系の顕著な点は，項が Milner-Mycroft で型付け可能ならば，十分な繰り返し回数のもとではこの型システムでも型付け可能であることにある(\cite{polrectysysabsint}, Theorem 13)．
+
+より弱い体系として，再帰的定義本体においてただ一つの再帰呼出しのみを許す Milner-Mycroft の制限である龍田および Damiani の\emph{bimorphic recursion}\cite{Tatsuta_2011}や，再帰的定義の本体と$\mu$束縛された変数の型の間の関係を緩め，$\mu$束縛された変数の型が再帰的定義の本体の型を具体化して得られることを許す
+Jim の体系\cite{jim-principaltypings} が知られている．これらは Milner-Mycroft と Hindley-Milner の間の強さの体系である．今回，我々は Milner-Mycroft の決定可能な断片に興味があるので，Comini らの規則を用いることにする．
 \subsection{型付け能力の特徴付け}
 ある型システムの表現力を測りたいとする．そのためには，表現力の定義を与えねばならない．いくつかの既存の方法が知られている．
 \begin{enumerate}
@@ -77,7 +191,7 @@ $\tt{let\ rec\ f\ =\ \lambda x. x \{l = f\}}$が挙げられる．ヴァリア�
 \subsection{貢献}
 本研究の貢献は以下の通りである:
 \begin{enumerate}
-\item MLsub に基づいて部分型を許容し，Milner-Mycroft の意味での多相再帰的定義を型付る型システム，および型推論アルゴリズムを構成した．
+  \item MLsub において$\top, \bot$および同値再帰型を除き，同型再帰型および Comini らの多相再帰的定義の型付け規則に基づいて拡張を施した体系および型推論アルゴリズムを構成し，その健全性と完全性を示した．
 \item nested type と呼ばれるクラスのデータ型について，2つの型システムの型付け能力を階層付けた． 
 \end{enumerate}
 \subsection{関連研究}

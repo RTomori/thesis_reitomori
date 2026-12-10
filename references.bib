@@ -1,3 +1,33 @@
+@article{10.1093/logcom/2.3.297,
+    author = {Andreoli, Jean-Marc},
+    title = {Logic Programming with Focusing Proofs in Linear Logic},
+    journal = {Journal of Logic and Computation},
+    volume = {2},
+    number = {3},
+    pages = {297-347},
+    year = {1992},
+    month = {06},
+    abstract = {The deep symmetry of linear logic [18] makes it suitable for providing abstract models of computation, free from implementation details which are, by nature, oriented and non-symmetrical. I propose here one such model, in the area of logic programming, where the basic computational priciple isComputation = Proof searchProofs cinsidered here are those of the Gentzen style sequent calculus for linear logic. However, proofs in this system may be redundant, in that two proofs canbe syntactically different although identical up to some irrelevant reordering or simplification of the applications of the inferences rules. This leads to an untractable proof search where the search procedure is forced to make costly choices whch turn out to be irrelevant. To overcome this problem, a subclass of proofs, called the ‘focusing’ proofs, which is both complete (any derivable formla in linear logic has a focusing proof) and tractable (many irrelevant choices in the search are eliminated when aimed at focusing proofs) is identified. The main constraint underlying the specificatuon of focusing proofs has been to preserve the symmetry of linear logic, which is its most salient feature. In particular, dual connectives have dual properties with respect to focusing proofsThen, a progrmming language, called LinLog, consisting of a fragment of linear logic, in which focussing proofs have a more compact form, is presented. Linlog deals with formulae which have a syntax similar to the of the definite clauses and goals of Horn logic, but the crucial difference here is that it allows clauses with multiple atoms in the head, connected by the ‘par’ (multiplicative disjuction). It is then shown that the syntyactic restriction induced by LinLog is not performed at the cost of any expressive power: a mapping from full linear logic to LinLog, preserving focusing proofs, and analogous to the normalization to clausal form for classical logic, is presented.},
+    issn = {0955-792X},
+    doi = {10.1093/logcom/2.3.297},
+    url = {https://doi.org/10.1093/logcom/2.3.297},
+    eprint = {https://academic.oup.com/logcom/article-pdf/2/3/297/6137548/2-3-297.pdf},
+}
+@article{LIANG20094747,
+title = {Focusing and polarization in linear, intuitionistic, and classical logics},
+journal = {Theoretical Computer Science},
+volume = {410},
+number = {46},
+pages = {4747-4768},
+year = {2009},
+note = {Abstract Interpretation and Logic Programming: In honor of professor Giorgio Levi},
+issn = {0304-3975},
+doi = {https://doi.org/10.1016/j.tcs.2009.07.041},
+url = {https://www.sciencedirect.com/science/article/pii/S0304397509005301},
+author = {Chuck Liang and Dale Miller},
+keywords = {Focused proof system, Sequent calculus, Intuitionistic logic, Classical logic},
+abstract = {A focused proof system provides a normal form to cut-free proofs in which the application of invertible and non-invertible inference rules is structured. Within linear logic, the focused proof system of Andreoli provides an elegant and comprehensive normal form for cut-free proofs. Within intuitionistic and classical logics, there are various different proof systems in the literature that exhibit focusing behavior. These focused proof systems have been applied to both the proof search and the proof normalization approaches to computation. We present a new, focused proof system for intuitionistic logic, called LJF, and show how other intuitionistic proof systems can be mapped into the new system by inserting logical connectives that prematurely stop focusing. We also use LJF to design a focused proof system LKF for classical logic. Our approach to the design and analysis of these systems is based on the completeness of focusing in linear logic and on the notion of polarity that appears in Girard’s LC and LU proof systems.}
+}
 @book{gunter92,
   title={Semantics of Programming Languages: Structures and Techniques},
   author={Gunter, C.A.},
@@ -9,6 +39,79 @@
   publisher={MIT Press}
 }
 
+@article{henglein1993type,
+  title={Type inference with polymorphic recursion},
+  author={Henglein, Fritz},
+  journal={ACM Transactions on Programming Languages and Systems (TOPLAS)},
+  volume={15},
+  number={2},
+  pages={253--289},
+  year={1993},
+  publisher={ACM, New York, NY, USA}
+}
+@book{girard2011,
+  author    = {Girard, Jean-Yves},
+  title     = {The Blind Spot: Lectures on Logic},
+  publisher = {European Mathematical Society},
+  address   = {Z{\"u}rich},
+  year      = {2011},
+  isbn      = {978-3-03719-088-3},
+  doi       = {10.4171/088}
+}
+@inproceedings{jim-principaltypings,
+author = {Jim, Trevor},
+title = {What are principal typings and what are they good for?},
+year = {1996},
+isbn = {0897917693},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/237721.237728},
+doi = {10.1145/237721.237728},
+abstract = {We demonstrate the pragmatic value of the principal typing property, a property distinct from ML's principal type property, by studying a type system with principal typings. The type system is based on rank 2 intersection types and is closely related to ML. Its principal typing property provides elegant support for separate compilation, including "smartest recompilation" and incremental type inference. Moreover, it motivates a new rule for typing recursive definitions that can type some interesting examples of polymorphic recursion.},
+booktitle = {Proceedings of the 23rd ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages},
+pages = {42–53},
+numpages = {12},
+location = {St. Petersburg Beach, Florida, USA},
+series = {POPL '96}
+}
+@InProceedings{polrectysysabsint,
+author="Comini, Marco
+and Damiani, Ferruccio
+and Vrech, Samuel",
+editor="Alpuente, Mar{\'i}a
+and Vidal, Germ{\'a}n",
+title="On Polymorphic Recursion, Type Systems, and Abstract Interpretation",
+booktitle="Static Analysis",
+year="2008",
+publisher="Springer Berlin Heidelberg",
+address="Berlin, Heidelberg",
+pages="144--158",
+abstract="The problem of typing polymorphic recursion (i.e. recursive function definitions rec {\{}x=e{\}} where different occurrences of x in e are used with different types) has been investigated both by people working on type systems and by people working on abstract interpretation.",
+isbn="978-3-540-69166-2"
+}
+
+
+@article{Tatsuta_2011,
+   title={Type Inference for Bimorphic Recursion},
+   volume={54},
+   ISSN={2075-2180},
+   url={http://dx.doi.org/10.4204/EPTCS.54.8},
+   DOI={10.4204/eptcs.54.8},
+   journal={Electronic Proceedings in Theoretical Computer Science},
+   publisher={Open Publishing Association},
+   author={Tatsuta, Makoto and Damiani, Ferruccio},
+   year={2011},
+   month=June, pages={102–115} }
+@INPROCEEDINGS{1691222,
+  author={Terauchi, T. and Aiken, A.},
+  booktitle={21st Annual IEEE Symposium on Logic in Computer Science (LICS'06)}, 
+  title={On Typability for Rank-2 Intersection Types with Polymorphic Recursion}, 
+  year={2006},
+  volume={},
+  number={},
+  pages={111-122},
+  keywords={Computer science;Turing machines;Computer languages;Government;Writing;Logic},
+  doi={10.1109/LICS.2006.41}}
 @book{dolan2017,
   author    = {Dolan, Stephen},
   title     = {Algebraic Subtyping: Distinguished Dissertation 2017},
@@ -133,3 +236,90 @@ howpublished = {\url{https://lists.seas.upenn.edu/pipermail/types-announce/2026/
 year = {2026},
 note = {Accessed: 2026-11-28}
 }
+@InProceedings{marion97,
+author="Marion, Jean-Yves",
+editor="Adian, Sergei
+and Nerode, Anil",
+title="Case study: Additive linear logic and lattices",
+booktitle="Logical Foundations of Computer Science",
+year="1997",
+publisher="Springer Berlin Heidelberg",
+address="Berlin, Heidelberg",
+pages="237--247",
+abstract="We investigate sequent calculus where contexts, called additive contexts, are governed by the operations of a non-distributive lattice. We present a sequent calculus ALLmwith multiple antecedents and succedents. ALLmis complete for non-distributive lattices and is equivalent to the additive fragment of linear logic. Weakenings and contractions are postulated for ALLmand cut is redundant. We extend this construction in order to get a sequent calculus for propositional linear logic with both additive and multiplicative contexts.",
+isbn="978-3-540-69065-8"
+}
+
+
+@INPROCEEDINGS{855774,
+  author={Nakano, H.},
+  booktitle={Proceedings Fifteenth Annual IEEE Symposium on Logic in Computer Science (Cat. No.99CB36332)}, 
+  title={A modality for recursion}, 
+  year={2000},
+  volume={},
+  number={},
+  pages={255-266},
+  keywords={Network address translation;Logic programming;Electronic mail;Data structures;Convergence},
+  doi={10.1109/LICS.2000.855774}}
+    @article{10.1145/2544174.2500597,
+    author = {Atkey, Robert and McBride, Conor},
+    title = {Productive coprogramming with guarded recursion},
+    year = {2013},
+    issue_date = {September 2013},
+    publisher = {Association for Computing Machinery},
+    address = {New York, NY, USA},
+    volume = {48},
+    number = {9},
+    issn = {0362-1340},
+    url = {https://doi.org/10.1145/2544174.2500597},
+    doi = {10.1145/2544174.2500597},
+    abstract = {Total functional programming offers the beguiling vision that, just by virtue of the compiler accepting a program, we are guaranteed that it will always terminate. In the case of programs that are not intended to terminate, e.g., servers, we are guaranteed that programs will always be productive. Productivity means that, even if a program generates an infinite amount of data, each piece will be generated in finite time. The theoretical underpinning for productive programming with infinite output is provided by the category theoretic notion of final coalgebras. Hence, we speak of coprogramming with non-well-founded codata, as a dual to programming with well-founded data like finite lists and trees.Systems that offer facilities for productive coprogramming, such as the proof assistants Coq and Agda, currently do so through syntactic guardedness checkers. Syntactic guardedness checkers ensure that all self-recursive calls are guarded by a use of a constructor. Such a check ensures productivity. Unfortunately, these syntactic checks are not compositional, and severely complicate coprogramming.Guarded recursion, originally due to Nakano, is tantalising as a basis for a flexible and compositional type-based approach to coprogramming. However, as we show, by itself, guarded recursion is not suitable for coprogramming due to the fact that there is no way to make finite observations on pieces of infinite data. In this paper, we introduce the concept of clock variables that index Nakano's guarded recursion. Clock variables allow us to "close over" the generation of infinite data, and to make finite observations, something that is not possible with guarded recursion alone.},
+    journal = {SIGPLAN Not.},
+    month = sep,
+    pages = {197–208},
+    numpages = {12},
+    keywords = {total functional programming, guarded recursion, corecursion, coalgebras}
+    }
+
+      
+
+    @inproceedings{atkey-mcbride-productive-coprog,
+    author = {Atkey, Robert and McBride, Conor},
+    title = {Productive coprogramming with guarded recursion},
+    year = {2013},
+    isbn = {9781450323260},
+    publisher = {Association for Computing Machinery},
+    address = {New York, NY, USA},
+    url = {https://doi.org/10.1145/2500365.2500597},
+    doi = {10.1145/2500365.2500597},
+    abstract = {Total functional programming offers the beguiling vision that, just by virtue of the compiler accepting a program, we are guaranteed that it will always terminate. In the case of programs that are not intended to terminate, e.g., servers, we are guaranteed that programs will always be productive. Productivity means that, even if a program generates an infinite amount of data, each piece will be generated in finite time. The theoretical underpinning for productive programming with infinite output is provided by the category theoretic notion of final coalgebras. Hence, we speak of coprogramming with non-well-founded codata, as a dual to programming with well-founded data like finite lists and trees.Systems that offer facilities for productive coprogramming, such as the proof assistants Coq and Agda, currently do so through syntactic guardedness checkers. Syntactic guardedness checkers ensure that all self-recursive calls are guarded by a use of a constructor. Such a check ensures productivity. Unfortunately, these syntactic checks are not compositional, and severely complicate coprogramming.Guarded recursion, originally due to Nakano, is tantalising as a basis for a flexible and compositional type-based approach to coprogramming. However, as we show, by itself, guarded recursion is not suitable for coprogramming due to the fact that there is no way to make finite observations on pieces of infinite data. In this paper, we introduce the concept of clock variables that index Nakano's guarded recursion. Clock variables allow us to "close over" the generation of infinite data, and to make finite observations, something that is not possible with guarded recursion alone.},
+    booktitle = {Proceedings of the 18th ACM SIGPLAN International Conference on Functional Programming},
+    pages = {197–208},
+    numpages = {12},
+    keywords = {total functional programming, guarded recursion, corecursion, coalgebras},
+    location = {Boston, Massachusetts, USA},
+    series = {ICFP '13}
+    }
+
+
+@inproceedings{pie92,
+author = {Pierce, Benjamin C.},
+title = {Bounded quantification is undecidable},
+year = {1992},
+isbn = {0897914538},
+publisher = {Association for Computing Machinery},
+address = {New York, NY, USA},
+url = {https://doi.org/10.1145/143165.143228},
+doi = {10.1145/143165.143228},
+abstract = {F≤ is a typed λ-calculus with subtyping and bounded second-order polymorphism. First proposed by Cardelli and Wegner, it has been widely studied as a core calculus for type systems with subtyping.Curien and Ghelli proved the partial correctness of a recursive procedure for computing minimal types of F≤ terms and showed that the termination of this procedure is equivalent to the termination of this procedure is equivalent to the termination of its major component, a procedure for checking the subtype relation between F≤ types. This procedure was thought to terminate on all inputs, but the discovery of a subtle bug in a purported proof of this claim recently reopened the question of the decidability of  subtyping, and hence of typechecking.This question is settled here in the negative, using a reduction from the halting problem for two-counter Turing machines to show that the subtype relation of F≤ is undecidable.},
+booktitle = {Proceedings of the 19th ACM SIGPLAN-SIGACT Symposium on Principles of Programming Languages},
+pages = {305–315},
+numpages = {11},
+location = {Albuquerque, New Mexico, USA},
+series = {POPL '92}
+}
+
+  
+
+      
+

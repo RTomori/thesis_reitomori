@@ -1,0 +1,36 @@
+metavar typevar, alpha {{ tex \alpha }} ::= {{ repr-locally-nameless }} {{ com Type Variables }}
+indexvar index, i, j, k , m ::= {{ coq nat }} {{ com indices }}
+metavar label, l ::= {{ coq nat }} {{ com field label }}
+
+grammar
+field_name :: 'l_' ::=
+    | l :: :: label
+
+
+
+P :: 'P_' ::=  {{ com positive type }}
+    | alpha :: :: var {{ com type variable }} | int :: :: int | bool :: :: bool
+    | unit :: :: unit {{ com unit }}
+    | P1 \/ P2 :: :: union {{ tex [[P1]] \sqcup [[P2]] }} {{ com unions }}
+    | ( P1 , P2 ) :: :: pair {{ com product type }}
+    | { l1 : P1 , .. , lk : Pk } :: :: rcd {{ com record }}
+    | [ l1 : P1 , .. , lk : Pk ] :: :: variant {{ com variant }}
+    | N -> P :: :: arr {{ tex [[N]] \to [[P]] }} {{ com arrow type }}
+    | mu alpha . P :: :: fix {{ tex \mu [[alpha]] . [[P]] }} {{ com recursive type }}
+    | ( P ) :: S :: paren {{ icho [[P]] }}
+    | [ P / alpha +] P' :: M :: subst_pos {{ icho (bisubst_pos_t [[P]] [[alpha]]  [[P']] )}}
+    | [ N / alpha -] P' :: M :: subst_neg {{ icho (bisubst_neg_t [[N]] [[alpha]] [[P']])}}
+N :: 'N_' ::= {{ com negative type }}
+    | alpha :: :: var {{ com type variable }}
+    | int :: :: int
+    | bool :: :: bool
+    | unit :: :: unit {{ com unit }}
+    | N1 /\ N2 :: :: inter {{ tex [[N1]] \sqcap [[N2]] }} {{ com intersections }}
+    | ( N1 , N2 ) :: :: pair {{ com product type }}
+    | { l1 : N1 , .. , lk : Nk } :: :: rcd {{ com record }}
+    | [ l1 : N1 , .. , lk : Nk ] :: :: variant {{ com variant }}
+    | P -> N :: :: arr {{ tex [[P]] \to [[N]] }} {{ com arrow type }}
+    | mu alpha . N :: :: fix {{ tex \mu [[alpha]] . [[N]] }} {{ com recursive type }}
+    | ( N ) :: S :: paren {{ icho [[N]] }}
+    | [ P / alpha +] N' :: M :: subst_pos {{ icho (bisubst_pos_t [[P]] [[alpha]]  [[N']] )}}
+    | [ N / alpha -] N' :: M :: subst_neg {{ icho (bisubst_neg_t [[N]] [[alpha]] [[N']])}}

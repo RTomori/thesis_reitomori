@@ -2,7 +2,14 @@
 \documentclass[uplatex,dvipdfmx]{jsarticle}
 \usepackage[T1]{fontenc}
 \usepackage{style/thesis}
-\inputott{defns/out.tex}
+\inputott{build/out.tex}
+% BNF: "P ::= a | b | c" on one line per nonterminal, wrapping with a hanging indent
+\usepackage{array,etoolbox}  % or load these in style/thesis.sty
+\expandafter\patchcmd\csname\string\ottaltgrammar\endcsname
+  {llcllllll}{llc>{\raggedright\arraybackslash}p{.75\linewidth}}{}{\PatchFailed}
+\renewcommand\ottrulehead[3]{$#1$ & & $#2$ &}
+\renewcommand\ottfirstprodline[6]{\ifthenelse{\equal{#3}{}}{$#2$}{}}
+\renewcommand\ottprodline[6]{\ifthenelse{\equal{#3}{}}{ $#1$~$#2$}{}}
 \title{多相再帰と部分型多相を併せ持つ型体系の表現力について}
 \author{友利 怜慈}
 
@@ -11,9 +18,9 @@
 \begin{abstract}
     \input{sections/00_abstract.tex}
 \end{abstract}
-\input{sections/01_intro.tex}
-\input{sections/02_prelim.tex}
-\input{sections/03_algorithmic.tex}
+% \input{sections/01_intro.tex}
+\input{sections/03_declarative.tex}
+\input{sections/04_algorithmic.tex}
 \bibliographystyle{alpha}
 \bibliography{references}
 \end{document}

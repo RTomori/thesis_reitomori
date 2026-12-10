@@ -1,0 +1,244 @@
+\section{型システム}
+\label{sec:defn_tysys}
+本稿で扱う型システムの構文および型付け規則を定める．
+\subsection{構文}
+項$t$，パターン$p$，型$\tau$，型スキーム$\sigma$，型環境$\Gamma$の構文を定める．
+\begin{definition}[項およびパターンの構文]
+\label{def:termsyntax}
+項$t$を，次のように定義する:
+\nonterms{t}
+ただし$var$は単相的変数$x$または多相的変数$\hat{x}$上を，$p$はパターン上を，$c$は定数上を走る．ただし，
+\nonterms{c}
+\nonterms{p}
+である．
+\end{definition}
+\begin{definition}[型の構文]
+\label{def:typsyntax}
+型$\tau$は正の型($P,Q\ldots$)と負の型($N, M\ldots$)の二種類に分けられる．ただし，$\alpha$は型変数上を走る．
+\nonterms{P}
+\nonterms{N}
+\end{definition}
+ただし，以降の議論を簡単にするために，定義\ref{def:termsyntax}および\ref{def:typsyntax}におけるレコードとヴァリアントは，フィールド$l$の走る有限集合$\mathscr{L}$から項もしくは型への写像とする．
+\subsection{型付け規則}
+\label{subsec:typing}
+次に，型付け規則を定める．まず，型スキーム(\emph{type scheme})と型環境(\emph{type environment})を定義しよう．
+\begin{definition}[型スキーム]
+    型スキームを次のように定める:
+    \nonterms{sigma}
+\end{definition}
+\begin{definition}[型環境]
+単相的環境$\Gamma$は，変数から型(スキーム)への有限写像である:
+\nonterms{G}
+\end{definition}
+\begin{definition}[型付け規則]
+\label{def:typ}
+非負整数$k$に対し，型付け規則を次のように定める:        
+\drules[P] {$\Gamma \Vdash p : \tau$}{Selected typing rules:patterns}{pat-var, pat-wild, pat-inj, pat-rcd, pat-and, pat-or}
+\drules[T] {$\Gamma\vdash t : \tau$}{Selected typing rules:terms}{var-mono,var-poly, abs, app, let, rcd, proj,sub, fold, case,fix}
+ただし，$(\leadsto_k)$は Milner-Mycroft iteration の定める型間の関係を表わし，次のように帰納的に定義される:
+\drules[FI] {$(\leadsto_k)$}{Milner-Mycroft iteration}{base,step}
+\end{definition}
+\begin{definition}[部分型の規則]
+\label{def:sub}
+部分型の規則を次のように定める．ただし，型の\textbf{結び}(\emph{join})$(\sqcup)$および\textbf{交わり}(\emph{meet})$(\sqcap)$は羃等，可換かつ結合的とする．
+\drules[S] {$\tau_1 \leq \tau_2$} {Lattice-induced subtyping rules} {refl, join, join-abs-l, join-abs-r, join-l, join-Oner, join-Twor, meet, meet-abs-l, meet-abs-r, meet-r, meet-Onel, meet-Twol, trans}
+\drules[S] {$\tau_1 \leq \tau_2$}{Subtyping rules: constructors}{arrow, prod, rcddepth, variantdepth}
+\end{definition}
+
+実際の部分型導出においては\rref*{S-Trans}は不要となる．いいかえれば，部分型順序に対応する論理体系は cut-admissible である．この事実は，後に示す部分型の制約解消の手続きの構成，ひいては型推論アルゴリズムの健全性に不可欠である．
+\begin{theorem}[Admissibility of \rref*{S-Trans}]
+    \label{thm:cut-elim}
+任意の$\tau_1 \leq \tau_2$の規則\rref*{S-Trans}を用いた導出について，$\tau_1 \leq \tau_2$の\rref*{S-Trans}を用いない導出が存在する．
+\end{theorem}
+
+この証明のために，証明や型式の大きさを定義しよう．
+\begin{definition}
+型式$\tau$の\textbf{次数}(\emph{degree})$\partial(\tau)$を，次のように帰納的に定義する:
+\begin{itemize}
+    \item $\tau = {\tt int, bool}, \alpha$($\alpha$は型変数)のとき，$\partial(\tau) = 1$．
+    \item $\tau = \tau_1 \sqcup \tau_2, \tau_1 \sqcap \tau_2, \tau_1 \to \tau_2, (\tau_1, \tau_2)$のとき，$\partial(\tau) = \max(\partial(\tau_1), \partial(\tau_2)) + 1$．
+    \item $\tau = \{l_1 : \tau_1, \ldots, l_n : \tau_n\},[l_1 : \tau_1,\ldots, l_n:\tau_n]$のとき，$\partial(\tau) = \sum_{i}\partial(\tau_i) +1 $．
+\end{itemize}
+\end{definition}
+\begin{definition}[推移律の次数，導出の次数，導出の高さ]
+規則\rref*{S-trans}の\textbf{次数}(\emph{degree})を，\rref*{S-trans}によって除去される型式の次数とする．
+部分型導出$\pi$の次数$d(\pi)$を，\rref*{S-trans}の次数の上限とする．ただし，\rref*{S-trans}が導出$\pi$に存在しないときに限り，$d(\pi) = 0$とする．
+部分型導出$\pi$の高さ$h(\pi)$を，その証明木の高さとする．    
+\end{definition}
+
+\begin{proposition}
+\label{prop:elim-proc}
+部分型導出
+\begin{prooftree}
+    \AxiomC{$\vdots$}
+    \UnaryInfC{$\tau_1 \leq \tau_2$}
+    \AxiomC{$\vdots$}
+    \UnaryInfC{$\tau_2 \leq \tau_3$}
+    \RightLabel{\rref*{S-trans}}
+    \BinaryInfC{$\tau_1 \leq \tau_3$}
+\end{prooftree}
+の根における規則\rref*{S-trans}を除去する手続きが存在する．
+\end{proposition}
+\begin{proof}
+\rref*{S-trans}直上で使われている左右の規則で分ける．重要なケースについてのみ示すことにする．
+
+
+\begin{enumerate}
+    \item case \rref*{S-arrow} and \rref*{S-arrow}．導出は次の形となる:\begin{prooftree}
+        \AxiomC{$\pi_1$}
+        \noLine
+        \UnaryInfC{$\tau_2 \leq \tau_1$}
+        \AxiomC{$\pi_2$}
+        \noLine
+        \UnaryInfC{$\tau'_1\leq \tau'_2$}
+        \RightLabel{\rref*{S-arrow}}
+        \BinaryInfC{$\tau_1 \to \tau'_1 \leq \tau_2 \to \tau'_2$}
+        \AxiomC{$\pi_3$}
+        \noLine
+        \UnaryInfC{$\tau_3 \leq \tau_2$}
+        \AxiomC{$\pi_4$}
+        \noLine
+        \UnaryInfC{$\tau'_2 \leq \tau'_3$}
+        \RightLabel{\rref*{S-arrow}}
+        \BinaryInfC{$\tau_2 \to \tau'_2 \leq \tau_3 \to \tau'_3$}
+        \RightLabel{\rref*{S-trans}}
+        \BinaryInfC{$\tau_1 \to \tau'_1 \leq \tau_3 \to \tau'_3$}
+    \end{prooftree}
+    このとき，導出を次のように変形すればよい:
+    \begin{prooftree}
+    \AxiomC{$\pi_3$}
+    \noLine
+    \UnaryInfC{$\tau_3 \leq \tau_2$}
+    \AxiomC{$\pi_1$}
+    \noLine
+    \UnaryInfC{$\tau_2 \leq \tau_1$}
+    \RightLabel{\rref*{S-trans}}
+    \BinaryInfC{$\tau_3 \leq \tau_1$}
+    \AxiomC{$\pi_2$}
+    \noLine
+    \UnaryInfC{$\tau'_1 \leq \tau'_2$}
+    \AxiomC{$\pi_4$}
+    \noLine
+    \UnaryInfC{$\tau'_2 \leq \tau'_3$}
+    \RightLabel{\rref*{S-trans}}
+    \BinaryInfC{$\tau'_1 \leq \tau'_3$}
+    \RightLabel{\rref*{S-arrow}}
+    \BinaryInfC{$\tau_1 \to \tau'_1 \leq \tau_3 \to \tau'_3$}
+    \end{prooftree}
+    \item case \rref*{S-join} and \rref*{S-join-l}．導出は次の形となる:
+    \begin{prooftree}
+    \AxiomC{$\pi_1$}
+    \noLine
+    \UnaryInfC{$\tau_1 \leq \tau_3$}
+    \AxiomC{$\pi_2$}
+    \noLine
+    \UnaryInfC{$\tau_2 \leq \tau_4$}
+    \RightLabel{\rref*{S-join}}
+    \BinaryInfC{$\tau_1 \sqcup \tau_2 \leq \tau_3 \sqcup \tau_4$}
+    \AxiomC{$\pi_3$}
+    \noLine
+    \UnaryInfC{$\tau_3 \leq \tau$}
+    \AxiomC{$\pi_4$}
+    \noLine
+    \UnaryInfC{$\tau_4\leq \tau$}
+    \RightLabel{\rref*{S-join-l}}
+    \BinaryInfC{$\tau_3 \sqcup \tau_4 \leq \tau$}
+    \RightLabel{\rref*{S-trans}}
+    \BinaryInfC{$\tau_1 \sqcup \tau_2 \leq \tau$}
+    \end{prooftree}このとき，導出を次のように変形すればよい:
+    \begin{prooftree}
+    \AxiomC{$\pi_1$}
+    \noLine
+    \UnaryInfC{$\tau_1 \leq \tau_3$}
+    \AxiomC{$\pi_3$}
+    \noLine
+    \UnaryInfC{$\tau_3 \leq \tau$}
+    \RightLabel{\rref*{S-trans}}
+    \BinaryInfC{$\tau_1 \leq \tau$}
+    \AxiomC{$\pi_2$}
+    \noLine
+    \UnaryInfC{$\tau_2 \leq \tau_4$}
+    \noLine
+    \AxiomC{$\pi_4$}
+    \noLine
+    \UnaryInfC{$\tau_4 \leq \tau$}
+    \RightLabel{\rref*{S-trans}}
+    \BinaryInfC{$\tau_2 \leq \tau$}
+    \RightLabel{\rref*{S-join-l}}
+    \BinaryInfC{$\tau_1 \sqcup \tau_2 \leq \tau$}
+    \end{prooftree}
+\end{enumerate}
+残りは双対的または類似なケースとなる．
+\end{proof}
+\begin{proposition}
+    部分型関係$\tau_1 \leq \tau_2$の導出$\pi$の次数$d$が$d >0$とする．このとき，$\tau_1 \leq \tau_2$の導出$\pi'$が存在して，その次数は$d$未満である．
+\end{proposition}
+\begin{proof}[Proof]
+深さ$d$の導出$\pi$の大きさに関する induction で示す．
+
+(IH)$\pi$の任意の部分導出$\sigma$に対し，次数が$d'$で結論が$\tau'_1 \leq \tau'_2$とすると，次数$d'$未満の$\tau'_1\leq\tau'_2$の導出$\sigma'$が存在する．
+
+$\pi$の根がどの規則のインスタンスかで分ける．\begin{itemize}
+    \item 規則\rref*{S-trans}でないとき．$\pi$の前提が$\pi_1, \ldots,\pi_n$なる導出を持つとする．(IH)より，各$\pi_i$に対して，次数$d$未満の導出$\pi'_i$が存在する．再び$\pi$の導出に用いた規則を適用すると，次数は$d$未満なので$\pi$でも成り立つ．
+    \item 規則\rref*{S-trans}のとき．型$\tau$，結論$\tau_1 \leq\tau$の導出$\pi_1$(次数$d_1$)，結論$\tau\leq\tau_2$の導出$\pi_2$(次数$d_2$)が存在し，$\pi$は
+    \begin{prooftree}
+    \AxiomC{$\pi_1$}
+    \noLine
+    \UnaryInfC{$\tau_1\leq\tau$}
+    \AxiomC{$\pi_2$}
+    \noLine
+    \UnaryInfC{$\tau\leq\tau_2$}
+    \RightLabel{\rref*{S-trans}}
+    \BinaryInfC{$\tau_1\leq\tau_2$}
+\end{prooftree}
+の形である．このとき，(IH)より次数$d'_1 < d_1$の$\tau_1 \leq \tau$の導出$\pi'_1$，次数$d'_2 < d_2$の$\tau\leq\tau_2$の導出$\pi'_2$を取れる．このとき，$\tau_1 \leq \tau$の導出を$\pi'_1$に，$\tau \leq \tau_2$の導出を$\pi'_2$に入れかえた$\tau_1 \leq \tau_2$の導出を$\pi'$として，手続き\ref{prop:elim-proc}を適用する．得られた導出を$\pi''$とすると，$d(\pi'') = \max{d(\pi'_i)} < d(\pi)$となり，
+induction が完結する．
+\end{itemize}
+\end{proof}
+われわれの体系では無限型は存在せず，導出の次数は有限だから，導出の次数を 0 にするための手続きは有限である．ここから，Thm.\ref{thm:cut-elim}とこの手続きの停止性が従う．
+更に，部分型制約の解消のためには，\rref*{S-trans}を除いた体系における導出を探索すれば十分となることもいえる．しかしながら，たとえば$\tau_1 \sqcap \tau_2 \leq \tau_3$の形の制約を解くための規則は一意に定まらない，このため，\cite{dolan2017}の体系で定義された制約解消および包摂の決定を行なうアルゴリズムは，適用可能な規則が一意に定まる範囲においてのみ導出の探索を行なっていた\footnote{Dolan の体系においては，型構成子の右規則で逆転補題が成立するものを負，左規則で逆転補題が成立するものを正，それ以外の構成子に両方の極性を与えていた．}．そのため，\cite{dolan2017}は部分型制約の解消と包摂関係の決定を別個のアルゴリズムとして定めている．
+
+しかしながら，この制約は制限された範囲で取り除くことができる．実際，\textbf{焦点化}(\emph{focalisation})\cite{10.1093/logcom/2.3.297}と呼ばれる手続きで適切に導出の順序を制御すれば，大幅に非決定性を制限できる．
+\S\ref{sec:algorithmic}で対応する制約解消アルゴリズムを構成し，とりわけこの手続きが決定的であることを示す．
+
+
+いくつかの準備が必要となる.まず，型式の定義\ref{def:typsyntax}で導入した様相記号$\Uparrow, \Downarrow$の解釈を，次のように相互帰納的に定める．
+\begin{definition}[シフト]
+正の型から負の型への\textbf{シフト}$\Downarrow$を，次の
+\begin{itemize}
+\item $\Downarrow \alpha = \alpha$ for $\alpha$ 型変数．
+\item $\Downarrow o  = o$ for $o$ 基本型．
+\item $\Downarrow (P_1, P_2) = (\Downarrow P_1, \Downarrow P_2)$
+\item $\Downarrow \{l_i : P_i\} = \{l_i : \Downarrow P_i\}$
+\item $\Downarrow [l_i : P_i] = [l_i : \Downarrow P_i]$
+\item $\Downarrow (N \to P) = \Uparrow N \to \Downarrow P$
+\item $\Downarrow \mu \alpha. P = \mu \alpha . \Downarrow P$
+\item $\Downarrow \Uparrow P = P$
+\item 合併型については恒等的．
+\end{itemize}
+負の型から正の型へのシフト$\Uparrow$についても双対的に定義される．
+\end{definition}
+
+\begin{definition}[Focalised subtyping rules]
+正の型$P$，負の型$N$に対し，焦点化された部分型の規則を次のように定める．
+\drules[SFn] {$P \leq^{-} N$}{Subtyping rules:asynchronous case}{meet-r, join-l, arrow, prod, rcddepth, variantdepth,shift}
+\drules[SFp] {$N \leq^{+} P$}{Subtyping rules:synchronous case}{refl-bool, refl-atom, meet-Onel, meet-Twol, join-Oner, join-Twor,shift} 
+ただし，\rref*{SFp-shift}における$N$，\rref*{SFn-shift}における
+\end{definition}
+
+\begin{definition}[Focused derivation]
+部分型導出が\textbf{焦点化されている}(\emph{focused})とは，
+\end{definition}
+
+\begin{definition}[Atomic constraint]
+
+\end{definition}
+次に，この手続きが部分型関係について健全かつ完全であることを示す．
+
+\begin{remark}[レコードおよびヴァリアントの部分型規則について]
+レコードやヴァリアントを備えた部分型体系の多くは幅部分型付け規則 (\emph{width subtyping})を持つが，定義\ref{def:sub}では除かれている．これは，われわれの体系においては，width subtyping を許すと一般に equirecursive type が必要となるからである．
+たとえば，$\{l : \alpha, r : {\tt int}\} \leq \alpha$なる部分型制約を満たす$\alpha$は$\alpha = \{l : {\tt int}\},\{l : \{l : {\tt int}\}\},\ldots$など無数に存在するが，この制約を満たす最も"強い"$\alpha$は$\mu \beta. \{l : \beta, r : {\tt int}\}$となる．そのため，同値再帰を除く場合，われわれはレコードやヴァリアントをラベル付き直積ないしは直和として扱わねばならない．
+\end{remark}
+
+\subsection{Typing を用いた型付け規則}
+\S\ref{subsec:typing}では，型環境に型スキームと単相型が混在していた．仮に型スキームに\ref{def:sub}から誘導される順序を入れたとすると，

@@ -1,5 +1,6 @@
 \usepackage{amsmath, amsfonts, amssymb}
 \usepackage{amsthm}
+\usepackage{mathrsfs}
 \usepackage{mathtools}
 \usepackage{tikz-cd}
 \usepackage{textcomp}
@@ -9,9 +10,15 @@
 \usepackage{here}
 \usepackage{natbib}
 \usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{physics}
 \usepackage{style/listproc/listproc}
 \usepackage{style/mathpartir}
-\usepackage{style/ottalt/ottalt}
+\usepackage{supertabular}
+\usepackage{array,etoolbox}
+\usepackage[implicitLineBreakHack,supertabular]{style/ottalt/ottalt}
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
 \newtheorem{lemma}{Lemma}[section]
@@ -30,6 +37,32 @@
     showstringspaces=false,
     breaklines=true,
     frame=none
+}
+\definecolor{agdaKeyword}{RGB}{0, 0, 180}
+\definecolor{agdaComment}{RGB}{120, 120, 120}
+\definecolor{agdaString}{RGB}{160, 30, 30}
+
+\lstdefinelanguage{Agda}{
+  keywords={
+    abstract, codata, coinductive, constructor, data, do, eta-equality,
+    field, forall, hiding, import, in, inductive, infix, infixl, infixr,
+    instance, let, macro, module, mutual, no-eta-equality, open, overlap,
+    pattern, postulate, primitive, private, public, quote, quoteGoal,
+    quoteTerm, record, renaming, rewrite, Set, syntax, tactic, unquote,
+    unquoteDecl, unquoteDef, using, variable, where, with
+  },
+  sensitive=true,
+  morecomment=[l]{--},
+  morecomment=[n]{\{-}{-\}},
+  morestring=[b]",
+  morestring=[b]',
+  keywordstyle=\color{agdaKeyword}\bfseries,
+  commentstyle=\color{agdaComment}\itshape,
+  stringstyle=\color{agdaString},
+  basicstyle=\ttfamily\small,
+  columns=fullflexible,
+  keepspaces=true,
+  showstringspaces=false
 }
 %\lstset{
 %    basicstyle = {\ttfamily\small},
