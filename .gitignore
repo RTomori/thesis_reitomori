@@ -337,3 +337,4 @@ README
 *.ins
 *.log
 *.sample
+*.el

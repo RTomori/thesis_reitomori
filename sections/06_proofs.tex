@@ -1,0 +1,149 @@
+\section{証明}
+\begin{definition}
+型式$\tau$の\textbf{次数}(\emph{degree})$\partial(\tau)$を，次のように帰納的に定義する:
+\begin{itemize}
+    \item $\tau = {\tt int, bool}, \alpha$($\alpha$は型変数)のとき，$\partial(\tau) = 1$．
+    \item $\tau = \tau_1 \sqcup \tau_2, \tau_1 \sqcap \tau_2, \tau_1 \to \tau_2, (\tau_1, \tau_2)$のとき，$\partial(\tau) = \max(\partial(\tau_1), \partial(\tau_2)) + 1$．
+    \item $\tau = \{l_1 : \tau_1, \ldots, l_n : \tau_n\},[l_1 : \tau_1,\ldots, l_n:\tau_n]$のとき，$\partial(\tau) = \sum_{i}\partial(\tau_i) +1 $．
+\end{itemize}
+\end{definition}
+\begin{definition}[推移律の次数，導出の次数，導出の高さ]
+規則\rref*{S-trans}の\textbf{次数}(\emph{degree})を，\rref*{S-trans}によって除去される型式の次数とする．
+部分型導出$\pi$の次数$d(\pi)$を，\rref*{S-trans}の次数の上限とする．ただし，\rref*{S-trans}が導出$\pi$に存在しないときに限り，$d(\pi) = 0$とする．
+部分型導出$\pi$の高さ$h(\pi)$を，その証明木の高さとする．    
+\end{definition}
+\begin{proposition}
+\label{prop:elim-proc}
+部分型導出
+\begin{prooftree}
+    \AxiomC{$\vdots$}
+    \UnaryInfC{$\tau_1 \leq \tau_2$}
+    \AxiomC{$\vdots$}
+    \UnaryInfC{$\tau_2 \leq \tau_3$}
+    \RightLabel{\rref*{S-trans}}
+    \BinaryInfC{$\tau_1 \leq \tau_3$}
+\end{prooftree}
+の根における規則\rref*{S-trans}を除去する手続きが存在する．
+\end{proposition}
+\begin{proof}
+\rref*{S-trans}直上で使われている左右の規則で分ける．重要なケースについてのみ示すことにする．
+
+
+\begin{enumerate}
+    \item case \rref*{S-arrow} and \rref*{S-arrow}．導出は次の形となる:\begin{prooftree}
+        \AxiomC{$\pi_1$}
+        \noLine
+        \UnaryInfC{$\tau_2 \leq \tau_1$}
+        \AxiomC{$\pi_2$}
+        \noLine
+        \UnaryInfC{$\tau'_1\leq \tau'_2$}
+        \RightLabel{\rref*{S-arrow}}
+        \BinaryInfC{$\tau_1 \to \tau'_1 \leq \tau_2 \to \tau'_2$}
+        \AxiomC{$\pi_3$}
+        \noLine
+        \UnaryInfC{$\tau_3 \leq \tau_2$}
+        \AxiomC{$\pi_4$}
+        \noLine
+        \UnaryInfC{$\tau'_2 \leq \tau'_3$}
+        \RightLabel{\rref*{S-arrow}}
+        \BinaryInfC{$\tau_2 \to \tau'_2 \leq \tau_3 \to \tau'_3$}
+        \RightLabel{\rref*{S-trans}}
+        \BinaryInfC{$\tau_1 \to \tau'_1 \leq \tau_3 \to \tau'_3$}
+    \end{prooftree}
+    このとき，導出を次のように変形すればよい:
+    \begin{prooftree}
+    \AxiomC{$\pi_3$}
+    \noLine
+    \UnaryInfC{$\tau_3 \leq \tau_2$}
+    \AxiomC{$\pi_1$}
+    \noLine
+    \UnaryInfC{$\tau_2 \leq \tau_1$}
+    \RightLabel{\rref*{S-trans}}
+    \BinaryInfC{$\tau_3 \leq \tau_1$}
+    \AxiomC{$\pi_2$}
+    \noLine
+    \UnaryInfC{$\tau'_1 \leq \tau'_2$}
+    \AxiomC{$\pi_4$}
+    \noLine
+    \UnaryInfC{$\tau'_2 \leq \tau'_3$}
+    \RightLabel{\rref*{S-trans}}
+    \BinaryInfC{$\tau'_1 \leq \tau'_3$}
+    \RightLabel{\rref*{S-arrow}}
+    \BinaryInfC{$\tau_1 \to \tau'_1 \leq \tau_3 \to \tau'_3$}
+    \end{prooftree}
+    \item case \rref*{S-join} and \rref*{S-join-l}．導出は次の形となる:
+    \begin{prooftree}
+    \AxiomC{$\pi_1$}
+    \noLine
+    \UnaryInfC{$\tau_1 \leq \tau_3$}
+    \AxiomC{$\pi_2$}
+    \noLine
+    \UnaryInfC{$\tau_2 \leq \tau_4$}
+    \RightLabel{\rref*{S-join}}
+    \BinaryInfC{$\tau_1 \sqcup \tau_2 \leq \tau_3 \sqcup \tau_4$}
+    \AxiomC{$\pi_3$}
+    \noLine
+    \UnaryInfC{$\tau_3 \leq \tau$}
+    \AxiomC{$\pi_4$}
+    \noLine
+    \UnaryInfC{$\tau_4\leq \tau$}
+    \RightLabel{\rref*{S-join-l}}
+    \BinaryInfC{$\tau_3 \sqcup \tau_4 \leq \tau$}
+    \RightLabel{\rref*{S-trans}}
+    \BinaryInfC{$\tau_1 \sqcup \tau_2 \leq \tau$}
+    \end{prooftree}このとき，導出を次のように変形すればよい:
+    \begin{prooftree}
+    \AxiomC{$\pi_1$}
+    \noLine
+    \UnaryInfC{$\tau_1 \leq \tau_3$}
+    \AxiomC{$\pi_3$}
+    \noLine
+    \UnaryInfC{$\tau_3 \leq \tau$}
+    \RightLabel{\rref*{S-trans}}
+    \BinaryInfC{$\tau_1 \leq \tau$}
+    \AxiomC{$\pi_2$}
+    \noLine
+    \UnaryInfC{$\tau_2 \leq \tau_4$}
+    \noLine
+    \AxiomC{$\pi_4$}
+    \noLine
+    \UnaryInfC{$\tau_4 \leq \tau$}
+    \RightLabel{\rref*{S-trans}}
+    \BinaryInfC{$\tau_2 \leq \tau$}
+    \RightLabel{\rref*{S-join-l}}
+    \BinaryInfC{$\tau_1 \sqcup \tau_2 \leq \tau$}
+    \end{prooftree}
+\end{enumerate}
+残りは双対的または類似なケースとなる．
+\end{proof}
+\begin{proposition}
+    \label{prop:cut-elimination-one}
+    部分型関係$\tau_1 \leq \tau_2$の導出$\pi$の次数$d$が$d >0$とする．このとき，$\tau_1 \leq \tau_2$の導出$\pi'$が存在して，その次数は$d$未満である．
+\end{proposition}
+\begin{proof}[Proof]
+深さ$d$の導出$\pi$の大きさに関する induction で示す．
+
+(IH)$\pi$の任意の部分導出$\sigma$に対し，次数が$d'$で結論が$\tau'_1 \leq \tau'_2$とすると，次数$d'$未満の$\tau'_1\leq\tau'_2$の導出$\sigma'$が存在する．
+
+$\pi$の根がどの規則のインスタンスかで分ける．\begin{itemize}
+    \item 規則\rref*{S-trans}でないとき．$\pi$の前提が$\pi_1, \ldots,\pi_n$なる導出を持つとする．(IH)より，各$\pi_i$に対して，次数$d$未満の導出$\pi'_i$が存在する．再び$\pi$の導出に用いた規則を適用すると，次数は$d$未満なので$\pi$でも成り立つ．
+    \item 規則\rref*{S-trans}のとき．型$\tau$，結論$\tau_1 \leq\tau$の導出$\pi_1$(次数$d_1$)，結論$\tau\leq\tau_2$の導出$\pi_2$(次数$d_2$)が存在し，$\pi$は
+    \begin{prooftree}
+    \AxiomC{$\pi_1$}
+    \noLine
+    \UnaryInfC{$\tau_1\leq\tau$}
+    \AxiomC{$\pi_2$}
+    \noLine
+    \UnaryInfC{$\tau\leq\tau_2$}
+    \RightLabel{\rref*{S-trans}}
+    \BinaryInfC{$\tau_1\leq\tau_2$}
+\end{prooftree}
+の形である．このとき，(IH)より次数$d'_1 < d_1$の$\tau_1 \leq \tau$の導出$\pi'_1$，次数$d'_2 < d_2$の$\tau\leq\tau_2$の導出$\pi'_2$を取れる．このとき，$\tau_1 \leq \tau$の導出を$\pi'_1$に，$\tau \leq \tau_2$の導出を$\pi'_2$に入れかえた$\tau_1 \leq \tau_2$の導出を$\pi'$として，手続き\ref{prop:elim-proc}を適用する．得られた導出を$\pi''$とすると，$d(\pi'') = \max{d(\pi'_i)} < d(\pi)$となり，
+induction が完結する．
+\end{itemize}
+\end{proof}
+\begin{cleverproof}{thm:cut-elim}
+今回の体系には無限型は存在しないので，導出の次数は有限である．Prop.\ref{prop:cut-elimination-one}を繰り返し適用することで，有限の手続きで導出の次数を0にすることができる．
+\end{cleverproof}
+\begin{cleverproof}{thm:focus-sound-complete}
+\end{cleverproof}

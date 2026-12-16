@@ -10,6 +10,8 @@
 \usepackage{here}
 \usepackage{natbib}
 \usepackage{hyperref}
+\usepackage{cleveref}
+\usepackage{keytheorems}
 \usepackage{graphicx}
 \usepackage{caption}
 \usepackage{subcaption}
@@ -17,8 +19,14 @@
 \usepackage{style/listproc/listproc}
 \usepackage{style/mathpartir}
 \usepackage{supertabular}
+\usepackage{pifont}
 \usepackage{array,etoolbox}
+\usepackage[toc, page,title, titletoc]{appendix}
 \usepackage[implicitLineBreakHack,supertabular]{style/ottalt/ottalt}
+\usepackage{apptools}
+\AtAppendix{\counterwithin{lemma}{section}}
+\AtAppendix{\counterwithin{proposition}{section}}
+\AtAppendix{\conterwithin{definition}{section}}
 \theoremstyle{definition}
 \newtheorem{definition}{Definition}[section]
 \newtheorem{lemma}{Lemma}[section]
@@ -27,7 +35,9 @@
 \newtheorem{example}{Example}[section]
 \newtheorem{remark}{Remark}[section]
 \newtheorem{theorem}{Theorem}[section]
-
+\newenvironment{cleverproof}[1]
+  {\begin{proof}[Proof of \Cref{#1}]}
+  {\end{proof}}
 \lstset{
     language={[Objective]Caml},
     basicstyle=\ttfamily\small,
@@ -64,6 +74,14 @@
   keepspaces=true,
   showstringspaces=false
 }
+\makeatletter
+  % \rulename{<ottalt name>}{<display>}: the Ott name with _ -> -
+\newcommand\rulename[2]{\@namedef{rn@#1}{#2}}
+\newcommand\rn@show[1]{\@ifundefined{rn@#1}{#1}{\@nameuse{rn@#1}}}
+\renewcommand*\@ranchor@nohyper[1]{{\ranchorstyle\rn@show{#1}}}               % label under the rule
+\renewcommand*\@one@rref@nohyper[1]{\wraparoundrref{{\rrefstyle\rn@show{#1}}}} % \rref
+\makeatother
+\rulename{SFp-dai}{SFp-\maltese}
 %\lstset{
 %    basicstyle = {\ttfamily\small},
 %    breaklines = true,
