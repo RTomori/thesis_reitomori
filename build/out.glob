@@ -1,0 +1,134 @@
+DIGEST a4be63190078f82d4498a17dc23d25bc
+Fout
+R15:30 Stdlib.Arith.Wf_nat <> <> lib
+R48:81 Stdlib.Logic.FunctionalExtensionality <> <> lib
+R99:118 Stdlib.Program.Equality <> <> lib
+R137:154 Metalib.Metatheory <> <> lib
+R172:187 Metalib.LibLNgen <> <> lib
+R206:212 out_pre <> <> lib
+def 552:559 <> tau_ind'
+R578:580 out_pre <> tau ind
+R626:633 out <> tau_ind' scheme
+def 644:651 <> tau_rec'
+R670:672 out_pre <> tau ind
+R717:724 out <> tau_rec' scheme
+def 735:740 <> c_ind'
+R759:759 out_pre <> c ind
+R803:808 out <> c_ind' scheme
+def 819:824 <> c_rec'
+R843:843 out_pre <> c ind
+R886:891 out <> c_rec' scheme
+def 902:907 <> C_ind'
+def 945:950 <> t_ind'
+R926:926 out_pre <> C ind
+R969:969 out_pre <> t ind
+R1015:1020 out <> C_ind' scheme
+R1022:1027 out <> t_ind' scheme
+def 1038:1043 <> C_rec'
+def 1080:1085 <> t_rec'
+R1062:1062 out_pre <> C ind
+R1104:1104 out_pre <> t ind
+R1149:1154 out <> C_rec' scheme
+R1156:1161 out <> t_rec' scheme
+def 1172:1178 <> TS_ind'
+R1197:1198 out_pre <> TS ind
+R1243:1249 out <> TS_ind' scheme
+def 1260:1266 <> TS_rec'
+R1285:1286 out_pre <> TS ind
+R1330:1336 out <> TS_rec' scheme
+def 1347:1352 <> G_ind'
+R1371:1371 out_pre <> G ind
+R1415:1420 out <> G_ind' scheme
+def 1431:1436 <> G_rec'
+R1455:1455 out_pre <> G ind
+R1498:1503 out <> G_rec' scheme
+def 1514:1519 <> N_ind'
+def 1557:1562 <> P_ind'
+R1538:1538 out_pre <> N ind
+R1581:1581 out_pre <> P ind
+R1627:1632 out <> N_ind' scheme
+R1634:1639 out <> P_ind' scheme
+def 1650:1655 <> N_rec'
+def 1692:1697 <> P_rec'
+R1674:1674 out_pre <> N ind
+R1716:1716 out_pre <> P ind
+R1761:1766 out <> N_rec' scheme
+R1768:1773 out <> P_rec' scheme
+def 1784:1798 <> field_name_ind'
+R1817:1826 out_pre <> field_name ind
+R1879:1893 out <> field_name_ind' scheme
+def 1904:1918 <> field_name_rec'
+R1937:1946 out_pre <> field_name ind
+R1998:2012 out <> field_name_rec' scheme
+def 2023:2028 <> s_ind'
+R2047:2047 out_pre <> s ind
+R2091:2096 out <> s_ind' scheme
+def 2107:2112 <> s_rec'
+R2131:2131 out_pre <> s ind
+R2174:2179 out <> s_rec' scheme
+def 2287:2307 <> close_tau_wrt_tau_rec
+R2315:2317 Corelib.Init.Datatypes <> nat ind
+binder 2310:2311 <> n1:1
+R2330:2336 out_pre <> typevar def
+binder 2321:2326 <> alpha1:2
+R2347:2349 out_pre <> tau ind
+binder 2340:2343 <> tau1:3
+R2368:2370 out_pre <> tau ind
+R2383:2386 out <> tau1:3 var
+R2399:2405 out_pre <> tau_arr constr
+R2420:2426 out_pre <> tau_arr constr
+R2429:2449 out <> close_tau_wrt_tau_rec:4 def
+R2454:2459 out <> alpha1:2 var
+R2451:2452 out <> n1:1 var
+R2468:2488 out <> close_tau_wrt_tau_rec:4 def
+R2493:2498 out <> alpha1:2 var
+R2490:2491 out <> n1:1 var
+R2512:2519 out_pre <> tau_bool constr
+R2524:2531 out_pre <> tau_bool constr
+R2539:2545 out_pre <> tau_int constr
+R2550:2556 out_pre <> tau_int constr
+R2564:2571 out_pre <> tau_unit constr
+R2576:2583 out_pre <> tau_unit constr
+R2591:2599 out_pre <> tau_var_f constr
+R2621:2624 Metalib.Metatheory <> ::coqeqdec_scope:x_'=='_x not
+R2615:2620 out <> alpha1:2 var
+R2659:2667 out_pre <> tau_var_f constr
+R2639:2647 out_pre <> tau_var_b constr
+R2649:2650 out <> n1:1 var
+R2683:2691 out_pre <> tau_var_b constr
+R2703:2711 Metalib.LibLNgen <> lt_ge_dec def
+R2716:2717 out <> n1:1 var
+R2746:2754 out_pre <> tau_var_b constr
+R2757:2757 Corelib.Init.Datatypes <> S constr
+R2726:2734 out_pre <> tau_var_b constr
+R2770:2777 out_pre <> tau_pair constr
+R2792:2799 out_pre <> tau_pair constr
+R2802:2822 out <> close_tau_wrt_tau_rec:4 def
+R2827:2832 out <> alpha1:2 var
+R2824:2825 out <> n1:1 var
+R2841:2861 out <> close_tau_wrt_tau_rec:4 def
+R2866:2871 out <> alpha1:2 var
+R2863:2864 out <> n1:1 var
+R2885:2892 out_pre <> tau_meet constr
+R2907:2914 out_pre <> tau_meet constr
+R2917:2937 out <> close_tau_wrt_tau_rec:4 def
+R2942:2947 out <> alpha1:2 var
+R2939:2940 out <> n1:1 var
+R2956:2976 out <> close_tau_wrt_tau_rec:4 def
+R2981:2986 out <> alpha1:2 var
+R2978:2979 out <> n1:1 var
+R3000:3007 out_pre <> tau_join constr
+R3022:3029 out_pre <> tau_join constr
+R3032:3052 out <> close_tau_wrt_tau_rec:4 def
+R3057:3062 out <> alpha1:2 var
+R3054:3055 out <> n1:1 var
+R3071:3091 out <> close_tau_wrt_tau_rec:4 def
+R3096:3101 out <> alpha1:2 var
+R3093:3094 out <> n1:1 var
+R3115:3121 out_pre <> tau_fix constr
+R3131:3137 out_pre <> tau_fix constr
+R3140:3160 out <> close_tau_wrt_tau_rec:4 def
+R3169:3174 out <> alpha1:2 var
+R3163:3163 Corelib.Init.Datatypes <> S constr
+R3165:3166 out <> n1:1 var
+R3188:3194 out_pre <> tau_rcd constr

@@ -1,4 +1,4 @@
-This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025/nixos.org) (preloaded format=xelatex 1980.1.1)  27 NOV 2026 15:54
+This is XeTeX, Version 3.141592653-2.6-0.999997 (TeX Live 2025/nixos.org) (preloaded format=xelatex 1980.1.1)  1 DEC 2026 22:44
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -9,7 +9,7 @@ LaTeX2e <2025-11-01>
 L3 programming layer <2026-01-19>
 ./02_prelim.tex:1: Undefined control sequence.
 l.1 \section
-            {準備}
+            {型システム}
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
 misspelled it (e.g., `\hobx'), type `I' and the correct
@@ -23,13 +23,16 @@ See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.1 \section{準
-              備}
+l.1 \section{型
+              システム}
 You're in trouble here.  Try typing  <return>  to proceed.
 If that doesn't work, type  X <return>  to quit.
 
-Missing character: There is no 準 ("6E96) in font nullfont!
-Missing character: There is no 備 ("5099) in font nullfont!
+Missing character: There is no 型 ("578B) in font nullfont!
+Missing character: There is no シ ("30B7) in font nullfont!
+Missing character: There is no ス ("30B9) in font nullfont!
+Missing character: There is no テ ("30C6) in font nullfont!
+Missing character: There is no ム ("30E0) in font nullfont!
 Missing character: There is no 本 ("672C) in font nullfont!
 Missing character: There is no 節 ("7BC0) in font nullfont!
 Missing character: There is no で ("3067) in font nullfont!
@@ -69,11 +72,11 @@ Missing character: There is no 系 ("7CFB) in font nullfont!
 Missing character: There is no は ("306F) in font nullfont!
 Missing character: There is no [ ("5B) in font nullfont!
 \citation{DBLP:conf/popl/DolanM17}
-./02_prelim.tex:2: Undefined control sequence.
+./02_prelim.tex:3: Undefined control sequence.
 <write> ...: Citation `\@citeb ' on page \thepage 
                                                   \space undefined\on@line .^^J
-l.2 ...付け規則を定義する．体系は\cite{DBLP:conf/popl/DolanM17}
-                                                  の同型再帰型が strictly positive ...
+l.3 ...付け規則を定義する．体系は\cite{DBLP:conf/popl/DolanM17}
+                                                  の制限に対して Milner-Mycroft 計算\...
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
 misspelled it (e.g., `\hobx'), type `I' and the correct
@@ -82,41 +85,16 @@ and I'll forget about whatever was undefined.
 
 
 LaTeX Warning: Citation `DBLP:conf/popl/DolanM17' on page  undefined on input l
-ine 2.
+ine 3.
 
 Missing character: There is no ] ("5D) in font nullfont!
 Missing character: There is no の ("306E) in font nullfont!
-Missing character: There is no 同 ("540C) in font nullfont!
-Missing character: There is no 型 ("578B) in font nullfont!
-Missing character: There is no 再 ("518D) in font nullfont!
-Missing character: There is no 帰 ("5E30) in font nullfont!
-Missing character: There is no 型 ("578B) in font nullfont!
-Missing character: There is no が ("304C) in font nullfont!
-Missing character: There is no s ("73) in font nullfont!
-Missing character: There is no t ("74) in font nullfont!
-Missing character: There is no r ("72) in font nullfont!
-Missing character: There is no i ("69) in font nullfont!
-Missing character: There is no c ("63) in font nullfont!
-Missing character: There is no t ("74) in font nullfont!
-Missing character: There is no l ("6C) in font nullfont!
-Missing character: There is no y ("79) in font nullfont!
-Missing character: There is no p ("70) in font nullfont!
-Missing character: There is no o ("6F) in font nullfont!
-Missing character: There is no s ("73) in font nullfont!
-Missing character: There is no i ("69) in font nullfont!
-Missing character: There is no t ("74) in font nullfont!
-Missing character: There is no i ("69) in font nullfont!
-Missing character: There is no v ("76) in font nullfont!
-Missing character: There is no e ("65) in font nullfont!
-Missing character: There is no と ("3068) in font nullfont!
-Missing character: There is no な ("306A) in font nullfont!
-Missing character: There is no る ("308B) in font nullfont!
-Missing character: There is no よ ("3088) in font nullfont!
-Missing character: There is no う ("3046) in font nullfont!
 Missing character: There is no 制 ("5236) in font nullfont!
-Missing character: There is no 約 ("7D04) in font nullfont!
+Missing character: There is no 限 ("9650) in font nullfont!
+Missing character: There is no に ("306B) in font nullfont!
+Missing character: There is no 対 ("5BFE) in font nullfont!
 Missing character: There is no し ("3057) in font nullfont!
-Missing character: There is no ， ("FF0C) in font nullfont!
+Missing character: There is no て ("3066) in font nullfont!
 Missing character: There is no M ("4D) in font nullfont!
 Missing character: There is no i ("69) in font nullfont!
 Missing character: There is no l ("6C) in font nullfont!
@@ -135,10 +113,10 @@ Missing character: There is no 計 ("8A08) in font nullfont!
 Missing character: There is no 算 ("7B97) in font nullfont!
 Missing character: There is no [ ("5B) in font nullfont!
 \citation{Myc84}
-./02_prelim.tex:2: Undefined control sequence.
+./02_prelim.tex:3: Undefined control sequence.
 <write> ...: Citation `\@citeb ' on page \thepage 
                                                   \space undefined\on@line .^^J
-l.2 ...tive となるよう制約し，Milner-Mycroft 計算\cite{Myc84}
+l.3 ...anM17}の制限に対して Milner-Mycroft 計算\cite{Myc84}
                                                   に由来する多相再帰的定義の型付け規則を加えたものである．
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
@@ -147,7 +125,7 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-LaTeX Warning: Citation `Myc84' on page  undefined on input line 2.
+LaTeX Warning: Citation `Myc84' on page  undefined on input line 3.
 
 Missing character: There is no ] ("5D) in font nullfont!
 Missing character: There is no に ("306B) in font nullfont!
@@ -189,10 +167,10 @@ Missing character: There is no 記 ("8A18) in font nullfont!
 Missing character: There is no は ("306F) in font nullfont!
 Missing character: There is no [ ("5B) in font nullfont!
 \citation{DBLP:conf/popl/DolanM17}
-./02_prelim.tex:3: Undefined control sequence.
+./02_prelim.tex:4: Undefined control sequence.
 <write> ...: Citation `\@citeb ' on page \thepage 
                                                   \space undefined\on@line .^^J
-l.3 型付け規則の表記は\cite{DBLP:conf/popl/DolanM17}
+l.4 型付け規則の表記は\cite{DBLP:conf/popl/DolanM17}
                                            に倣う．
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
@@ -202,15 +180,15 @@ and I'll forget about whatever was undefined.
 
 
 LaTeX Warning: Citation `DBLP:conf/popl/DolanM17' on page  undefined on input l
-ine 3.
+ine 4.
 
 Missing character: There is no ] ("5D) in font nullfont!
 Missing character: There is no に ("306B) in font nullfont!
 Missing character: There is no 倣 ("5023) in font nullfont!
 Missing character: There is no う ("3046) in font nullfont!
 Missing character: There is no ． ("FF0E) in font nullfont!
-./02_prelim.tex:4: Undefined control sequence.
-l.4 \subsection
+./02_prelim.tex:5: Undefined control sequence.
+l.5 \subsection
                {構文}
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
@@ -222,9 +200,9 @@ Missing character: There is no 構 ("69CB) in font nullfont!
 Missing character: There is no 文 ("6587) in font nullfont!
 Missing character: There is no 型 ("578B) in font nullfont!
 LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <7> on input line 5.
+(Font)              <7> on input line 6.
 LaTeX Font Info:    External font `cmex10' loaded for size
-(Font)              <5> on input line 5.
+(Font)              <5> on input line 6.
 Missing character: There is no は ("306F) in font nullfont!
 Missing character: There is no そ ("305D) in font nullfont!
 Missing character: There is no の ("306E) in font nullfont!
@@ -274,13 +252,13 @@ Missing character: There is no め ("3081) in font nullfont!
 Missing character: There is no る ("308B) in font nullfont!
 Missing character: There is no ． ("FF0E) in font nullfont!
 
-./02_prelim.tex:6: LaTeX Error: Environment definition undefined.
+./02_prelim.tex:7: LaTeX Error: Environment definition undefined.
 
 See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.6 \begin{definition}
+l.7 \begin{definition}
                        [型の構文]
 Your command was ignored.
 Type  I <command> <return>  to replace it with another command,
@@ -319,8 +297,8 @@ Missing character: There is no 義 ("7FA9) in font nullfont!
 Missing character: There is no す ("3059) in font nullfont!
 Missing character: There is no る ("308B) in font nullfont!
 Missing character: There is no ． ("FF0E) in font nullfont!
-./02_prelim.tex:8: Undefined control sequence.
-l.8 \nonterms
+./02_prelim.tex:9: Undefined control sequence.
+l.9 \nonterms
              {P}
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
@@ -329,9 +307,9 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 Missing character: There is no P ("50) in font nullfont!
-./02_prelim.tex:9: Undefined control sequence.
-l.9 \nonterms
-             {N}
+./02_prelim.tex:10: Undefined control sequence.
+l.10 \nonterms
+              {N}
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
 misspelled it (e.g., `\hobx'), type `I' and the correct
@@ -340,13 +318,13 @@ and I'll forget about whatever was undefined.
 
 Missing character: There is no N ("4E) in font nullfont!
 
-./02_prelim.tex:10: LaTeX Error: \begin{document} ended by \end{definition}.
+./02_prelim.tex:11: LaTeX Error: \begin{document} ended by \end{definition}.
 
 See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.10 \end{definition}
+l.11 \end{definition}
                      
 Your command was ignored.
 Type  I <command> <return>  to replace it with another command,
@@ -409,11 +387,11 @@ Missing character: There is no F ("46) in font nullfont!
 Missing character: There is no + ("2B) in font nullfont!
 Missing character: There is no [ ("5B) in font nullfont!
 \citation{gunter92}
-./02_prelim.tex:11: Undefined control sequence.
+./02_prelim.tex:12: Undefined control sequence.
 <write> ...: Citation `\@citeb ' on page \thepage 
                                                   \space undefined\on@line .^^J
-l.11 ...ード及びヴァリアントにより拡張した体系である PCF+\cite{gunter92}
-                                                  に ADT と let 多相を加えたものである．
+l.12 ...ード及びヴァリアントにより拡張した体系である PCF+\cite{gunter92}
+                                                  に ADT\footnote{規則には同型再帰型の畳...
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
 misspelled it (e.g., `\hobx'), type `I' and the correct
@@ -421,13 +399,274 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 
-LaTeX Warning: Citation `gunter92' on page  undefined on input line 11.
+LaTeX Warning: Citation `gunter92' on page  undefined on input line 12.
 
 Missing character: There is no ] ("5D) in font nullfont!
 Missing character: There is no に ("306B) in font nullfont!
 Missing character: There is no A ("41) in font nullfont!
 Missing character: There is no D ("44) in font nullfont!
 Missing character: There is no T ("54) in font nullfont!
+./02_prelim.tex:12: Undefined control sequence.
+\@footnotetext ...tins {\reset@font \footnotesize 
+                                                  \interlinepenalty \interfo...
+l.12 ...抽象型として定義され，演算子はパターンマッチの規則に組込まれたものとして扱われる．}
+                                                  と let 多相を加えたものである．
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+./02_prelim.tex:12: Undefined control sequence.
+\@footnotetext ...}\color@begingroup \@makefntext 
+                                                  {\rule \z@ \footnotesep \i...
+l.12 ...抽象型として定義され，演算子はパターンマッチの規則に組込まれたものとして扱われる．}
+                                                  と let 多相を加えたものである．
+The control sequence at the end of the top line
+of your error message was never \def'ed. If you have
+misspelled it (e.g., `\hobx'), type `I' and the correct
+spelling (e.g., `I\hbox'). Otherwise just continue,
+and I'll forget about whatever was undefined.
+
+Missing character: There is no 規 (U+898F) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 則 (U+5247) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no に (U+306B) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no は (U+306F) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 同 (U+540C) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 型 (U+578B) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 再 (U+518D) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 帰 (U+5E30) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 型 (U+578B) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no の (U+306E) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 畳 (U+7573) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no み (U+307F) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 込 (U+8FBC) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no み (U+307F) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no お (U+304A) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no よ (U+3088) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no び (U+3073) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 展 (U+5C55) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 開 (U+958B) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 演 (U+6F14) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 算 (U+7B97) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 子 (U+5B50) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no が (U+304C) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 含 (U+542B) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no ま (U+307E) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no れ (U+308C) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no る (U+308B) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no が (U+304C) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no ， (U+FF0C) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 実 (U+5B9F) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 装 (U+88C5) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no に (U+306B) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no お (U+304A) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no い (U+3044) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no て (U+3066) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no は (U+306F) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no や (U+3084) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 同 (U+540C) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 様 (U+69D8) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no ， (U+FF0C) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no は (U+306F) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no い (U+3044) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no く (U+304F) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no つ (U+3064) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no か (U+304B) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no の (U+306E) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 構 (U+69CB) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 成 (U+6210) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 子 (U+5B50) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no か (U+304B) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no ら (U+3089) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no な (U+306A) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no る (U+308B) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no パ (U+30D1) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no ラ (U+30E9) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no メ (U+30E1) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no ト (U+30C8) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no ラ (U+30E9) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no イ (U+30A4) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no ズ (U+30BA) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no さ (U+3055) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no れ (U+308C) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no た (U+305F) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 抽 (U+62BD) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 象 (U+8C61) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 型 (U+578B) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no と (U+3068) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no し (U+3057) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no て (U+3066) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 定 (U+5B9A) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 義 (U+7FA9) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no さ (U+3055) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no れ (U+308C) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no ， (U+FF0C) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 演 (U+6F14) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 算 (U+7B97) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 子 (U+5B50) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no は (U+306F) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no パ (U+30D1) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no タ (U+30BF) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no ー (U+30FC) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no ン (U+30F3) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no マ (U+30DE) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no ッ (U+30C3) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no チ (U+30C1) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no の (U+306E) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 規 (U+898F) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 則 (U+5247) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no に (U+306B) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 組 (U+7D44) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 込 (U+8FBC) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no ま (U+307E) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no れ (U+308C) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no た (U+305F) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no も (U+3082) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no の (U+306E) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no と (U+3068) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no し (U+3057) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no て (U+3066) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no 扱 (U+6271) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no わ (U+308F) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no れ (U+308C) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no る (U+308B) in font [lmroman10-regular]:mapping=t
+ex-text;!
+Missing character: There is no ． (U+FF0E) in font [lmroman10-regular]:mapping=t
+ex-text;!
+
+Overfull \hbox (100.8pt too wide) in paragraph at lines 12--12
+[][]\TU/lmr/m/n/10 規則には同型再帰型の畳み込みおよび展開演算子が含まれるが，実装においては
+ []
+
+
+Overfull \hbox (31.44pt too wide) in paragraph at lines 12--12
+\TU/lmr/m/n/10 Haskell
+ []
+
+
+Overfull \hbox (2.8pt too wide) in paragraph at lines 12--12
+\TU/lmr/m/n/10 や
+ []
+
+
+Overfull \hbox (23.06pt too wide) in paragraph at lines 12--12
+\TU/lmr/m/n/10 Agda
+ []
+
+
+Overfull \hbox (30.76pt too wide) in paragraph at lines 12--12
+\TU/lmr/m/n/10 同様，ADT
+ []
+
+
+Overfull \hbox (179.2pt too wide) in paragraph at lines 12--12
+\TU/lmr/m/n/10 はいくつかの構成子からなるパラメトライズされた抽象型として定義され，演算子はパターンマッチの規則に組込まれたものとして扱われる．
+| 
+ []
+
 Missing character: There is no と ("3068) in font nullfont!
 Missing character: There is no l ("6C) in font nullfont!
 Missing character: There is no e ("65) in font nullfont!
@@ -445,13 +684,13 @@ Missing character: There is no あ ("3042) in font nullfont!
 Missing character: There is no る ("308B) in font nullfont!
 Missing character: There is no ． ("FF0E) in font nullfont!
 
-./02_prelim.tex:13: LaTeX Error: Environment definition undefined.
+./02_prelim.tex:14: LaTeX Error: Environment definition undefined.
 
 See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.13 \begin{definition}
+l.14 \begin{definition}
                        [項の構文]
 Your command was ignored.
 Type  I <command> <return>  to replace it with another command,
@@ -488,8 +727,8 @@ Missing character: There is no 義 ("7FA9) in font nullfont!
 Missing character: There is no す ("3059) in font nullfont!
 Missing character: There is no る ("308B) in font nullfont!
 Missing character: There is no ． ("FF0E) in font nullfont!
-./02_prelim.tex:15: Undefined control sequence.
-l.15 \nonterms
+./02_prelim.tex:16: Undefined control sequence.
+l.16 \nonterms
               {t}
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
@@ -498,8 +737,8 @@ spelling (e.g., `I\hbox'). Otherwise just continue,
 and I'll forget about whatever was undefined.
 
 Missing character: There is no t ("74) in font nullfont!
-./02_prelim.tex:16: Undefined control sequence.
-l.16 \nonterms
+./02_prelim.tex:17: Undefined control sequence.
+l.17 \nonterms
               {p}
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
@@ -509,71 +748,76 @@ and I'll forget about whatever was undefined.
 
 Missing character: There is no p ("70) in font nullfont!
 
-./02_prelim.tex:17: LaTeX Error: \begin{document} ended by \end{definition}.
+./02_prelim.tex:18: LaTeX Error: \begin{document} ended by \end{definition}.
 
 See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.17 \end{definition}
+l.18 \end{definition}
                      
 Your command was ignored.
 Type  I <command> <return>  to replace it with another command,
 or  <return>  to continue without it.
 
 
-Overfull \hbox (20.0pt too wide) in paragraph at lines 1--18
+Overfull \hbox (20.0pt too wide) in paragraph at lines 1--19
 []
  []
 
 
-Overfull \hbox (5.43pt too wide) in paragraph at lines 1--18
+Overfull \hbox (5.43pt too wide) in paragraph at lines 1--19
 []
  []
 
 
-Overfull \hbox (5.43pt too wide) in paragraph at lines 1--18
+Overfull \hbox (5.43pt too wide) in paragraph at lines 1--19
 []
  []
 
 
-Overfull \hbox (5.43pt too wide) in paragraph at lines 1--18
+Overfull \hbox (5.43pt too wide) in paragraph at lines 1--19
 []
  []
 
 
-Overfull \hbox (11.10349pt too wide) in paragraph at lines 1--18
+Overfull \hbox (11.10349pt too wide) in paragraph at lines 1--19
 \OML/cmm/m/it/10 ^^\$\TU/lmr/bx/n/10 極性
  []
 
 
-Overfull \hbox (7.80904pt too wide) in paragraph at lines 1--18
+Overfull \hbox (7.80904pt too wide) in paragraph at lines 1--19
 \OML/cmm/m/it/10 P$
  []
 
 
-Overfull \hbox (9.12497pt too wide) in paragraph at lines 1--18
+Overfull \hbox (9.12497pt too wide) in paragraph at lines 1--19
 \OML/cmm/m/it/10 N$
  []
 
 
-Overfull \hbox (5.43pt too wide) in paragraph at lines 1--18
+Overfull \hbox (5.43pt too wide) in paragraph at lines 1--19
 []
  []
 
 
-Overfull \hbox (8.64236pt too wide) in paragraph at lines 1--18
+Overfull \hbox (4.483pt too wide) in paragraph at lines 1--19
+[]
+ []
+
+
+Overfull \hbox (8.64236pt too wide) in paragraph at lines 1--19
 \OML/cmm/m/it/10 t$$p$
  []
 
 
-./02_prelim.tex:19: LaTeX Error: Missing \begin{document}.
+./02_prelim.tex:20: LaTeX Error: Missing \begin{document}.
 
 See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.19 次
+l.20 次
       に，宣言的な型付け規則を定める．まず，単相的文脈$\Gamma$および typing を次のように定めよう．
 You're in trouble here.  Try typing  <return>  to proceed.
 If that doesn't work, type  X <return>  to quit.
@@ -624,13 +868,13 @@ Missing character: There is no よ ("3088) in font nullfont!
 Missing character: There is no う ("3046) in font nullfont!
 Missing character: There is no ． ("FF0E) in font nullfont!
 
-./02_prelim.tex:20: LaTeX Error: Environment definition undefined.
+./02_prelim.tex:21: LaTeX Error: Environment definition undefined.
 
 See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.20 \begin{definition}
+l.21 \begin{definition}
                        [単相的文脈]
 Your command was ignored.
 Type  I <command> <return>  to replace it with another command,
@@ -666,8 +910,8 @@ Missing character: There is no で ("3067) in font nullfont!
 Missing character: There is no あ ("3042) in font nullfont!
 Missing character: There is no る ("308B) in font nullfont!
 Missing character: There is no : ("3A) in font nullfont!
-./02_prelim.tex:22: Undefined control sequence.
-l.22 \nonterms
+./02_prelim.tex:23: Undefined control sequence.
+l.23 \nonterms
               {D}
 The control sequence at the end of the top line
 of your error message was never \def'ed. If you have
@@ -677,26 +921,26 @@ and I'll forget about whatever was undefined.
 
 Missing character: There is no D ("44) in font nullfont!
 
-./02_prelim.tex:23: LaTeX Error: \begin{document} ended by \end{definition}.
+./02_prelim.tex:24: LaTeX Error: \begin{document} ended by \end{definition}.
 
 See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.23 \end{definition}
+l.24 \end{definition}
                      
 Your command was ignored.
 Type  I <command> <return>  to replace it with another command,
 or  <return>  to continue without it.
 
 
-./02_prelim.tex:24: LaTeX Error: Environment definition undefined.
+./02_prelim.tex:25: LaTeX Error: Environment definition undefined.
 
 See the LaTeX manual or LaTeX Companion for explanation.
 Type  H <return>  for immediate help.
  ...                                              
                                                   
-l.24 \begin{definition}
+l.25 \begin{definition}
                        [Typing]
 Your command was ignored.
 Type  I <command> <return>  to replace it with another command,
@@ -718,7 +962,6 @@ Missing character: There is no n ("6E) in font nullfont!
 Missing character: There is no g ("67) in font nullfont!
 Missing character: There is no と ("3068) in font nullfont!
 Missing character: There is no は ("306F) in font nullfont!
-Missing character: There is no ， ("FF0C) in font nullfont!
 Missing character: There is no 単 ("5358) in font nullfont!
 Missing character: There is no 相 ("76F8) in font nullfont!
 Missing character: There is no 的 ("7684) in font nullfont!
@@ -730,20 +973,17 @@ Missing character: There is no の ("306E) in font nullfont!
 Missing character: There is no 組 ("7D44) in font nullfont!
 Missing character: There is no で ("3067) in font nullfont!
 Missing character: There is no あ ("3042) in font nullfont!
+Missing character: There is no り ("308A) in font nullfont!
+Missing character: There is no ， ("FF0C) in font nullfont!
+Missing character: There is no の ("306E) in font nullfont!
+Missing character: There is no よ ("3088) in font nullfont!
+Missing character: There is no う ("3046) in font nullfont!
+Missing character: There is no に ("306B) in font nullfont!
+Missing character: There is no 書 ("66F8) in font nullfont!
+Missing character: There is no か ("304B) in font nullfont!
+Missing character: There is no れ ("308C) in font nullfont!
 Missing character: There is no る ("308B) in font nullfont!
-Missing character: There is no : ("3A) in font nullfont!
-./02_prelim.tex:26: Undefined control sequence.
-l.26 \nonterms
-              {Tau}
-The control sequence at the end of the top line
-of your error message was never \def'ed. If you have
-misspelled it (e.g., `\hobx'), type `I' and the correct
-spelling (e.g., `I\hbox'). Otherwise just continue,
-and I'll forget about whatever was undefined.
-
-Missing character: There is no T ("54) in font nullfont!
-Missing character: There is no a ("61) in font nullfont!
-Missing character: There is no u ("75) in font nullfont!
+Missing character: There is no ． ("FF0E) in font nullfont!
 
 ./02_prelim.tex:27: LaTeX Error: \begin{document} ended by \end{definition}.
 
@@ -995,6 +1235,36 @@ Your command was ignored.
 Type  I <command> <return>  to replace it with another command,
 or  <return>  to continue without it.
 
+
+Overfull \hbox (26.25002pt too wide) in paragraph at lines 20--37
+[]$\OT1/cmr/m/n/10 ^^@$
+ []
+
+
+Overfull \hbox (6.25002pt too wide) in paragraph at lines 20--37
+\OT1/cmr/m/n/10 ^^@$
+ []
+
+
+Overfull \hbox (42.88399pt too wide) in paragraph at lines 20--37
+\OMS/cmsy/m/n/10 T$$\OT1/cmr/m/n/10 ^^A$$\OML/cmm/m/it/10 ^^\$$[] ^^\$
+ []
+
+
+Overfull \hbox (7.50002pt too wide) in paragraph at lines 20--37
+\OT1/cmr/m/n/10 ^^E$
+ []
+
+
+Overfull \hbox (16.66663pt too wide) in paragraph at lines 20--37
+\OT1/cmr/m/n/10 ^^E\OML/cmm/m/it/10 t \OT1/cmr/m/n/10 :
+ []
+
+
+Overfull \hbox (5.50348pt too wide) in paragraph at lines 20--37
+\OML/cmm/m/it/10 ^^\$
+ []
+
 )
 ! Emergency stop.
 <*> 02_prelim.tex
@@ -1003,11 +1273,11 @@ or  <return>  to continue without it.
 
  
 Here is how much of TeX's memory you used:
- 28 strings out of 468176
- 609 string characters out of 5407950
- 426408 words of memory out of 5000000
- 28846 multiletter control sequences out of 15000+600000
- 627737 words of font info for 42 fonts, out of 8000000 for 9000
+ 31 strings out of 468176
+ 693 string characters out of 5407950
+ 427408 words of memory out of 5000000
+ 28847 multiletter control sequences out of 15000+600000
+ 627745 words of font info for 43 fonts, out of 8000000 for 9000
  1348 hyphenation exceptions out of 8191
- 19i,2n,31p,217b,102s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 23i,5n,31p,288b,102s stack positions out of 10000i,1000n,20000p,200000b,200000s
 No pages of output.

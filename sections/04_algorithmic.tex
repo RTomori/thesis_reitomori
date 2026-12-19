@@ -1,9 +1,14 @@
 \section{型推論アルゴリズム}
-\label{sec:algorithmic}
-\subsection{アルゴリズム的体系}
-本章では，型推論アルゴリズムを構成することにより以下の定理を示す．
-\begin{theorem}[Completeness of Type]
-
-\end{theorem}
+\label{sec:type-inference}
 \subsection{双代入}
-\label{subsec:biunify}
+\subsection{アルゴリズム的体系}
+\label{subsec:algorithmic}
+\begin{definition}
+$[D_p]\tau_p$が多相型環境$\Pi$の元で項$t$の\textbf{主要型付け} (\emph{principal typing})であるとは，任意の typing $[D]\tau$に対し，$
+\Pi\Vdash t : [D]\tau \iff [D_p]\tau_p\leq^{\forall}[D]\tau$なること．
+\end{definition}
+
+本章の目的は，型推論アルゴリズムを構成することにより以下の定理を示すことである．
+\begin{theorem}[Completeness]
+任意の項$t$，多相型環境$\Pi$に対し，$t$が$\Pi$のもと型付け可能ならば，
+\end{theorem}

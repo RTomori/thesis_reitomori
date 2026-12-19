@@ -1,6 +1,6 @@
 \section{型システム}
 \label{sec:defn_tysys}
-本稿で扱う型システムの構文および型付け規則を定める．
+本稿で扱う型システムの構文，および宣言的な型付け規則を定める．
 \subsection{構文}
 項$t$，型$\tau$，型スキーム$\sigma$，型環境$\Gamma$の構文を定める．
 \begin{definition}[項の構文]
@@ -63,17 +63,15 @@ o^{\pm} &= o(o:\text{基本型})\\
 \begin{definition}[型付け規則]
 \label{def:typ}
 型付け規則を次のように定める:        
-\drules[T] {$\Gamma\vdash t : \tau$}{Selected typing rules:terms}{var, abs, app, let, rcd, proj,sub, fold, case,fix}
-ただし，ヴァリアント型の除去則におけるパターン節$C$の型付け規則は次のように帰納的に定義される:
-\drules[CT]{$\Gamma\vdash C \to_{c} \tau$} {Typing rules: patterns}{empty, cons}
-また，各$s\in\mathbb{N}$に対し，$\triangleright_{s}$は繰り返し回数$s$で添字付けられたMilner-Mycroft計算の再帰的定義の型付け規則を表わし，次のように定義される:
+\drules[T] {$\Gamma\vdash t : \tau$}{Selected typing rules:terms}{var, abs, app, let, rcd, proj, inl, inr, case, sub, fold,unfold, case,fix}
+また，各$s\in\mathbb{N}$に対し，$\triangleright_{s}$は繰り返し回数$s$で添字付けられた Milner-Mycroft 計算の再帰的定義の型付け規則を表わし，次のように定義される:
 \drules[FA] {$\Gamma\vdash \ottkw{fix} f. t \triangleright_{s} \sigma$} {Step-indexed Kleene-Mycroft iteration}{base,step}
 \end{definition}
 \begin{definition}[部分型の規則]
 \label{def:sub}
 部分型の規則を次のように定める．ただし，型の\textbf{結び}(\emph{join})$(\sqcup)$および\textbf{交わり}(\emph{meet})$(\sqcap)$は羃等，可換かつ結合的とする．
 \drules[S] {$\Sigma \vdash \tau_1 \leq \tau_2$} {Lattice-induced subtyping rules} {refl, join, join-abs-l, join-abs-r, join-l, join-Oner, join-Twor, meet, meet-abs-l, meet-abs-r, meet-r, meet-Onel, meet-Twol, trans}
-\drules[S] {$\Sigma \vdash \tau_1 \leq \tau_2$}{Subtyping rules: constructors}{arrow, prod, rcddepth, variantdepth,assm, amber}
+\drules[S] {$\Sigma \vdash \tau_1 \leq \tau_2$}{Subtyping rules: constructors}{arrow, prod,sum, rcdnil, rcdcons, assm, amber}
 \end{definition}
 \begin{remark}[レコードおよびヴァリアントの部分型規則について]
 レコードやヴァリアントを備えた部分型体系の多くは幅部分型付け規則 (\emph{width subtyping})を持つが，定義\ref{def:sub}では除かれている．これは，われわれの体系においては，width subtyping を許すと一般に equirecursive type が必要となるからである．
@@ -92,11 +90,11 @@ o^{\pm} &= o(o:\text{基本型})\\
 \item \emph{inversion phase}:結論から一意に反転可能な部分型関係の規則のインスタンスについては，即座に分解する．
 \item \emph{focusing phase}:反転可能な規則がこれ以上適用できなくなったら分解する式と方法を決め，反転可能な規則が現れるまで分解を続ける． 
 \end{enumerate}
-この形で部分型の規則を再編すると，導出は 2 つのフェーズを入れ替えながら進むことになる．\S\ref{sec:algorithmic}で対応する制約解消アルゴリズムを構成する．
+この形で部分型の規則を再編すると，導出は 2 つのフェーズを入れ替えながら進むことになる．\S\ref{sec:type-inference}で対応する制約解消アルゴリズムを構成する．
 
 \begin{definition}[Focalized Subtyping Rules]
 正の型$P$，負の型$N$に対し，\textbf{焦点化された部分型の規則}$(\leq^{\pm})$を次のように定める．
-\drules[SFn] {$\Sigma_p \vdash P \leq^{-} N$}{Subtyping rules:asynchronous case}{refl-bool, refl-atom, assm, amber, meet-r, join-l, arrow, prod, rcddepth, variantdepth,shift}
+\drules[SFn] {$\Sigma_p \vdash P \leq^{-} N$}{Subtyping rules:asynchronous case}{refl-bool, refl-atom, assm, amber, meet-r, join-l, arrow, prod,sum, rcdnil, rcdcons, shift}
 \drules[SFp] {$\Sigma_p \vdash N \leq^{+} P$}{Subtyping rules:synchronous case}{meet-Onel, meet-Twol, join-Oner, join-Twor,shift, dai} 
 \end{definition}
 
@@ -108,23 +106,29 @@ o^{\pm} &= o(o:\text{基本型})\\
 P \leq N \iff P \leq^{-} N\]
 \end{theorem}
 他の極性の型同士についても，適宜シフトを行なうことで上記のケースに帰着される．
-\subsection{Typing を用いた型付け規則}Def.\ref{def:typ}では型環境に型スキームと単相型が混在していた．しかし，この定式化には，たとえば規則\rref*{T-let}のように型変数の捕獲を避けるための付帯条件が必要となり，アルゴリズムが複雑化する．そこで，明示的に型スキームを扱わない方法を考えよう．
+\subsection{Typing を用いた型付け規則}Def.\ref{def:typ}では型環境に型スキームと単相型が混在していた．しかし，この定式化には，たとえば規則\rref*{T-let}のように型変数の捕獲を避けるための付帯条件が必要となり，アルゴリズムが複雑になる．そこで，明示的に型スキームを扱わない方法を考えよう．
 アイデアは，型環境を型スキームの領域$\Pi$と単相的な領域$\Delta$に分割し，全ての型変数の出現が束縛されるようにすることである．そのために，\textbf{型付け} (\emph{typing})と呼ばれる概念を導入する．
 \begin{definition}[型付け]
 \textbf{型付け} (\emph{Typing})を単相型のみからなる型環境$\Delta$と型$\tau$の組とし，$[\Delta]\tau$のように書く．
 \end{definition}
+\begin{definition}[極性化された型付け]
+typing $[\Delta]\tau$が極性化されている (\emph{polarised})であるとは，$\tau$が正の型かつ，任意の$x \in \mathop{dom}(\Delta)$に対して$\Delta(x)$が負の型であることをいう．
+\end{definition}
 型付け上の部分型関係は，型環境について反変的，出力型について共変的となり，さらに適宜型変数が具体化されるように定義される．
 \begin{definition}[型付け上の部分型関係]
 型付け$[D_1]\tau_1, [D_2]\tau_2$に対して$[D_1]\tau_1\leq^{\forall}[D_2]\tau_2$が成り立つことを，
-${\rm dom}(D_2) \subset {\rm dom}(D_1), \exists \rho, \forall x \in {\rm dom}(D_2), \rho (D_2(x))\leq D_1(x), \rho\tau_1 \leq \tau_2$と定める．
+${\rm dom}(D_2) \subset {\rm dom}(D_1), \exists \rho, \forall x \in {\rm dom}(D_2), \rho (D_2(x))\leq D_1(x), \rho\tau_1 \leq \tau_2$と定める．ただし，$\rho$は型変数から型への部分写像である．
 \end{definition}
-項に型ではなくtypingを割当てるように型付け規則を再構成すると，次のようになる．
+項に型ではなく typing を割当てるように型付け規則を再構成すると，次のようになる．
 
 \begin{definition}[Reformulated typing rules]
+\label{def:diadic}
 型付け規則を次のように定める．
-\drules[DT] {$\Pi \Vdash t : [\Delta]\tau$} {Reformulated typing rules} {var-P, var-D, const, abs, app, rcd, proj, let, sub, if, fold, unfold, inj, case, fix}
-ただし，パターン節$C$の型付け規則は次のように帰納的に定義される:
-\drules[DCT]{$\Pi \Vdash C : [l_i : \tau_i ] \to_c [D]\tau$} {Reformulated typing rules: clauses} {empty, cons}
-また，繰り返し回数$s\in\mathbb{N}$で添字付けられた再帰的定義の型付け規則は次の通り:
+\drules[DT] {$\Pi \Vdash t : [\Delta]\tau$} {Reformulated typing rules} {var-P, var-D, const, abs, app, rcd, proj, let, sub, if, fold, unfold, inl, inr , case, fix}
+ただし，繰り返し回数$s\in\mathbb{N}$で添字付けられた再帰的定義の型付け規則は次の通り:
 \drules[DFA]{$\Pi\Vdash\ottkw{fix}\,f.t\,\triangleright_s : [\Delta]\tau$} {Reformulated typing rules: recursive definitions} {base, step}
 \end{definition}
+
+\subsection{型安全性}
+\label{subsec:safety}
+Def.\ref{def:diadic}で構成した型システムが，値呼び戦略のもとで健全であることを示そう．今回はより強い，意味論的な健全性を示すことにする．

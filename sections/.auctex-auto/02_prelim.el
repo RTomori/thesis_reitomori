@@ -4,7 +4,7 @@
  "02_prelim"
  (lambda ()
    (LaTeX-add-labels
-    "sec:defn"
-    "subsec:syntax"))
+    "sec:defn_tysys"
+    "subsubsec:subtyping"))
  :latex)
 
