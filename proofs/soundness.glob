@@ -1,0 +1,58 @@
+DIGEST ac8aa7e0133576478ff1f631ad7dc0b1
+Fsoundness
+R15:32 Metalib.Metatheory <> <> lib
+R50:56 out_pre <> <> lib
+R58:60 out <> <> lib
+prf 71:83 <> eval_abs_open
+binder 94:95 <> t1:1
+binder 97:98 <> v2:2
+R123:126 Corelib.Init.Logic <> ::type_scope:x_'->'_x not
+R101:107 Stdlib.Bool.Bool <> Is_true def
+R110:118 out_pre <> is_v_of_t def
+R120:121 soundness <> v2:2 var
+R147:150 Corelib.Init.Logic <> ::type_scope:x_'->'_x not
+R127:130 out_pre <> lc_t ind
+R133:142 out_pre <> t_function constr
+R144:145 soundness <> t1:1 var
+R158:161 Corelib.Init.Logic <> ::type_scope:x_'->'_x not
+R151:154 out_pre <> lc_t ind
+R156:157 soundness <> v2:2 var
+R162:165 out_pre <> eval ind
+R168:174 out_pre <> t_apply constr
+R177:186 out_pre <> t_function constr
+R188:189 soundness <> t1:1 var
+R192:193 soundness <> v2:2 var
+R197:208 out_pre <> open_t_wrt_t def
+R210:211 soundness <> t1:1 var
+R213:214 soundness <> v2:2 var
+R251:254 out_pre <> fv_t def
+R251:254 out_pre <> fv_t def
+R270:283 out <> tsubst_t_intro thm
+R270:283 out <> tsubst_t_intro thm
+R270:283 out <> tsubst_t_intro thm
+R322:325 out_pre <> fv_t def
+R303:309 out_pre <> Ev_beta constr
+R322:325 out_pre <> fv_t def
+R303:309 out_pre <> Ev_beta constr
+prf 350:362 <> eval_fix_open
+binder 373:373 <> t:3
+R393:396 Corelib.Init.Logic <> ::type_scope:x_'->'_x not
+R376:379 out_pre <> lc_t ind
+R382:389 out_pre <> t_genrec constr
+R391:391 soundness <> t:3 var
+R397:400 out_pre <> eval ind
+R403:410 out_pre <> t_genrec constr
+R412:412 soundness <> t:3 var
+R416:427 out_pre <> open_t_wrt_t def
+R429:429 soundness <> t:3 var
+R432:439 out_pre <> t_genrec constr
+R441:441 soundness <> t:3 var
+R479:482 out_pre <> fv_t def
+R479:482 out_pre <> fv_t def
+R497:510 out <> tsubst_t_intro thm
+R497:510 out <> tsubst_t_intro thm
+R497:510 out <> tsubst_t_intro thm
+R548:551 out_pre <> fv_t def
+R530:535 out_pre <> Ev_fix constr
+R548:551 out_pre <> fv_t def
+R530:535 out_pre <> Ev_fix constr

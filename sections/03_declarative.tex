@@ -5,27 +5,39 @@
 項$t$，型$\tau$，型スキーム$\sigma$，型環境$\Gamma$の構文を定める．
 \begin{definition}[項の構文]
 \label{def:termsyntax}
-項$t$を，次のように定義する:
+項$t$を次のように定義する:
 \nonterms{t}
-ただし，パターンマッチの節(\emph{clause})$C$，定数$c$の構文をそれぞれ次のように定める:
-\nonterms{C}
+ただし，$tmrcd$はレコードのフィールドを表わし，次のように帰納的に定義される:
+\nonterms{tmrcd}
+また，定数$c$の構文はそれぞれ次のように定める:
 \nonterms{c}
 である．
 \end{definition}
+
+型環境$\Gamma$は次のように定義される:
+\begin{definition}[型環境]
+型環境$\Gamma$を次のように定める:
+\nonterms{G}
+\end{definition}
+
 次に，型の構文を定義しよう．
 \begin{definition}[型の構文]
 型$\tau$を，次のように定義する:
 \nonterms{tau}
+ただし，$tyrcd$はレコード型のフィールドを表わし，次のように帰納的に定義される:
+\nonterms{tyrcd}
 \end{definition}
-\begin{remark}[レコードとヴァリアントの扱い]
-定義\ref{def:termsyntax}および\ref{def:typsyntax}におけるレコードとヴァリアントは，フィールド$l$の走る有限集合$\mathscr{L}$から項もしくは型への写像とする． 
+\begin{remark}[レコードの扱い]
+定義\ref{def:termsyntax}および\ref{def:typsyntax}におけるレコードは，フィールド$l$の走る有限集合$\mathscr{L}$から項もしくは型への写像とする． 
 \end{remark}
 型の構文を\textbf{極性}(\emph{polarity})によってより細かく区分する．この区別は，後に構成する部分型関係の決定手続きで不可欠になる．
 \begin{definition}[極性化された型の構文]
 \label{def:typsyntax}
 型$\tau$は正の型($P,Q\ldots$)と負の型($N, M\ldots$)の二種類に分けられる．ただし，$\alpha$は型変数上を走る．
 \nonterms{P}
+\nonterms{prcd}
 \nonterms{N}
+\nonterms{nrcd}
 \end{definition}
 \begin{remark}
 様相記号$\Uparrow, \Downarrow$は\textbf{シフト}と呼ばれ，極性化されていない型を極性させるために使われる．
@@ -43,7 +55,6 @@ o^{\pm} &= o(o:\text{基本型})\\
 (\tau_1 \to \tau_2)^{\pm} &= \tau^{\mp}_1 \to \tau^{\pm}_2\\
 (\tau_1, \tau_2)^{\pm} &= (\tau^{\pm}_1, \tau^{\pm}_2)\\
 \{l_i : \tau_i\}^{\pm} &= \{l_i : \tau^{\pm}_i\}\\
-[l_i : \tau_i]^{\pm} &= [l_i : \tau^{\pm}_i]\\
 (\mu\alpha.\tau)^{\pm} &= \mu\alpha.\tau^{\pm}
 \end{align*}
 \end{definition}
@@ -60,22 +71,28 @@ o^{\pm} &= o(o:\text{基本型})\\
 単相的環境$\Gamma$は，変数から型(スキーム)への有限写像である:
 \nonterms{G}
 \end{definition}
+型付け規則を定めよう．
 \begin{definition}[型付け規則]
 \label{def:typ}
-型付け規則を次のように定める:        
-\drules[T] {$\Gamma\vdash t : \tau$}{Selected typing rules:terms}{var, abs, app, let, rcd, proj, inl, inr, case, sub, fold,unfold, case,fix}
-また，各$s\in\mathbb{N}$に対し，$\triangleright_{s}$は繰り返し回数$s$で添字付けられた Milner-Mycroft 計算の再帰的定義の型付け規則を表わし，次のように定義される:
-\drules[FA] {$\Gamma\vdash \ottkw{fix} f. t \triangleright_{s} \sigma$} {Step-indexed Kleene-Mycroft iteration}{base,step}
+型付け規則を次のように定める．        
+\drules[T] {$\Gamma\vdash t : \sigma$}{Selected typing rules:terms}{var-mono, var-poly, abs, app, let, rcd, proj, inl, inr, case, sub, fold,unfold, case,fix}
+ただし，型スキーム$\sigma$が単相型$\tau$に具体化されることを$\sigma\leq \tau$と書き，次のように定める．
+\drules[I] {$\sigma\leq\tau$}{Instantiation Relation}{inst}
+
+レコードのフィールドに関する型付け規則は次の通り:
+\drules[Trcd] {$\Gamma\vdash \{l_i = t_i\} : \{l_i : \tau_i\}$}{Typing rules: records}{nil, cons}
+% また，各$s\in\mathbb{N}$に対し，$\triangleright_{s}$は繰り返し回数$s$で添字付けられた Milner-Mycroft 計算の再帰的定義の型付け規則を表わし，次のように定義される:
+% \drules[FA] {$\Gamma\vdash \ottkw{fix} f. t \triangleright_{s} \sigma$} {Step-indexed Kleene-Mycroft iteration}{base,step}
 \end{definition}
 \begin{definition}[部分型の規則]
 \label{def:sub}
-部分型の規則を次のように定める．ただし，型の\textbf{結び}(\emph{join})$(\sqcup)$および\textbf{交わり}(\emph{meet})$(\sqcap)$は羃等，可換かつ結合的とする．
+部分型の規則を次のように定める．ただし，$\sqcap,\sqcup$はそれぞれ分配束の結びと交わりである．
 \drules[S] {$\Sigma \vdash \tau_1 \leq \tau_2$} {Lattice-induced subtyping rules} {refl, join, join-abs-l, join-abs-r, join-l, join-Oner, join-Twor, meet, meet-abs-l, meet-abs-r, meet-r, meet-Onel, meet-Twol, trans}
 \drules[S] {$\Sigma \vdash \tau_1 \leq \tau_2$}{Subtyping rules: constructors}{arrow, prod,sum, rcdnil, rcdcons, assm, amber}
 \end{definition}
-\begin{remark}[レコードおよびヴァリアントの部分型規則について]
-レコードやヴァリアントを備えた部分型体系の多くは幅部分型付け規則 (\emph{width subtyping})を持つが，定義\ref{def:sub}では除かれている．これは，われわれの体系においては，width subtyping を許すと一般に equirecursive type が必要となるからである．
-たとえば，$\{l : \alpha, r : {\tt int}\} \leq \alpha$なる部分型制約を満たす$\alpha$は$\alpha = \{l : {\tt int}\},\{l : \{l : {\tt int}\}\},\ldots$など無数に存在するが，この制約を満たす最も<<強い>>$\alpha$は$\mu \beta. \{l : \beta, r : {\tt int}\}$となる．そのため，同値再帰を除く場合，われわれはレコードやヴァリアントをラベル付き直積ないしは直和として扱わねばならない．
+\begin{remark}[レコードの部分型規則について]
+レコードを備えた部分型体系の多くは幅部分型付け規則 (\emph{width subtyping})を持つが，定義\ref{def:sub}では除かれている．これは，われわれの体系においては，width subtyping を許すと一般に equirecursive type が必要となるからである．
+たとえば，$\{l : \alpha, r : {\tt int}\} \leq \alpha$なる部分型制約を満たす$\alpha$は$\alpha = \{l : {\tt int}\},\{l : \{l : {\tt int}\}\},\ldots$など無数に存在するが，この制約を満たす最も<<強い>>$\alpha$は$\mu \beta. \{l : \beta, r : {\tt int}\}$となる．そのため，同値再帰を除く場合，われわれはレコードをラベル付き直積として扱わねばならない．
 \end{remark}
 実際の部分型導出においては\rref*{S-Trans}は不要となる．いいかえれば，部分型順序に対応する論理体系は cut-admissible である．この事実は，後に示す部分型の制約解消の手続きの構成，ひいては型推論アルゴリズムの健全性に不可欠である．
 \begin{theorem}[Admissibility of \rref*{S-Trans}]
@@ -83,7 +100,7 @@ o^{\pm} &= o(o:\text{基本型})\\
 任意の$\tau_1 \leq \tau_2$の規則\rref*{S-Trans}を用いた導出について，$\tau_1 \leq \tau_2$の\rref*{S-Trans}を用いない導出が存在する．
 \end{theorem}
 
-そのため，部分型制約の解消のためには，\rref*{S-trans}を除いた体系における導出を探索すれば十分である．しかしながら，たとえば$\tau_1 \sqcap \tau_2 \leq \tau_3$の形の制約を解くための規則は一意に定まらない，
+そのため，部分型制約の解消のためには，\rref*{S-trans}を除いた体系における導出を探索すれば十分である．しかしながら，たとえば$\tau_1 \sqcap \tau_2 \leq \tau_3$の形の制約を解くための規則は一意に定まらない．
 このため，\cite{dolan2017}の体系で定義された制約解消アルゴリズムおよび包摂関係を判定するアルゴリズムは，このような形の制約を型の構文で禁じることで deterministic な探索を行なっていた\footnote{Dolan の体系においては，型構成子の右規則で逆転補題が成立するものを負，左規則で逆転補題が成立するものを正，それ以外の構成子に両方の極性を与えていた．}．
 
 しかしながら，この制約は必ずしも必要なものではない．\textbf{焦点化}(\emph{focalization})\cite{10.1093/logcom/2.3.297}と呼ばれる手続きで適切に導出の順序を制御すれば大幅に非決定性を制限でき，とりわけ制約解消と包摂の決定は一つのアルゴリズムの中で行なえる．アイデアは，導出を次の 2 つのフェーズに分割することである:\begin{enumerate}
@@ -92,7 +109,7 @@ o^{\pm} &= o(o:\text{基本型})\\
 \end{enumerate}
 この形で部分型の規則を再編すると，導出は 2 つのフェーズを入れ替えながら進むことになる．\S\ref{sec:type-inference}で対応する制約解消アルゴリズムを構成する．
 
-\begin{definition}[Focalized Subtyping Rules]
+\begin{definition}[Focalsied Subtyping Rules]
 正の型$P$，負の型$N$に対し，\textbf{焦点化された部分型の規則}$(\leq^{\pm})$を次のように定める．
 \drules[SFn] {$\Sigma_p \vdash P \leq^{-} N$}{Subtyping rules:asynchronous case}{refl-bool, refl-atom, assm, amber, meet-r, join-l, arrow, prod,sum, rcdnil, rcdcons, shift}
 \drules[SFp] {$\Sigma_p \vdash N \leq^{+} P$}{Subtyping rules:synchronous case}{meet-Onel, meet-Twol, join-Oner, join-Twor,shift, dai} 
@@ -106,29 +123,156 @@ o^{\pm} &= o(o:\text{基本型})\\
 P \leq N \iff P \leq^{-} N\]
 \end{theorem}
 他の極性の型同士についても，適宜シフトを行なうことで上記のケースに帰着される．
-\subsection{Typing を用いた型付け規則}Def.\ref{def:typ}では型環境に型スキームと単相型が混在していた．しかし，この定式化には，たとえば規則\rref*{T-let}のように型変数の捕獲を避けるための付帯条件が必要となり，アルゴリズムが複雑になる．そこで，明示的に型スキームを扱わない方法を考えよう．
+\subsection{Typing を用いた型付け規則}
+\label{sub:diadic}
+Def.\ref{def:typ}では型環境に型スキームと単相型が混在していた．しかし，この定式化には，たとえば規則\rref*{T-let}のように型変数の捕獲を避けるための付帯条件が必要となり，メタ理論やアルゴリズムの構成が複雑になる．そこで，明示的に型スキームを扱わない方法を考えよう．
 アイデアは，型環境を型スキームの領域$\Pi$と単相的な領域$\Delta$に分割し，全ての型変数の出現が束縛されるようにすることである．そのために，\textbf{型付け} (\emph{typing})と呼ばれる概念を導入する．
 \begin{definition}[型付け]
 \textbf{型付け} (\emph{Typing})を単相型のみからなる型環境$\Delta$と型$\tau$の組とし，$[\Delta]\tau$のように書く．
 \end{definition}
+\begin{definition}[型付け環境]
+  \textbf{型付け環境}(\emph{typing environment})を，let-bound な変数から型付けへの有限写像とし，次のように帰納的に定める:
+\nonterms{PI} 
+\end{definition}
 \begin{definition}[極性化された型付け]
-typing $[\Delta]\tau$が極性化されている (\emph{polarised})であるとは，$\tau$が正の型かつ，任意の$x \in \mathop{dom}(\Delta)$に対して$\Delta(x)$が負の型であることをいう．
+typing $[\Delta]\tau$が極性化されている (\emph{polarised})とは，$\tau$が正の型かつ，任意の$x \in \mathop{dom}(\Delta)$に対して$\Delta(x)$が負の型であることをいう．
 \end{definition}
 型付け上の部分型関係は，型環境について反変的，出力型について共変的となり，さらに適宜型変数が具体化されるように定義される．
 \begin{definition}[型付け上の部分型関係]
 型付け$[D_1]\tau_1, [D_2]\tau_2$に対して$[D_1]\tau_1\leq^{\forall}[D_2]\tau_2$が成り立つことを，
 ${\rm dom}(D_2) \subset {\rm dom}(D_1), \exists \rho, \forall x \in {\rm dom}(D_2), \rho (D_2(x))\leq D_1(x), \rho\tau_1 \leq \tau_2$と定める．ただし，$\rho$は型変数から型への部分写像である．
 \end{definition}
-項に型ではなく typing を割当てるように型付け規則を再構成すると，次のようになる．
 
-\begin{definition}[Reformulated typing rules]
+\begin{definition}[Typing を用いた型付け規則]
 \label{def:diadic}
 型付け規則を次のように定める．
 \drules[DT] {$\Pi \Vdash t : [\Delta]\tau$} {Reformulated typing rules} {var-P, var-D, const, abs, app, rcd, proj, let, sub, if, fold, unfold, inl, inr , case, fix}
-ただし，繰り返し回数$s\in\mathbb{N}$で添字付けられた再帰的定義の型付け規則は次の通り:
-\drules[DFA]{$\Pi\Vdash\ottkw{fix}\,f.t\,\triangleright_s : [\Delta]\tau$} {Reformulated typing rules: recursive definitions} {base, step}
+\end{definition}
+\begin{remark}[型付け環境中の変数について]
+規則\rref*{DT-var-P}はつねに\rref*{DT-sub}と組み合わされて使われる．そのため，let-bound な変数の型付けにおける型変数は使われる度に新たに改名される．
+\end{remark}
+以降，二種類の型環境を持つこの定式化を\emph{diadic}であるといい，Def.\ref{def:typ}に示した単一の型環境を持つ定式化を\emph{monadic}であるということにする．
+
+diadic な定式化は，monadic な定式化と次の意味で等しい:
+\begin{theorem}[定式化の等しさ]
+\label{thm:equivalence-of-fmls}
+任意の項$t$, 型$\tau$に対し，$\vdash t : \tau\iff \Vdash t : []\tau$．
+\end{theorem}
+これを示すためには，以下 2 つの補題 Lem.\ref{lem:diadic-to-monadic}および Lem.\ref{lem:monadic-to-diadic}(cf. \cite{dolan2017}\S4.3.2)を示せば十分である．
+\begin{lemma}
+\label{lem:monadic-to-diadic}
+$m, p$を，型環境$\Gamma$をそれぞれ単相的環境$m(\Gamma)$と多相的環境$p(\Gamma)$に分割する関数とする．このとき，各$\Gamma, t$，型スキーム$\sigma$に対し，
+$\Gamma\vdash t : \sigma$ならば$\begin{cases}
+p(\Gamma)\Vdash t : [m(\Gamma)]\sigma&\text{if }\sigma\text{ monotype}\\
+p(\Gamma)\Vdash t : [m(\Gamma)]\tau&\sigma = \forall\hat{\alpha}.\tau(\hat{\alpha}\not\subset\mathrm{fv}(\Gamma))
+\end{cases}$
+\end{lemma}
+\begin{lemma}
+\label{lem:diadic-to-monadic}
+$r$を，多相的環境$\Pi$を型環境$\Gamma$に埋め込む関数とする．このとき，各$\Pi, t$および typing $[\Delta]\tau$に対し，$
+\Pi\Vdash t : [\Delta]\tau \Rightarrow r(\Pi)\sqcap \Delta \vdash t : \tau.
+$
+
+ただし，単相的環境$\Delta_1, \Delta_2$に対し，単相的環境$\Delta_1\sqcap\Delta_2$を，
+
+$
+\Delta_1\sqcap\Delta_2(x)=\begin{cases}
+\Delta_1(x)\sqcap\Delta_2(x)&\text{if } x\in\mathrm{dom}(\Delta_1)\sqcap\mathrm{dom}(\Delta_2)\\
+\Delta_1(x)&\text{if }x\not\in\Delta_2(x)\\
+\Delta_2(x)&\text{if }x\not\in\Delta_1(x)
+\end{cases}
+$
+と定める．
+\end{lemma}
+型環境間の写像$p, m$および多相的環境の型環境への埋め込み$r$はそれぞれ次のように定義される．
+\begin{definition}
+型環境$\Gamma$から多相的環境$\Pi$への写像$p$，$\Gamma$から単相的環境$\Delta$への写像$m$を次のように定める．
+\begin{align*}
+p(\epsilon) &= \epsilon\\
+p(\Gamma, x : \tau) &= p(\Gamma)\\
+p(\Gamma, x:\forall\hat{\alpha}.\tau) &= p(\Gamma), x : [m(\Gamma)]\tau\ (\hat{\alpha}\not\subset\mathrm{fv}(\Gamma))\\
+m(\epsilon) &= \epsilon\\
+m(\Gamma, x : \tau) &= m(\Gamma), x:\tau\\
+m(\Gamma, x:\forall\hat{\alpha}.\tau)&=m(\Gamma)
+\end{align*}
+また，多相的環境$\Pi$から型環境$\Gamma$への埋め込み$r$は，多相的環境$\Pi$に対して次のように定義される:
+\begin{align*}
+r(\epsilon)&=\epsilon\\
+r(\Pi,x:[\Delta]\tau)&= (r(\Pi)\sqcap \Delta), x:\forall\hat{\alpha}.\tau\ (\hat{\alpha}\subset \mathrm{fv}(\tau)\setminus\mathrm{fv}(\Delta))
+\end{align*}
+\end{definition}
+\begin{proof}[Proof of Lem.\ref{lem:monadic-to-diadic}]
+$\Gamma\vdash t : \tau$の導出に関する induction で示す．最後に適用された規則で分ける．
+
+\begin{itemize}
+\item Case \rref*{T-fold}. このとき，$t$は$\ottkw{fold}\,t$，$\tau$は$\mu\alpha.\tau$の形で，遡及補題から$\Gamma\vdash t : [\mu \alpha.\tau/\alpha]\tau$が成り立つ．(IH)より，$p(\Gamma)\Vdash t : [m(\Gamma)][\mu\alpha.\tau/\alpha]\tau$．規則\rref*{DT-fold}から，$p(\Gamma)\Vdash t : [m(\Gamma)]\mu\alpha.\tau$となり従う． 
+\item Case \rref*{T-case}. $t$は$\ottkw{case}\,t\,\ottkw{of}\,\ottkw{inl}\,\rightarrow t_1\ottsym{,}\,\ottkw{inr}\,\rightarrow\,t_2$の形で，遡及補題から$\tau_1, \tau_2$が取れて$\Gamma\vdash t : \tau_1 + \tau_2, \Gamma\vdash t_i : \tau_i\to \tau(i = 1,2)$．(IH)より，$p(\Gamma)\Vdash t : [m(\Gamma)]\tau_1+\tau_2, p(\Gamma)\Vdash t_i : [m(\Gamma)]\tau_i\to \tau(i = 1,2)$が成り立つ．規則\rref*{DT-case}から，$p(\Gamma)\Vdash\ottkw{case}\,t\,\ottkw{of}\,\ottkw{inl}\rightarrow t_1\ottsym{,}\,\ottkw{inr}\,\rightarrow\,t_2 : [m(\Gamma)]\tau$となり従う．
+\item Case \rref*{T-fix}．\begin{itemize}
+\item $t$は$\ottkw{fix}\,f.t$の形．遡及補題より型スキーム$\forall \hat{\alpha}.\tau$が存在し，$\Gamma, f : \forall\hat{\alpha}.\tau\vdash t : \forall\hat{\alpha}.\tau$．
+\item (IH)より$p(\Gamma, f : \forall\hat{\alpha}.\tau)\Vdash t : [m(\Gamma)]\tau$．
+\item $p$の定義より，これは$p(\Gamma),f : m(\Gamma)\tau\Vdash t : [m(\Gamma)]\tau$．\rref*{DT-fix}より，$p(\Gamma)\Vdash\ottkw{fix}\,f.t:[m(\Gamma)]\tau$となり従う．
+\end{itemize}
+\end{itemize}
+\end{proof}
+\begin{proof}[Proof of Lem.\ref{lem:diadic-to-monadic}]
+型付け導出$\Pi\Vdash t:[\Delta]\tau$に関する induction で示す．最後に適用された規則で分ける．
+\begin{itemize}
+\item Case \rref*{DT-fold}.
+\begin{itemize}
+\item $t$は$\ottkw{fold}\,t$の形，typing は$[\Delta]\mu\alpha.\tau$の形．
+\item 遡及補題から$\Pi\Vdash t : [\Delta][\mu\alpha.\tau/\alpha]\tau$が成り立つ．(IH)より，$r(\Pi)\sqcap \Delta\vdash t : [\mu\alpha.\tau/\alpha]\tau$．
+\item \rref*{T-fold}より，$r(\Pi)\sqcap\Delta\vdash \ottkw{fold}\,t : \mu\alpha.\tau$．
+\end{itemize}
+\item Case \rref*{DT-case}.
+\begin{itemize}
+\item $t$は$\ottkw{case}\,t\,\ottkw{of}\,\ottkw{inl}\,\rightarrow t_1\ottsym{,}\,\ottkw{inr}\,\rightarrow\,t_2$の形．
+\item 遡及補題から$\tau_1,\tau_2$が取れて$\Pi\Vdash t : [\Delta]\tau_1+\tau_2, \Pi\Vdash t_1 : [\Delta]\tau_1\rightarrow \tau, \Pi\Vdash t_2 : [\Delta]\tau_2\rightarrow\tau$が成り立つ．(IH)より，$r(\Pi)\sqcap\Delta\vdash t : \tau_1+\tau_2, r(\Pi)\sqcap\Delta\vdash t_1 : \tau_1\rightarrow\tau, r(\Pi)\sqcap\Delta\vdash t_2 :\tau_2\rightarrow\tau$．
+\item \rref*{T-case}より，$r(\Pi)\sqcap\Delta\vdash\ottkw{case}\,t\,\ottkw{of}\,\ottkw{inl}\rightarrow t_1\ottsym{,}\,\ottkw{inr}\rightarrow t_2 : \tau$．
+\end{itemize}
+\item Case \rref*{DT-fix}.
+\begin{itemize}
+\item $t$は$\ottkw{fix}f.t$の形．
+\item 遡及補題から，$\Pi, f : [\Delta]\tau\Vdash t : [\Delta]\tau$．(IH)より，$\hat{\alpha}\subset \mathrm{fv}(\Delta)\setminus\mathrm{fv}(\tau)$が取れて$r(\Pi\sqcap\Delta), f : \forall\hat{\alpha}.\tau\vdash t : \forall\hat{\alpha}.\tau$．
+  \item \rref*{T-fix}より，$r(\Pi)\sqcap\Delta\vdash \ottkw{fix}f.t:\forall\hat{\alpha}.\tau$． 
+\end{itemize} 
+\end{itemize}
+\end{proof}
+\subsection{型安全性}
+\label{sub:safety}
+次に，これまで構成した宣言的な型システムの意味論的な健全性を示す．Thm.\ref{thm:equivalence-of-fmls}により，monadic な体系についてのみ健全性を示せば十分である．
+\subsubsection{操作的意味論}
+
+操作的意味論を定義しよう．まず，項の中の次に簡約される redex の位置を穴$[\cdot]$で表わした評価文脈(\emph{evaluation context})を次のように定義する．
+\begin{definition} [評価文脈]
+\label{def:ctx}
+評価文脈$K$を次のように定める:
+\nonterms{K}
+\end{definition}
+このもとで，操作的意味論は次のように定められる．
+\begin{definition} [操作的意味論]
+\label{def:opsem}
+Def.\ref{def:termsyntax}で定められた言語に対し，値呼びの操作的意味論を次のように定める．
+\drules[Ev] {$t_1 \longrightarrow t_2$} {Operational Semantics} {beta, fst, snd, let, ifOne, ifTwo, rcdOne, rcdTwo, caseOne, caseTwo, unfold, fix, ctx, letctx}
+
+ただし，定数$\ottkw{iszero},\ottkw{succ}, \ottkw{pred},\ottkw{not}$は一変数関数，$\ottkw{and}, \ottkw{or}$は二変数関数とする．
+また，項$t_1, t_2$および変数$x$に対し，$\{t_1 / x\}t_2$は$t_2$の変数$x$の各自由出現を$t_1$によって置き換えた項を表わす．
+\end{definition}
+\begin{notation}
+以後，$(\longrightarrow^{\ast})$で関係$(\longrightarrow)$の反射推移閉包を表わすこととする．
+\end{notation}
+
+\textbf{値}は評価列の最終結果として得られうる項の全体であり，次の構文で定める．
+\begin{definition}[値]
+値$v$と，レコードの値$vrcd$を，次のように帰納的に定義する．
+\nonterms{v}
+\nonterms{vrcd}
+\end{definition}
+値でなく，これ以上評価できない項を\textbf{行き詰まり項}(\emph{stuck term})という．
+\subsubsection{型安全性の証明}
+以降の証明は Dreyer らの step-indexed logical relation を用いる．まず，各$k\in\mathbb{N}$に対して，項の評価が高々$k$ステップで停止することを表わす関係$(\longrightarrow_k)$を導入しよう．
+\begin{definition}[Step-Indexed Termination]
+各$s\in\mathbb{N}$に対して，関係$(\longrightarrow_s)$を次のように定義する:
+\drules[SE] {$t_1 \longrightarrow_s t_2$} {Step-indexed Termination} {base, step}
 \end{definition}
 
-\subsection{型安全性}
-\label{subsec:safety}
-Def.\ref{def:diadic}で構成した型システムが，値呼び戦略のもとで健全であることを示そう．今回はより強い，意味論的な健全性を示すことにする．
+次に，\textbf{意味論的型}(\emph{semantic type})を導入する．これは，高々$k$ step で値に評価される項全体を特徴付ける．

@@ -1,0 +1,1081 @@
+metavar termvar, x, y ,f ::= {{ repr-locally-nameless }} {{ coq nat }} {{ com Monomorphic variables }}
+metavar typevar, alpha {{ tex \alpha }} ::= {{ repr-locally-nameless }} {{ com Type variables }}
+metavar ptypevar, beta {{ tex \alpha }} ::= {{ coq nat }} {{ com Type variables of polar types (named) }}
+metavar n ::= {{ coq Z }} {{ lex numeral }} {{ com integer literals }}
+metavar label, l ::= {{ coq nat }} {{ com field label }}
+indexvar index, i, j, k, m ::= {{ coq nat }} {{ com indices }}
+grammar
+
+field_name :: 'l_' ::=
+    | l :: :: label
+
+tau {{ tex \tau}} :: 'tau_' ::= {{ com type }}
+    | tau1 -> tau2 :: :: arr
+    | bool :: :: bool
+    | int :: :: int
+    | unit :: :: unit
+    | alpha :: ::  var
+    | ( tau1 , tau2 ) :: :: pair
+    | tau1 /\ tau2 :: :: meet
+    | tau1 \/ tau2 :: :: join
+    | mu alpha . tau :: :: fix (+ bind alpha in tau +) {{ tex \mu [[alpha]] . [[tau]] }}
+    | tyrcd :: :: rcd {{ com record type }} {{ tex [[tyrcd]] }}
+    | tau1 + tau2 :: :: sum {{ com coproduct type }}
+    | ( tau ) :: S :: paren {{ icho [[tau]] }} 
+    | [ tau / alpha ] tau' :: M :: termsub {{ icho (tysubst_tau [[tau]] [[alpha]] [[tau']])}} 
+    | { tau1 / alpha1 , .. , tauj / alphaj } tau' :: M :: mtermsub {{ coq (mtysubst_tau (mk_sub [[tau1 alpha1 .. tauj alphaj]]) [[tau']]) }} 
+
+tyrcd :: 'tyrcd_' ::=
+    | nil :: :: tyrcd_nil {{ tex \{\} }}
+    | cons l tau tyrcd :: :: tyrcd_cons {{ tex \{[[l]] : [[tau]] , [[tyrcd]]\} }} 
+
+P, Q :: 'P_' ::=  {{ com positive type }}
+    | beta :: :: var {{ com type variable }} | int :: :: int | bool :: :: bool
+    | unit :: :: unit {{ com unit }}
+    | P1 \/ P2 :: :: union {{ tex [[P1]] \sqcup [[P2]] }} {{ com unions }}
+    | ( P1 , P2 ) :: :: pair {{ com product type }}
+    | prcd :: :: rcd {{ com record }} {{ tex [[prcd]] }}
+    | P1 + P2 :: :: sum {{ com coproduct type }}
+    | N -> P :: :: arr {{ tex [[N]] \to [[P]] }} {{ com arrow type }}
+    | mu beta . P :: :: fix {{ tex \mu [[beta]] . [[P]] }} {{ com recursive type }}
+    | up N :: :: upshift {{ tex {\Uparrow}[[N]] }}
+    | ^ N :: M :: hup {{ coq (hup [[N]]) }} {{ com hereditary shift, see embed below }}
+    | ( P ) :: S :: paren {{ icho [[P]] }}
+
+prcd :: 'prcd_' ::=
+    | nil :: :: prcd_nil {{ tex \{\} }}
+    | cons l P prcd :: :: prcd_cons {{ tex \{[[l]] : [[P]] , [[prcd]]\} }} 
+
+N, M :: 'N_' ::= {{ com negative type }}
+    | beta :: :: var {{ com type variable }}
+    | int :: :: int
+    | bool :: :: bool
+    | unit :: :: unit {{ com unit }}
+    | N1 /\ N2 :: :: inter {{ tex [[N1]] \sqcap [[N2]] }} {{ com intersections }}
+    | ( N1 , N2 ) :: :: pair {{ com product type }}
+    | nrcd :: :: rcd {{ tex [[nrcd]] }}{{ com record }}
+    | N1 + N2 :: :: sum {{ com coproduct type }}
+    | P -> N :: :: arr {{ tex [[P]] \to [[N]] }} {{ com arrow type }}
+    | mu beta . N :: :: fix {{ tex \mu [[beta]] . [[N]] }} {{ com recursive type }}
+    | down P :: :: downshift  {{ tex {\Downarrow}[[P]] }}
+    | v P :: M :: hdown {{ coq (hdown [[P]]) }} {{ com hereditary shift, see embed below }}
+    | ( N ) :: S :: paren {{ icho [[N]] }}
+
+nrcd :: 'nrcd_' ::= 
+   | nil :: :: nrcd_nil {{ tex \{\} }}
+   | cons l N nrcd :: :: nrcd_cons {{ tex \{ [[l]] : [[N]] , [[nrcd]]\} }} 
+
+c :: 'c_' ::=
+    | n :: :: int 
+    | true :: :: true
+    | false :: :: false
+    | () :: :: unit
+    | iszero :: :: iszero
+    | succ :: :: succ
+    | pred :: :: pred
+    | not :: :: not
+    | and :: :: and 
+    | or :: :: or 
+    | 0 :: M :: zero {{ coq (c_int 0%Z) }}
+    | n + 1 :: M :: incr {{ coq (c_int ([[n]] + 1)%Z) }}
+    | n - 1 :: M :: decr {{ coq (c_int ([[n]] - 1)%Z) }}
+
+t :: 't_' ::=
+    | c :: :: const
+    | x :: :: var
+    | ( t1 , t2 ) :: :: prod {{ com product }}
+    | tmrcd :: :: rcd  {{ tex [[tmrcd]] }}{{ com record }}
+    | inl t :: :: inl {{ com left-injection }}
+    | inr t :: :: inr {{ com right-injection }}
+    | fst t :: :: fst {{ com projection to first element }}
+    | snd t :: :: snd {{ com projection to second element }}
+    | t : tau :: :: ann
+    | t . l :: :: proj {{ com projection }}
+    | t t' :: :: apply {{ com application }}
+    | \ x . t :: :: function (+ bind x in t +) {{ com abstraction }}
+    | fix f . t :: :: genrec (+  bind f in t +) {{ com recursive definition }}
+    | let x = t in t' :: :: let (+ bind x in t' +) {{ tex \ottkw{let}\,[[x]]=[[t]]\,\ottkw{in}\,[[t']] }}{{ com let binding }}
+    | if t1 then t2 else t3 :: :: ifc {{ com conditional }}
+    | fold t :: :: fold
+    | unfold t :: :: unfold
+    | case t of inl -> t1 , inr -> t2  :: :: case {{ com case analysis }}
+    | ( t ) :: S :: paren {{ ich [[t]] }}
+    | { t / x } t' :: M :: termsub {{ icho (tsubst_t [[t]] [[x]] [[t']])}}
+    | id :: M :: id {{ coq (t_function (t_var_b 0)) }} {{ tex \lambda \ottmv{x} \ottsym{.} \ottmv{x} }} {{ com $\lambda x.x$, hand-translated: Ott's LN backend leaves $x$ free when a bound variable occurs in a rule }}
+    | K [ t ] :: M :: Ctx {{ icho  (appctx_K_t [[K]] [[t]])}} {{ tex [[K]] [ [[t]] ]}}
+
+tmrcd :: 'tmrcd_' ::=
+    | nil :: :: tmrcd_nil {{ tex \{\} }}
+    | cons l t tmrcd :: :: tmrcd_cons {{ tex \{[[l]] = [[t]] , [[tmrcd]]\} }}
+
+TS,sigma {{ tex \sigma }} :: 'TS_' ::=
+    | tau :: :: monotype 
+    | forall alpha . sigma :: :: polytype (+ bind alpha in sigma +) {{ tex \forall [[alpha]] . [[sigma]] }}
+    | forall alpha1 , .. , alphaj . tau :: M :: foralls {{ coq (foralls [[alpha1 .. alphaj]] [[tau]]) }}
+    | generalise ( G , tau ) :: M :: generalise {{ coq (generalise [[G]] [[tau]]) }}
+    | generalise ( G , tau , tau' ) :: M :: generalise_mono {{ coq (generalise_wrt (ftv_G [[G]] \u ftv_tau [[tau]]) [[tau']]) }} {{ com generalise$([[G]], x : [[tau]], [[tau']])$ for any $x$: T\_fix cannot name its bound $f$ outside the binder }}
+    | bot :: M :: bot {{ tex \forall \alpha . \alpha }} {{ coq (TS_polytype (TS_monotype (tau_var_b 0))) }}
+
+
+% values
+v :: 'v_' ::= {{ phantom }}
+  | \ x . t :: :: Abs (+ bind x in t +)
+  | c :: :: Const {{ com constants, including unapplied operators }}
+  | ( v1 , v2 ) :: :: Pair
+  | vrcd :: :: Rcd {{ tex [[vrcd]] }}
+  | inl v :: :: Inl
+  | inr v :: :: Inr
+  | fold v :: :: Fold
+
+vrcd :: 'vrcd_' ::= {{ phantom }}
+  | nil :: :: vrcd_nil {{ tex }}
+  | cons l v vrcd :: :: vrcd_cons {{ tex [[l]] = [[v]] , [[vrcd]] }}
+
+K :: 'K_' ::= 
+   | __ t :: :: AppL
+   | t __ :: :: AppR
+   | if __ then t1 else t2 :: :: Cond 
+   | ( __ , t ) :: :: Pair1
+   | ( t1 , __ ) :: :: Pair2
+   | fst __ :: :: Fst
+   | snd __ :: :: Snd
+   | inl __ :: :: Inl
+   | inr __ :: :: Inr
+   | __ . l :: :: Proj
+   | fold __ :: :: Fold
+   | unfold __ :: :: Unfold
+   | case __ of inl -> t1 , inr -> t2 :: :: Case
+
+Krcd :: 'Krcd_' ::=
+   | cons l __ tmrcd :: :: Rcd1
+   | cons l t __ :: :: Rcd2
+   
+G {{ tex \Gamma }} :: 'ctx_' ::=
+    | emp :: :: empty {{ tex \epsilon }}
+    | G , x : sigma :: :: cons
+
+s :: 's_' ::=
+     | 0 :: :: zero
+     | s + 1 :: :: succ
+
+H {{ tex \Sigma }} :: 'Hyp_' ::=
+   | emp :: :: empty {{ tex }}
+   | H , tau1 < tau2 :: :: cons
+
+
+Hp {{ tex \Sigma_p }} :: 'Hp_' ::=
+    | emp :: :: empty {{ tex }}
+    | Hp , N <=+ P :: :: cons_pos
+    | Hp , P <=- N :: :: cons_neg
+
+D  {{ tex \Delta }} :: 'mctx_' ::= 
+    | emp :: :: empty {{ tex }}
+    | D , x : tau  :: :: cons
+
+Tau {{ tex T }} :: 'typ_' ::= 
+    | [ D ] tau :: :: typ {{ tex [ [[D]] ] [[tau]] }}
+
+PI {{ tex \Pi }}   :: 'pctx_' ::= 
+    | emp :: :: empty {{ tex \epsilon }}
+    | PI , x : Tau :: :: cons
+
+formula :: 'formula_' ::=
+    | judgement :: ::  judgement
+    | formula1 , .. , formulak :: :: dots
+    | sigma = sigma' :: :: eq {{ ich [[sigma]] = [[sigma']] }}
+    | not ( formula ) :: :: not {{ tex \neg [[formula]] }} {{ coq not([[formula]]) }}
+    | termvar = termvar' :: :: eqn {{ ich [[termvar]]=[[termvar']] }}
+    | l = l' :: :: eql {{ ich [[l]] = [[l']] }}
+    | n1 = n2 :: :: eq_nat {{ ich [[n1]] = [[n2]] }}
+    | distinct tau1 / alpha1 , .. , tauj / alphaj :: :: wf_sub {{ coq (wf_sub (mk_sub [[tau1 alpha1 .. tauj alphaj]])) }}
+    | n = 0 :: :: eq_zero {{ coq [[n]] = 0%Z }}
+
+terminals :: terminals_ ::=
+    | \ :: :: lambda {{ tex \lambda }}
+    | forall :: :: forall {{ tex \forall }}
+    | -> :: :: arrow {{ tex \rightarrow }}
+    | --> :: :: red {{ tex \longrightarrow }}
+    | => :: :: Rightarrow {{ tex \Rightarrow }}
+    | |- :: :: turnstile {{ tex \vdash }}
+    | |-l :: :: lturnstile {{ tex \vdash^{l} }}
+    | ||-l :: :: dlturnstile {{ tex \Vdash^{l} }}
+    | ||- :: :: dturnstile {{ tex \Vdash }}
+    | /\ :: :: sqcap {{ tex \sqcap }}
+    | \/ :: :: sqcup {{ tex \sqcup }}
+    | = :: :: eq {{ tex \!\! = \!\! }}
+    | < :: :: subtype {{ tex \leq }}
+    | <=+ :: :: subfoc_pos {{tex \leq^{+} }}
+    | <=- :: :: subfoc_neg {{ tex \leq^{-} }}
+    | <=v :: :: sub_typing {{ tex \leq^{\forall} }}
+    | nin :: :: nin {{ tex \not\in }}
+    | in :: :: in {{ tex \in}}
+    | --> :: :: longarrow {{ tex \longrightarrow }}
+    | ~> :: :: leadsto {{ tex \leadsto_{k} }}
+    | ^ :: :: uparrow {{ tex \Uparrow }}
+    | v :: :: downarrow {{ tex \Downarrow }}
+    | : :: :: colon
+    | __ :: :: hole {{ tex [\cdot] }}
+
+
+substitutions
+    single t x :: tsubst
+    single tau alpha :: tysubst
+
+freevars
+    t x :: fv
+    sigma alpha :: ftv
+    tau alpha :: ftv
+
+subrules
+   v <:: t
+   vrcd <:: tmrcd
+
+contextrules
+  K _:: t :: t
+  Krcd _:: tmrcd :: tmrcd
+
+embed {{ coq-preamble
+Require Import ZArith.
+Require Import Metalib.LibLNgen. (* lt_ge_dec, used by close_* below *)
+Definition mk_sub {A B : Type} (l : list (A * B)) : list (B * A) := List.map (fun p => (snd p, fst p)) l.
+Definition eq_typevar : forall a b : var, {a = b} + {a <> b} := eq_dec. (* Ott's mtysubst_* uses this but does not define it *)
+Definition flat_map {A : Type} (f : A -> vars) (l : list A) : vars :=
+  List.fold_right (fun a acc => f a \u acc) {} l.
+}}
+
+embed {{ coq
+(* Hereditary shifts. Written by hand: Ott 0.34's LN backend does not implement funs ("fdc transform"). *)
+Fixpoint hup (n : N) : P :=
+  match n with
+  | N_var a => P_var a
+  | N_int => P_int
+  | N_bool => P_bool
+  | N_unit => P_unit
+  | N_pair n1 n2 => P_pair (hup n1) (hup n2)
+  | N_rcd ls => P_rcd (hup_rcd ls)
+  | N_sum n1 n2 => P_sum (hup n1) (hup n2)
+  | N_arr p n2 => P_arr (hdown p) (hup n2)
+  | N_fix b n1 => P_fix b (hup n1)
+  | N_inter n1 n2 => P_upshift (N_inter n1 n2)
+  | N_downshift p => p
+  end
+with hup_rcd (ls : nrcd) : prcd :=
+  match ls with
+  | nrcd_nrcd_nil => prcd_prcd_nil
+  | nrcd_nrcd_cons l n1 ls' => prcd_prcd_cons l (hup n1) (hup_rcd ls')
+  end
+with hdown (p : P) : N :=
+  match p with
+  | P_var a => N_var a
+  | P_int => N_int
+  | P_bool => N_bool
+  | P_unit => N_unit
+  | P_pair p1 p2 => N_pair (hdown p1) (hdown p2)
+  | P_rcd ls => N_rcd (hdown_rcd ls)
+  | P_sum p1 p2 => N_sum (hdown p1) (hdown p2)
+  | P_arr n p2 => N_arr (hup n) (hdown p2)
+  | P_fix b p1 => N_fix b (hdown p1)
+  | P_union p1 p2 => N_downshift (P_union p1 p2)
+  | P_upshift n => n
+  end
+with hdown_rcd (ls : prcd) : nrcd :=
+  match ls with
+  | prcd_prcd_nil => nrcd_nrcd_nil
+  | prcd_prcd_cons l p1 ls' => nrcd_nrcd_cons l (hdown p1) (hdown_rcd ls')
+  end.
+
+Fixpoint close_tau_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (tau1 : tau) {struct tau1} : tau :=
+  match tau1 with
+    | tau_arr tau2 tau3 => tau_arr (close_tau_wrt_tau_rec n1 alpha1 tau2) (close_tau_wrt_tau_rec n1 alpha1 tau3)
+    | tau_bool => tau_bool
+    | tau_int => tau_int
+    | tau_unit => tau_unit
+    | tau_var_f alpha2 => if (alpha1 == alpha2) then (tau_var_b n1) else (tau_var_f alpha2)
+    | tau_var_b n2 => if (lt_ge_dec n2 n1) then (tau_var_b n2) else (tau_var_b (S n2))
+    | tau_pair tau2 tau3 => tau_pair (close_tau_wrt_tau_rec n1 alpha1 tau2) (close_tau_wrt_tau_rec n1 alpha1 tau3)
+    | tau_meet tau2 tau3 => tau_meet (close_tau_wrt_tau_rec n1 alpha1 tau2) (close_tau_wrt_tau_rec n1 alpha1 tau3)
+    | tau_join tau2 tau3 => tau_join (close_tau_wrt_tau_rec n1 alpha1 tau2) (close_tau_wrt_tau_rec n1 alpha1 tau3)
+    | tau_fix tau2 => tau_fix (close_tau_wrt_tau_rec (S n1) alpha1 tau2)
+    | tau_rcd tyrcd1 => tau_rcd (close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1)
+    | tau_sum tau2 tau3 => tau_sum (close_tau_wrt_tau_rec n1 alpha1 tau2) (close_tau_wrt_tau_rec n1 alpha1 tau3)
+  end
+with close_tyrcd_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (tyrcd1 : tyrcd) {struct tyrcd1} : tyrcd :=
+  match tyrcd1 with
+    | tyrcd_tyrcd_nil => tyrcd_tyrcd_nil
+    | tyrcd_tyrcd_cons l1 tau1 tyrcd2 => tyrcd_tyrcd_cons l1 (close_tau_wrt_tau_rec n1 alpha1 tau1) (close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd2)
+  end.
+
+Definition close_tau_wrt_tau alpha1 tau1 := close_tau_wrt_tau_rec 0 alpha1 tau1.
+
+Definition close_tyrcd_wrt_tau alpha1 tyrcd1 := close_tyrcd_wrt_tau_rec 0 alpha1 tyrcd1.
+
+Fixpoint close_TS_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (TS1 : TS) {struct TS1} : TS :=
+  match TS1 with
+    | TS_monotype tau1 => TS_monotype (close_tau_wrt_tau_rec n1 alpha1 tau1)
+    | TS_polytype sigma1 => TS_polytype (close_TS_wrt_tau_rec (S n1) alpha1 sigma1)
+  end.
+
+Definition close_TS_wrt_tau alpha1 TS1 := close_TS_wrt_tau_rec 0 alpha1 TS1.
+
+(* foralls [a1; ..; an] tau = forall a1 .. an. tau *)
+Definition foralls (alphas : list typevar) (tau5 : tau) : TS :=
+  fold_right (fun alpha sigma => TS_polytype (close_TS_wrt_tau alpha sigma)) (TS_monotype tau5) alphas.
+
+(* distinct variables, locally closed types: without the latter, mu and forall capture dangling indices *)
+Definition wf_sub (sub : list (typevar * tau)) : Prop :=
+  NoDup (List.map fst sub) /\ Forall (fun p => lc_tau (snd p)) sub.
+
+(* generalise_wrt vs tau = forall (ftv(tau) \ vs). tau, quantifying in the order AtomSetImpl.elements gives *)
+Definition generalise_wrt (vs : vars) (tau5 : tau) : TS :=
+  foralls (AtomSetImpl.elements (AtomSetImpl.diff (ftv_tau tau5) vs)) tau5.
+
+Definition generalise (G5 : G) (tau5 : tau) : TS := generalise_wrt (ftv_G G5) tau5.
+
+(* Plugging into an evaluation context. Written by hand: Ott 0.34's LN backend does not generate appctx for contextrules. *)
+Definition appctx_K_t (K5 : K) (t5 : t) : t :=
+  match K5 with
+  | K_AppL t2 => t_apply t5 t2
+  | K_AppR t1 => t_apply t1 t5
+  | K_Cond t1 t2 => t_ifc t5 t1 t2
+  | K_Pair1 t2 => t_prod t5 t2
+  | K_Pair2 t1 => t_prod t1 t5
+  | K_Fst => t_fst t5
+  | K_Snd => t_snd t5
+  | K_Inl => t_inl t5
+  | K_Inr => t_inr t5
+  | K_Proj l => t_proj t5 l
+  | K_Fold => t_fold t5
+  | K_Unfold => t_unfold t5
+  | K_Case t1 t2 => t_case t5 t1 t2
+  end.
+}}
+
+defns 
+    Jtype :: '' ::=
+
+defn 
+|- c : tau :: :: const_typing :: const_ by
+
+------------ :: int
+ |- n : int
+
+------------ :: true
+ |- true : bool
+
+------------ :: false
+ |- false : bool
+
+-------------- :: unit
+ |- () : unit
+
+-------------- :: iszero
+ |- iszero : int -> bool
+
+---------------------- :: succ
+ |- succ : int -> int
+
+---------------------- :: pred
+ |- pred : int -> int
+
+--------------- :: not
+ |- not : bool -> bool
+
+
+---------------- :: and
+ |- and : bool -> (bool -> bool)
+
+--------------- :: or
+ |- or : bool -> (bool -> bool)
+
+
+defn
+x : sigma in G :: :: TSin :: TSin_ by
+
+----------------------------- :: mem_poly1
+x : sigma in G , x : sigma
+
+--------------------------- :: mem_mono1
+x : tau in G , x : tau
+
+x : tau in G
+not (x = y)
+-------------------- :: mem_mono2
+x : tau in G , y : sigma 
+
+x : sigma in G
+not (x = y)
+---------------- :: mem2
+x : sigma in G, y:sigma'
+
+
+defn
+tau1 < tau2 in H :: :: Hin :: Hin_ by
+
+-------------------------- :: mem1
+tau1 < tau2 in H , tau1 < tau2
+
+tau1 < tau2 in H
+------------------------ :: mem2
+tau1 < tau2 in H , tau3 < tau4
+
+defn
+P <=- N in Hp :: :: Hnin :: Hnin_ by
+
+---------------------- :: mem1
+P <=- N in Hp , P <=- N
+
+P <=- N in Hp
+------------------------ :: mem2
+P <=- N in Hp , P1 <=- N1
+
+P <=- N in Hp
+------------------------ :: mem3
+P <=- N in Hp, N1 <=+ P1
+
+defn
+N <=+ P in Hp :: :: Hpin :: Hpin_ by
+
+---------------------- :: mem1
+N <=+ P in Hp , N <=+ P
+
+N <=+ P in Hp
+------------------------ :: mem2
+N <=+ P in Hp , P1 <=- N1
+
+N <=+ P in Hp
+------------------------ :: mem3
+N <=+ P in Hp, N1 <=+ P1
+
+defn
+sigma <= tau :: :: inst :: I_ {{ tex [[sigma]] \leq [[tau]] }} by
+
+distinct tau1 / alpha1 , .. , tauj / alphaj
+----------------------------- :: inst
+forall alpha1 , .. , alphaj . tau <= { tau1 / alpha1 , .. , tauj / alphaj } tau
+
+defn
+G |- t : sigma :: :: tm_typing :: T_ by
+
+
+
+x : tau in G
+-------------- :: var_mono
+G |- x : tau
+
+x : sigma in G
+sigma <= tau
+-------------- :: var_poly
+G |- x : tau
+
+ |- c : tau
+------------- :: const
+G |- c : tau
+
+
+G, x : tau1 |- t : tau2
+------------------------ :: abs
+G |- \x.t : tau1 -> tau2
+
+G |- t1 : tau1 -> tau2
+G |- t2 : tau1
+----------------- :: app
+G |- t1 t2 : tau2
+
+G |- t : (tau1, tau2)
+--------------------- :: fst
+G |- fst t : tau1
+
+G |- t : (tau1, tau2)
+--------------------- :: snd
+G |- snd t : tau2
+
+G |-l tmrcd : tyrcd
+------------------------------------ :: rcd
+G |- tmrcd : tyrcd
+
+G |- t : tyrcd
+l : tau in tyrcd
+------------------------------------- :: proj
+G |- t . l : tau
+
+
+G |- t1 : tau1
+G , x : generalise (G , tau1) |- t2 : tau
+-------------------------------------------- :: let
+G |- let x = t1 in t2 : tau
+
+
+G |- t : tau
+emp |- tau < tau'
+------------ :: sub
+G |- t :tau'
+
+G |- t1 : bool
+G |- t2 : tau
+G |- t3 : tau
+------------- :: if
+G |- if t1 then t2 else t3 : tau
+
+G |- t : [ mu alpha . tau / alpha]tau
+----------------------- :: fold
+G |- fold t : mu alpha . tau
+
+G |- t : mu alpha . tau
+----------------------- :: unfold
+G |- unfold t : [ mu alpha . tau / alpha ] tau
+
+
+G |- t : tau1
+------------------------------------------ :: inl
+G |- inl t : tau1 + tau2
+
+G |- t : tau2
+----------------- :: inr
+G |- inr t : tau1 + tau2 
+
+G |- t : tau1 + tau2
+G  |- t1 : tau1 -> tau
+G  |- t2 : tau2 -> tau
+---------------------------------------------- :: case
+G |- case t of inl -> t1 , inr -> t2 : tau
+
+% G |- fix f . t |> s : tau
+% G , f : tau |- t : tau'
+% generalise (G , tau , tau') <= tau
+% ------------------------ :: fix
+% G |- fix f . t : tau
+
+G , f : sigma |- t : sigma
+-------------------------- :: fix
+G |- fix f . t : sigma
+
+defn
+G |-l tmrcd : tyrcd :: :: rcd_typing :: Trcd_ by
+
+---------------------- :: nil
+G |-l nil : nil
+
+G |- t : tau
+G |-l tmrcd : tyrcd
+l nin tmrcd
+-------------------------------------- :: cons
+G |-l cons l t tmrcd : cons l tau tyrcd
+
+defn
+l nin tmrcd :: :: Lnotin :: Lnotin_ {{ tex [[l]] \notin \mathrm{dom}([[tmrcd]]) }} by
+
+---------------- :: nil
+l nin nil
+
+not ( l = l' )
+l nin tmrcd
+---------------------- :: cons
+l nin cons l' t tmrcd
+
+defn
+l : tau in tyrcd :: :: Lin :: Lin_ by
+
+-------------------------- :: here
+l : tau in cons l tau tyrcd
+
+not ( l = l' )
+l : tau in tyrcd
+--------------------------------- :: there
+l : tau in cons l' tau' tyrcd
+defn
+G |- fix f . t |> s : sigma :: :: fix_approx :: FA_ {{ tex [[G]] \vdash \ottkw{fix}\,[[f]].[[t]] \triangleright_{[[s]]} [[sigma]] }} by
+
+---------------------- :: base
+G |- fix f . t |> 0 : bot
+
+G |- fix f . t |> s : sigma
+G , f : sigma |- t : tau
+----------------------- :: step
+G |- fix f . t |> s + 1 : generalise (G , f : sigma , tau)
+
+defn 
+H |- tau1 < tau2 :: :: sub :: S_ by
+
+---------- :: refl
+H |- tau < tau
+
+---------- :: meet_abs_l
+H |- tau /\ tau < tau
+
+---------- :: meet_abs_r
+H |- tau < tau /\ tau
+
+---------------- :: join_abs_l
+H |- tau \/ tau < tau
+
+----------------- :: join_abs_r
+H |- tau < tau \/ tau
+
+----------------- :: join_distrib1
+H |- tau1 \/ (tau2 /\ tau3) < (tau1 \/ tau2) /\ (tau1 \/ tau3)
+
+----------------- :: join_distrib2
+H |- (tau1 \/ tau2) /\ (tau1 \/ tau3) < tau1 \/ (tau2 /\ tau3)
+
+----------------- :: meet_distrib1
+H |- tau1 /\ (tau2 \/ tau3) < (tau1 /\ tau2) \/ (tau1 /\ tau3)
+
+----------------- :: meet_distrib2
+H |- (tau1 /\ tau2) \/ (tau1 /\ tau3) < tau1 /\ (tau2 \/ tau3)
+
+
+---------- :: meet_2l
+H |- tau1 /\ tau2 < tau1
+
+-------------------- :: meet_1l
+H |- tau1 /\ tau2 < tau2
+
+H |- tau < tau1
+H |- tau < tau2
+------------ :: meet_r
+H |- tau < tau1 /\ tau2
+
+H |- tau1 < tau3
+H |- tau2 < tau4
+------------ :: meet
+H |- tau1 /\ tau2 < tau3 /\ tau4
+
+---------------- :: join_1r
+H |- tau2 < tau1 \/ tau2
+
+---------------- :: join_2r
+H |- tau1 < tau1 \/ tau2
+
+H |- tau1 < tau3
+H |- tau2 < tau4
+-------------- :: join
+H |- tau1 \/ tau2 < tau3 \/ tau4
+
+H |- tau1 < tau
+H |- tau2 < tau
+------------ :: join_l
+H |- tau1 \/ tau2 < tau
+
+H |- tau1 < tau2 
+H |- tau2 < tau3
+------------ :: trans
+H |- tau1 < tau3
+
+H |- tau1 < tau3
+H |- tau2 < tau4
+---------------------- :: prod
+H |- (tau1, tau2) < (tau3, tau4)
+
+H |- tau1 < tau3
+H |- tau2 < tau4
+------------------- :: sum
+H |- tau1 + tau2 < tau3 + tau4
+
+H |- tau1 < tau'1 
+H |- tau'2 < tau2
+------------------------------ :: arrow
+H |- tau'1 -> tau'2 < tau1 -> tau2
+
+---------------- :: rcdnil
+H |- nil < nil
+
+H |- tau < tau'
+H |- tyrcd < tyrcd'
+-------------------------------------------- :: rcdcons
+H |- cons l tau tyrcd < cons l tau' tyrcd'
+
+
+alpha1 < alpha2 in H
+--------------------- :: assm
+H |- alpha1 < alpha2
+
+---------------------- :: fix_refl
+H |- mu alpha . tau < mu alpha . tau
+
+H , alpha1 < alpha2 |- tau1 < tau2
+---------------------- :: amber
+H |- mu alpha1 . tau1 < mu alpha2. tau2
+
+defn
+Hp |- P <=- N :: :: subfoc_neg ::  SFn_ by
+
+
+Hp |- P <=- N1
+Hp |- P <=- N2
+------------- ::  meet_r
+Hp |- P <=- N1 /\ N2
+
+
+Hp |- P1 <=- N
+Hp |- P2 <=- N
+------------------------- :: join_l
+Hp |- P1 \/ P2 <=- N
+
+Hp |- v P <=+ Q
+---------------- :: shift
+Hp |- P <=- v Q
+
+---------------- :: rcdnil
+Hp |- nil <=- nil
+
+Hp |- P <=- N
+Hp |- prcd <=- nrcd
+-------------------------------------------- :: rcdcons
+Hp |- cons l P prcd <=- cons l N nrcd
+
+
+Hp |- P2 <=- N1
+Hp |- P1 <=- N2
+--------------------- :: arrow
+Hp |- N1 -> P1 <=- P2 -> N2
+
+
+Hp |- P1 <=- N1
+Hp |- P2 <=- N2
+------------------- :: prod
+Hp |- (P1, P2) <=- (N1, N2) 
+
+Hp |- P1 <=- N1
+Hp |- P2 <=- N2
+-------------------- :: sum
+Hp |- P1 + P2 <=- N1 + N2
+
+------------- :: refl_bool
+Hp |- bool <=- bool
+
+------------- :: refl_int
+Hp |- int <=- int
+
+------------ :: refl_unit
+Hp |- unit <=- unit
+
+------------ :: refl_atom
+Hp |- beta <=- beta
+
+beta1 <=- beta2 in Hp
+------------- :: assm
+Hp |- beta1 <=- beta2
+
+Hp , beta1 <=- beta2 |- P <=- N
+-------------- :: amber
+Hp |- mu beta1 . P <=- mu beta2. N
+
+defn
+Hp |- N <=+ P :: :: subfoc_pos :: SFp_ by
+
+
+Hp |- N <=+ P2
+-------------- :: join_1r
+Hp |- N <=+ P1 \/ P2
+
+Hp |- N <=+ P1
+--------------- :: join_2r
+Hp |- N <=+ P1 \/ P2
+
+Hp |- N2 <=+ P
+--------------- :: meet_1l
+Hp |- N1 /\ N2 <=+ P
+
+Hp |- N1 <=+ P
+--------------- :: meet_2l
+Hp |- N1 /\ N2 <=+ P
+
+
+Hp |- ^ M <=- N
+----------- :: shift
+Hp |- M <=+ ^ N
+
+----------- :: dai 
+Hp |- N <=+ P
+
+defn
+x : Tau in PI :: :: Tin :: Tin_ by
+
+----------------------- :: mem1
+x : Tau in PI , x : Tau
+
+x : Tau in PI
+not (x = y)
+------------------------ :: mem2
+x : Tau in PI , y : Tau'
+
+defn
+x nin dom PI :: :: Tnotin :: Tnotin_ by
+
+-------------- :: empty
+x nin dom emp
+
+x nin dom PI
+not (x = y)
+---------------------- :: cons
+x nin dom PI , y : Tau
+
+defn
+Tau <=v Tau' :: :: Sub :: Sub_ by
+
+emp |- tau < tau'
+------------------- :: sub1
+[ D ] tau <=v [ D ] tau' 
+
+[ D ] tau <=v [ D ] tau'
+------------------------- :: sub2
+[ D , x : tau'' ] tau <=v [D]tau'
+
+[ D ] tau1 <=v [ D ] tau2
+emp |- tau < tau'
+---------------- :: sub3
+[ D , x : tau' ] tau1 <=v [ D , x : tau ] tau2
+
+% separate block: DFA_step negates Sub, so Sub must be defined before it (strict positivity)
+defns
+    Jdtype :: '' ::=
+
+defn
+||- c : Tau :: :: const_dtyping :: Dc_ by
+
+----------------- :: int
+||- n : [ emp ] int
+
+------------------ :: true
+||- true : [emp] bool
+
+------------------ :: false
+||- false : [emp] bool
+
+-------------- :: iszero
+ ||- iszero : [emp] int -> bool
+
+---------------------- :: succ
+ ||- succ : [emp] int -> int
+
+---------------------- :: pred
+ ||- pred : [emp] int -> int
+
+--------------- :: not
+ ||- not : [emp] bool -> bool
+
+----------------- :: unit
+||- () : [emp] unit
+
+---------------- :: and
+ ||- and : [emp] bool -> (bool -> bool)
+
+--------------- :: or
+ ||- or : [emp] bool -> (bool -> bool)
+
+defn
+PI ||- s t : Tau :: :: tm_dtyping :: DT_ by
+
+x : [D] tau in PI
+--------------- :: var_P
+PI ||- s x : [ D ] tau
+
+x nin dom PI
+---------------------------------- :: var_D
+PI ||- s x : [ emp , x : tau ] tau
+
+
+||- c : [ D ] tau
+-------------- :: const
+PI ||- s c : [ D ] tau
+
+PI ||- s t : [ D , x : tau1 ] tau2
+-------------------------------- :: abs
+PI ||- s \x.t : [D] tau1 -> tau2
+
+PI ||- s t1 : [ D ] tau1 -> tau2
+PI ||- s t2 : [ D ] tau1
+------------------------------:: app
+PI ||- s t1 t2 : [D] tau2
+
+PI ||- s t : [ D ] (tau1 , tau2)
+------------------------------ :: fst
+PI ||- s fst t : [D] tau1
+
+
+PI ||- s t : [D] (tau1 , tau2)
+----------------------------- :: snd
+PI ||- s snd t : [D] tau2
+
+PI ||- s t1 : [D] tau1
+PI ||- s t2 : [D] tau2
+-------------------------- :: pair
+PI ||- s (t1 , t2) : [D] (tau1, tau2)
+
+PI ||-l tmrcd : [ D ] tyrcd
+-------------------------------------------------- :: rcd
+PI ||- s tmrcd : [ D ] tyrcd
+
+PI ||- s t : [ D ] tyrcd
+l : tau in tyrcd
+------------------------------------ :: proj
+PI ||- s t . l : [ D ] tau
+
+PI ||- s t1 : Tau1
+PI , x : Tau1 ||- s t2 : Tau2
+---------------------------- :: let
+PI ||- s let x = t1 in t2 : Tau2
+
+PI ||- s t : [D]tau
+[D]tau <=v [D']tau'
+--------------- :: sub
+PI ||- s t : [D']tau'
+
+PI ||- s t1 : [ D ] bool
+PI ||- s t2 : [ D ] tau
+PI ||- s t3 : [ D ] tau
+---------------------- :: if
+PI ||- s if t1 then t2 else t3 : [ D ] tau
+
+PI ||- s t : [ D ] [mu alpha . tau / alpha] tau
+---------------------- :: fold
+PI ||- s fold t : [ D ] mu alpha .tau
+
+PI ||- s t : [ D ] mu alpha . tau
+----------------------- :: unfold
+PI ||- s unfold t : [ D ] [ mu alpha .tau / alpha ] tau
+
+PI ||- s t : [ D ] tau1
+--------------------- :: inl
+PI ||- s inl t : [ D ] tau1 + tau2
+
+PI ||- s t : [ D ] tau2
+---------------------- :: inr
+PI ||- s inr t : [ D ] tau1 + tau2 
+
+PI ||- s t : [ D ] tau1 + tau2
+PI ||- s t1 : [ D  ] tau1 ->  tau
+PI ||- s t2 : [ D ] tau2 -> tau
+------------------------------ :: case
+PI ||- s case t of inl -> t1 , inr -> t2 : [ D ] tau
+
+PI ||- fix f . t |> s Tau
+PI , f : Tau ||- s t : Tau'
+Tau' <=v Tau
+-------------------------- :: fix
+PI ||- s + 1 fix f . t : Tau
+
+defn
+PI ||-l tmrcd : [ D ] tyrcd :: :: d_rcd_typing :: DTrcd_ by
+
+---------------------- :: nil
+PI ||-l nil : [ D ] nil
+
+PI ||- s t : [ D ] tau
+PI ||-l tmrcd : [ D ] tyrcd
+l nin tmrcd
+-------------------------------------- :: cons
+PI ||-l cons l t tmrcd : [ D ] cons l tau tyrcd
+
+defn
+PI ||- fix f . t |> s Tau :: :: d_fix_approx :: DFA_ {{ tex [[PI]] \Vdash \ottkw{fix}\,[[f]].[[t]] \triangleright_{[[s]]} [[Tau]] }} by
+
+---------------------- :: base
+PI ||- fix f . t |> 0 [ emp ] alpha
+
+PI ||- fix f . t |> s Tau 
+PI , f : Tau ||- s t : Tau'
+not (Tau' <=v Tau)
+------------------------ :: step
+PI ||- fix f . t |> s + 1 Tau'
+
+
+
+defn
+t1 --> t2 :: :: eval :: Ev_ by
+
+------------------------- :: beta
+(\x . t1) v2 --> { v2 / x } t1
+
+t --> t'
+-------------------- :: AppR 
+v t --> v t'
+
+t --> t'
+-------------- :: Pair
+(v , t) --> (v , t')
+
+tmrcd --> tmrcd'
+---------------------------- :: rcd
+cons l v tmrcd --> cons l v tmrcd'
+
+
+-------------------------- :: fst
+fst (v1 , v2) --> v1
+
+---------------------- :: snd
+snd (v1 , v2) --> v2
+
+------------------- :: let
+let x = v in t --> {v / x} t
+
+------------------------- :: if1
+if true then t1 else t2 --> t1
+
+------------------------- :: if2
+if false then t1 else t2 --> t2
+
+l = l'
+---------------------------- :: rcd1
+cons l v vrcd .l' --> v
+
+vrcd . l --> v
+not (l = l')
+--------------------- :: rcd2
+cons l' v' vrcd . l --> v 
+
+--------------------------------------- :: case1
+case (inl v1) of inl -> t1 , inr -> t2 --> t1 v1
+
+--------------------------------------- :: case2 
+case (inr v2) of inl -> t1, inr -> t2 --> t2 v2
+
+----------------------- :: unfold
+unfold (fold v) --> v
+
+---------------------- :: fix
+fix f . t --> {fix f . t / f} t
+
+t1 --> t1'
+----------------------- :: ctx
+K [ t1 ] --> K [ t1' ]
+
+
+
+t1 --> t1'
+------------------------------------- :: letctx
+let x = t1 in t2 --> let x = t1' in t2
+
+---------------------- :: iszero1
+iszero 0 --> true
+
+not (n = 0)
+--------------------- :: iszero2
+iszero n --> false
+
+---------------- :: succ
+succ n --> n + 1
+
+---------------- :: pred
+pred n --> n - 1
+
+------------------- :: not1
+not true --> false
+
+------------------- :: not2
+not false --> true
+
+% and/or are curried: the first argument picks the residual unary function
+------------------- :: and1
+and true --> id
+
+-------------------------- :: and2
+and false --> \ x . false
+
+-------------------------- :: or1
+or true --> \ x . true
+
+------------------- :: or2
+or false --> id
+
+ 

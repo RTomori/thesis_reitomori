@@ -35,6 +35,7 @@
 \newtheorem{example}{Example}[section]
 \newtheorem{remark}{Remark}[section]
 \newtheorem{theorem}{Theorem}[section]
+\newtheorem{notation}{Notation}[section]
 \newenvironment{cleverproof}[1]
   {\begin{proof}[Proof of \Cref{#1}]}
   {\end{proof}}
@@ -80,6 +81,7 @@
 \newcommand\rn@show[1]{\@ifundefined{rn@#1}{#1}{\@nameuse{rn@#1}}}
 \renewcommand*\@ranchor@nohyper[1]{{\ranchorstyle\rn@show{#1}}}               % label under the rule
 \renewcommand*\@one@rref@nohyper[1]{\wraparoundrref{{\rrefstyle\rn@show{#1}}}} % \rref
+\renewcommand{\figurename}{Figure }
 \makeatother
 \rulename{SFp-dai}{SFp-\maltese}
 %\lstset{

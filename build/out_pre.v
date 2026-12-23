@@ -3,6 +3,10 @@ Require Import Bool.
 Require Import Metalib.Metatheory.
 Require Import List.
 Require Import Ott.ott_list_core.
+Require Import ZArith.
+Require Import Metalib.LibLNgen. (* lt_ge_dec, used by close_* below *)
+Definition mk_sub {A B : Type} (l : list (A * B)) : list (B * A) := List.map (fun p => (snd p, fst p)) l.
+Definition eq_typevar : forall a b : var, {a = b} + {a <> b} := eq_dec. (* Ott's mtysubst_* uses this but does not define it *)
 Definition flat_map {A : Type} (f : A -> vars) (l : list A) : vars :=
   List.fold_right (fun a acc => f a \u acc) {} l.
 
@@ -10,8 +14,7 @@ Definition flat_map {A : Type} (f : A -> vars) (l : list A) : vars :=
 Definition termvar : Set := var. (* Monomorphic variables *)
 Definition typevar : Set := var. (* Type variables *)
 Definition ptypevar : Set := nat. (* Type variables of polar types (named) *)
-Definition n : Set := nat.
-Definition b : Set := bool.
+Definition n : Set := Z. (* integer literals *)
 Definition label : Set := nat. (* field label *)
 Definition index : Set := nat. (* indices *)
 
@@ -26,8 +29,11 @@ Inductive tau : Set :=  (* type *)
  | tau_meet (tau1:tau) (tau2:tau)
  | tau_join (tau1:tau) (tau2:tau)
  | tau_fix (tau5:tau)
- | tau_rcd (_:list (label*tau)) (* record type *)
- | tau_sum (tau1:tau) (tau2:tau) (* coproduct type *).
+ | tau_rcd (tyrcd5:tyrcd) (* record type *)
+ | tau_sum (tau1:tau) (tau2:tau) (* coproduct type *)
+with tyrcd : Set := 
+ | tyrcd_tyrcd_nil : tyrcd
+ | tyrcd_tyrcd_cons (l:label) (tau5:tau) (tyrcd5:tyrcd).
 
 Inductive D : Set := 
  | mctx_empty : D
@@ -35,7 +41,8 @@ Inductive D : Set :=
 
 Inductive c : Set := 
  | c_int (n5:n)
- | c_bool (b5:b)
+ | c_true : c
+ | c_false : c
  | c_unit : c
  | c_iszero : c
  | c_succ : c
@@ -54,11 +61,14 @@ Inductive P : Set :=  (* positive type *)
  | P_unit : P (* unit *)
  | P_union (P1:P) (P2:P) (* unions *)
  | P_pair (P1:P) (P2:P) (* product type *)
- | P_rcd (_:list (label*P)) (* record *)
+ | P_rcd (prcd5:prcd) (* record *)
  | P_sum (P1:P) (P2:P) (* coproduct type *)
  | P_arr (N5:N) (P5:P) (* arrow type *)
  | P_fix (beta:ptypevar) (P5:P) (* recursive type *)
  | P_upshift (N5:N)
+with prcd : Set := 
+ | prcd_prcd_nil : prcd
+ | prcd_prcd_cons (l:label) (P5:P) (prcd5:prcd)
 with N : Set :=  (* negative type *)
  | N_var (beta:ptypevar) (* type variable *)
  | N_int : N
@@ -66,11 +76,14 @@ with N : Set :=  (* negative type *)
  | N_unit : N (* unit *)
  | N_inter (N1:N) (N2:N) (* intersections *)
  | N_pair (N1:N) (N2:N) (* product type *)
- | N_rcd (_:list (label*N)) (* record *)
+ | N_rcd (nrcd5:nrcd) (* record *)
  | N_sum (N1:N) (N2:N) (* coproduct type *)
  | N_arr (P5:P) (N5:N) (* arrow type *)
  | N_fix (beta:ptypevar) (N5:N) (* recursive type *)
- | N_downshift (P5:P).
+ | N_downshift (P5:P)
+with nrcd : Set := 
+ | nrcd_nrcd_nil : nrcd
+ | nrcd_nrcd_cons (l:label) (N5:N) (nrcd5:nrcd).
 
 Inductive TS : Set := 
  | TS_monotype (tau5:tau)
@@ -81,7 +94,7 @@ Inductive t : Set :=
  | t_var_b (_:nat)
  | t_var_f (x:termvar)
  | t_prod (t1:t) (t2:t) (* product *)
- | t_rcd (_:list (label*t)) (* record *)
+ | t_rcd (tmrcd5:tmrcd) (* record *)
  | t_inl (t5:t) (* left-injection *)
  | t_inr (t5:t) (* right-injection *)
  | t_fst (t5:t) (* projection to first element *)
@@ -95,7 +108,10 @@ Inductive t : Set :=
  | t_ifc (t1:t) (t2:t) (t3:t) (* conditional *)
  | t_fold (t5:t)
  | t_unfold (t5:t)
- | t_case (t_5:t) (t1:t) (t2:t) (* case analysis *).
+ | t_case (t_5:t) (t1:t) (t2:t) (* case analysis *)
+with tmrcd : Set := 
+ | tmrcd_tmrcd_nil : tmrcd
+ | tmrcd_tmrcd_cons (l:label) (t5:t) (tmrcd5:tmrcd).
 
 Inductive PI : Set := 
  | pctx_empty : PI
@@ -118,18 +134,21 @@ Inductive G : Set :=
  | ctx_empty : G
  | ctx_cons (G5:G) (x:termvar) (sigma:TS).
 
+Inductive Krcd : Set := 
+ | Krcd_Rcd1 (l:label) (tmrcd5:tmrcd)
+ | Krcd_Rcd2 (l:label) (t5:t).
+
 Inductive K : Set := 
  | K_AppL (t5:t)
- | K_AppR (v5:t)
+ | K_AppR (t5:t)
  | K_Cond (t1:t) (t2:t)
  | K_Pair1 (t5:t)
- | K_Pair2 (v1:t)
+ | K_Pair2 (t1:t)
  | K_Fst : K
  | K_Snd : K
  | K_Inl : K
  | K_Inr : K
  | K_Proj (l:label)
- | K_Let (x:termvar) (t5:t)
  | K_Fold : K
  | K_Unfold : K
  | K_Case (t1:t) (t2:t).
@@ -140,27 +159,26 @@ Inductive field_name : Set :=
 (* EXPERIMENTAL *)
 (** auxiliary functions on the new list types *)
 (** library functions *)
-(** subrules *)
-Definition is_lit_of_c (c5:c) : bool :=
-  match c5 with
-  | (c_int n5) => (true)
-  | (c_bool b5) => (true)
-  | c_unit => (true)
-  | c_iszero => false
-  | c_succ => false
-  | c_pred => false
-  | c_not => false
-  | c_and => false
-  | c_or => false
+Fixpoint list_assoc A B (eq:forall a b:A,{a=b}+{a<>b}) (x:A) (l:list (A*B)) {struct l} : option B :=
+  match l with
+  | nil => None
+  | cons (a,b) t => if (eq a x) then Some b else list_assoc A B eq x t
 end.
+Arguments list_assoc [A B] _ _ _.
 
-Fixpoint is_v_of_t (t__6:t) : bool :=
+(** subrules *)
+Fixpoint is_vrcd_of_tmrcd (tmrcd_6:tmrcd) : bool :=
+  match tmrcd_6 with
+  | tmrcd_tmrcd_nil => (true)
+  | (tmrcd_tmrcd_cons l t5 tmrcd5) => ((is_v_of_t t5) && (is_vrcd_of_tmrcd tmrcd5))
+end
+with is_v_of_t (t__6:t) : bool :=
   match t__6 with
-  | (t_const c5) => ((is_lit_of_c c5))
+  | (t_const c5) => (true)
   | (t_var_b nat) => false
   | (t_var_f x) => false
   | (t_prod t1 t2) => ((is_v_of_t t1) && (is_v_of_t t2))
-  | (t_rcd l_t_list) => ((forall_list (fun (pat_:(label*t)) => match pat_ with (l_,t_) => (is_v_of_t t_) end) l_t_list))
+  | (t_rcd tmrcd5) => ((is_vrcd_of_tmrcd tmrcd5))
   | (t_inl t5) => ((is_v_of_t t5))
   | (t_inr t5) => ((is_v_of_t t5))
   | (t_fst t5) => false
@@ -177,27 +195,14 @@ Fixpoint is_v_of_t (t__6:t) : bool :=
   | (t_case t_5 t1 t2) => false
 end.
 
-Definition is_K_of_K (K5:K) : bool :=
-  match K5 with
-  | (K_AppL t5) => (true)
-  | (K_AppR v5) => ((is_v_of_t v5))
-  | (K_Cond t1 t2) => (true)
-  | (K_Pair1 t5) => (true)
-  | (K_Pair2 v1) => ((is_v_of_t v1))
-  | K_Fst => (true)
-  | K_Snd => (true)
-  | K_Inl => (true)
-  | K_Inr => (true)
-  | (K_Proj l) => (true)
-  | (K_Let x t5) => (true)
-  | K_Fold => (true)
-  | K_Unfold => (true)
-  | (K_Case t1 t2) => (true)
-end.
-
 (** arities *)
 (** opening up abstractions *)
-Fixpoint open_tau_wrt_tau_rec (k:nat) (tau_6:tau) (tau__7:tau) {struct tau__7}: tau :=
+Fixpoint open_tyrcd_wrt_tau_rec (k:nat) (tau_6:tau) (tyrcd_6:tyrcd) {struct tyrcd_6}: tyrcd :=
+  match tyrcd_6 with
+  | tyrcd_tyrcd_nil => tyrcd_tyrcd_nil 
+  | (tyrcd_tyrcd_cons l tau5 tyrcd5) => tyrcd_tyrcd_cons l (open_tau_wrt_tau_rec k tau_6 tau5) (open_tyrcd_wrt_tau_rec k tau_6 tyrcd5)
+end
+with open_tau_wrt_tau_rec (k:nat) (tau_6:tau) (tau__7:tau) {struct tau__7}: tau :=
   match tau__7 with
   | (tau_arr tau1 tau2) => tau_arr (open_tau_wrt_tau_rec k tau_6 tau1) (open_tau_wrt_tau_rec k tau_6 tau2)
   | tau_bool => tau_bool 
@@ -214,7 +219,7 @@ Fixpoint open_tau_wrt_tau_rec (k:nat) (tau_6:tau) (tau__7:tau) {struct tau__7}: 
   | (tau_meet tau1 tau2) => tau_meet (open_tau_wrt_tau_rec k tau_6 tau1) (open_tau_wrt_tau_rec k tau_6 tau2)
   | (tau_join tau1 tau2) => tau_join (open_tau_wrt_tau_rec k tau_6 tau1) (open_tau_wrt_tau_rec k tau_6 tau2)
   | (tau_fix tau5) => tau_fix (open_tau_wrt_tau_rec (S k) tau_6 tau5)
-  | (tau_rcd l_tau_list) => tau_rcd (map (fun (pat_:(label*tau)) => match pat_ with (l_,tau_) => (l_,(open_tau_wrt_tau_rec k tau_6 tau_)) end) l_tau_list)
+  | (tau_rcd tyrcd5) => tau_rcd (open_tyrcd_wrt_tau_rec k tau_6 tyrcd5)
   | (tau_sum tau1 tau2) => tau_sum (open_tau_wrt_tau_rec k tau_6 tau1) (open_tau_wrt_tau_rec k tau_6 tau2)
 end.
 
@@ -235,13 +240,18 @@ Fixpoint open_TS_wrt_tau_rec (k:nat) (tau_6:tau) (sigma5:TS) {struct sigma5}: TS
   | (TS_polytype sigma) => TS_polytype (open_TS_wrt_tau_rec (S k) tau_6 sigma)
 end.
 
-Fixpoint open_t_wrt_tau_rec (k:nat) (tau_6:tau) (t__6:t) {struct t__6}: t :=
+Fixpoint open_tmrcd_wrt_tau_rec (k:nat) (tau5:tau) (tmrcd_6:tmrcd) {struct tmrcd_6}: tmrcd :=
+  match tmrcd_6 with
+  | tmrcd_tmrcd_nil => tmrcd_tmrcd_nil 
+  | (tmrcd_tmrcd_cons l t5 tmrcd5) => tmrcd_tmrcd_cons l (open_t_wrt_tau_rec k tau5 t5) (open_tmrcd_wrt_tau_rec k tau5 tmrcd5)
+end
+with open_t_wrt_tau_rec (k:nat) (tau_6:tau) (t__6:t) {struct t__6}: t :=
   match t__6 with
   | (t_const c5) => t_const c5
   | (t_var_b nat) => t_var_b nat
   | (t_var_f x) => t_var_f x
   | (t_prod t1 t2) => t_prod (open_t_wrt_tau_rec k tau_6 t1) (open_t_wrt_tau_rec k tau_6 t2)
-  | (t_rcd l_t_list) => t_rcd (map (fun (pat_:(label*t)) => match pat_ with (l_,t_) => (l_,(open_t_wrt_tau_rec k tau_6 t_)) end) l_t_list)
+  | (t_rcd tmrcd5) => t_rcd (open_tmrcd_wrt_tau_rec k tau_6 tmrcd5)
   | (t_inl t5) => t_inl (open_t_wrt_tau_rec k tau_6 t5)
   | (t_inr t5) => t_inr (open_t_wrt_tau_rec k tau_6 t5)
   | (t_fst t5) => t_fst (open_t_wrt_tau_rec k tau_6 t5)
@@ -258,7 +268,12 @@ Fixpoint open_t_wrt_tau_rec (k:nat) (tau_6:tau) (t__6:t) {struct t__6}: t :=
   | (t_case t_5 t1 t2) => t_case (open_t_wrt_tau_rec k tau_6 t_5) (open_t_wrt_tau_rec k tau_6 t1) (open_t_wrt_tau_rec k tau_6 t2)
 end.
 
-Fixpoint open_t_wrt_t_rec (k:nat) (t__6:t) (t___7:t) {struct t___7}: t :=
+Fixpoint open_tmrcd_wrt_t_rec (k:nat) (t_6:t) (tmrcd_6:tmrcd) {struct tmrcd_6}: tmrcd :=
+  match tmrcd_6 with
+  | tmrcd_tmrcd_nil => tmrcd_tmrcd_nil 
+  | (tmrcd_tmrcd_cons l t5 tmrcd5) => tmrcd_tmrcd_cons l (open_t_wrt_t_rec k t_6 t5) (open_tmrcd_wrt_t_rec k t_6 tmrcd5)
+end
+with open_t_wrt_t_rec (k:nat) (t__6:t) (t___7:t) {struct t___7}: t :=
   match t___7 with
   | (t_const c5) => t_const c5
   | (t_var_b nat) => 
@@ -269,7 +284,7 @@ Fixpoint open_t_wrt_t_rec (k:nat) (t__6:t) (t___7:t) {struct t___7}: t :=
       end
   | (t_var_f x) => t_var_f x
   | (t_prod t1 t2) => t_prod (open_t_wrt_t_rec k t__6 t1) (open_t_wrt_t_rec k t__6 t2)
-  | (t_rcd l_t_list) => t_rcd (map (fun (pat_:(label*t)) => match pat_ with (l_,t_) => (l_,(open_t_wrt_t_rec k t__6 t_)) end) l_t_list)
+  | (t_rcd tmrcd5) => t_rcd (open_tmrcd_wrt_t_rec k t__6 tmrcd5)
   | (t_inl t5) => t_inl (open_t_wrt_t_rec k t__6 t5)
   | (t_inr t5) => t_inr (open_t_wrt_t_rec k t__6 t5)
   | (t_fst t5) => t_fst (open_t_wrt_t_rec k t__6 t5)
@@ -304,19 +319,30 @@ Fixpoint open_G_wrt_tau_rec (k:nat) (tau5:tau) (G_6:G) {struct G_6}: G :=
   | (ctx_cons G5 x sigma) => ctx_cons (open_G_wrt_tau_rec k tau5 G5) x (open_TS_wrt_tau_rec k tau5 sigma)
 end.
 
+Definition open_Krcd_wrt_tau_rec (k:nat) (tau5:tau) (Krcd5:Krcd) : Krcd :=
+  match Krcd5 with
+  | (Krcd_Rcd1 l tmrcd5) => Krcd_Rcd1 l (open_tmrcd_wrt_tau_rec k tau5 tmrcd5)
+  | (Krcd_Rcd2 l t5) => Krcd_Rcd2 l (open_t_wrt_tau_rec k tau5 t5)
+end.
+
+Definition open_Krcd_wrt_t_rec (k:nat) (t_6:t) (Krcd5:Krcd) : Krcd :=
+  match Krcd5 with
+  | (Krcd_Rcd1 l tmrcd5) => Krcd_Rcd1 l (open_tmrcd_wrt_t_rec k t_6 tmrcd5)
+  | (Krcd_Rcd2 l t5) => Krcd_Rcd2 l (open_t_wrt_t_rec k t_6 t5)
+end.
+
 Definition open_K_wrt_tau_rec (k:nat) (tau5:tau) (K5:K) : K :=
   match K5 with
   | (K_AppL t5) => K_AppL (open_t_wrt_tau_rec k tau5 t5)
-  | (K_AppR v5) => K_AppR (open_t_wrt_tau_rec k tau5 v5)
+  | (K_AppR t5) => K_AppR (open_t_wrt_tau_rec k tau5 t5)
   | (K_Cond t1 t2) => K_Cond (open_t_wrt_tau_rec k tau5 t1) (open_t_wrt_tau_rec k tau5 t2)
   | (K_Pair1 t5) => K_Pair1 (open_t_wrt_tau_rec k tau5 t5)
-  | (K_Pair2 v1) => K_Pair2 (open_t_wrt_tau_rec k tau5 v1)
+  | (K_Pair2 t1) => K_Pair2 (open_t_wrt_tau_rec k tau5 t1)
   | K_Fst => K_Fst 
   | K_Snd => K_Snd 
   | K_Inl => K_Inl 
   | K_Inr => K_Inr 
   | (K_Proj l) => K_Proj l
-  | (K_Let x t5) => K_Let x (open_t_wrt_tau_rec k tau5 t5)
   | K_Fold => K_Fold 
   | K_Unfold => K_Unfold 
   | (K_Case t1 t2) => K_Case (open_t_wrt_tau_rec k tau5 t1) (open_t_wrt_tau_rec k tau5 t2)
@@ -325,16 +351,15 @@ end.
 Definition open_K_wrt_t_rec (k:nat) (t_6:t) (K5:K) : K :=
   match K5 with
   | (K_AppL t5) => K_AppL (open_t_wrt_t_rec k t_6 t5)
-  | (K_AppR v5) => K_AppR (open_t_wrt_t_rec k t_6 v5)
+  | (K_AppR t5) => K_AppR (open_t_wrt_t_rec k t_6 t5)
   | (K_Cond t1 t2) => K_Cond (open_t_wrt_t_rec k t_6 t1) (open_t_wrt_t_rec k t_6 t2)
   | (K_Pair1 t5) => K_Pair1 (open_t_wrt_t_rec k t_6 t5)
-  | (K_Pair2 v1) => K_Pair2 (open_t_wrt_t_rec k t_6 v1)
+  | (K_Pair2 t1) => K_Pair2 (open_t_wrt_t_rec k t_6 t1)
   | K_Fst => K_Fst 
   | K_Snd => K_Snd 
   | K_Inl => K_Inl 
   | K_Inr => K_Inr 
   | (K_Proj l) => K_Proj l
-  | (K_Let x t5) => K_Let x (open_t_wrt_t_rec k t_6 t5)
   | K_Fold => K_Fold 
   | K_Unfold => K_Unfold 
   | (K_Case t1 t2) => K_Case (open_t_wrt_t_rec k t_6 t1) (open_t_wrt_t_rec k t_6 t2)
@@ -350,23 +375,40 @@ Definition open_H_wrt_tau tau_5 H_6 := open_H_wrt_tau_rec 0 H_6 tau_5.
 
 Definition open_G_wrt_tau tau5 G_6 := open_G_wrt_tau_rec 0 G_6 tau5.
 
+Definition open_Krcd_wrt_tau tau5 Krcd5 := open_Krcd_wrt_tau_rec 0 Krcd5 tau5.
+
+Definition open_Krcd_wrt_t t_6 Krcd5 := open_Krcd_wrt_t_rec 0 Krcd5 t_6.
+
 Definition open_K_wrt_tau tau5 K5 := open_K_wrt_tau_rec 0 K5 tau5.
 
 Definition open_K_wrt_t t_6 K5 := open_K_wrt_t_rec 0 K5 t_6.
 
 Definition open_TS_wrt_tau tau_6 sigma5 := open_TS_wrt_tau_rec 0 sigma5 tau_6.
 
+Definition open_tmrcd_wrt_tau tau5 tmrcd_6 := open_tmrcd_wrt_tau_rec 0 tmrcd_6 tau5.
+
+Definition open_tmrcd_wrt_t t_6 tmrcd_6 := open_tmrcd_wrt_t_rec 0 tmrcd_6 t_6.
+
 Definition open_t_wrt_tau tau_6 t__6 := open_t_wrt_tau_rec 0 t__6 tau_6.
 
 Definition open_t_wrt_t t__6 t___7 := open_t_wrt_t_rec 0 t___7 t__6.
+
+Definition open_tyrcd_wrt_tau tau_6 tyrcd_6 := open_tyrcd_wrt_tau_rec 0 tyrcd_6 tau_6.
 
 Definition open_tau_wrt_tau tau_6 tau__7 := open_tau_wrt_tau_rec 0 tau__7 tau_6.
 
 (** terms are locally-closed pre-terms *)
 (* definitions *)
 
-(* defns LC_tau *)
-Inductive lc_tau : tau -> Prop :=    (* defn lc_tau *)
+(* defns LC_tyrcd_tau *)
+Inductive lc_tyrcd : tyrcd -> Prop :=    (* defn lc_tyrcd *)
+ | lc_tyrcd_tyrcd_nil : 
+     (lc_tyrcd tyrcd_tyrcd_nil)
+ | lc_tyrcd_tyrcd_cons : forall (l:label) (tau5:tau) (tyrcd5:tyrcd),
+     (lc_tau tau5) ->
+     (lc_tyrcd tyrcd5) ->
+     (lc_tyrcd (tyrcd_tyrcd_cons l tau5 tyrcd5))
+with lc_tau : tau -> Prop :=    (* defn lc_tau *)
  | lc_tau_arr : forall (tau1 tau2:tau),
      (lc_tau tau1) ->
      (lc_tau tau2) ->
@@ -394,9 +436,9 @@ Inductive lc_tau : tau -> Prop :=    (* defn lc_tau *)
  | lc_tau_fix : forall (tau5:tau),
       ( forall alpha , lc_tau  ( open_tau_wrt_tau tau5 (tau_var_f alpha) )  )  ->
      (lc_tau (tau_fix tau5))
- | lc_tau_rcd : forall (l_tau_list:list (label*tau)),
-     (forall tau_, In tau_ (map (fun (pat_: (label*tau)) => match pat_ with (l_,tau_) => tau_ end) l_tau_list) -> (lc_tau tau_)) ->
-     (lc_tau (tau_rcd l_tau_list))
+ | lc_tau_rcd : forall (tyrcd5:tyrcd),
+     (lc_tyrcd tyrcd5) ->
+     (lc_tau (tau_rcd tyrcd5))
  | lc_tau_sum : forall (tau1 tau2:tau),
      (lc_tau tau1) ->
      (lc_tau tau2) ->
@@ -427,8 +469,15 @@ Inductive lc_TS : TS -> Prop :=    (* defn lc_TS *)
       ( forall alpha , lc_TS  ( open_TS_wrt_tau sigma (tau_var_f alpha) )  )  ->
      (lc_TS (TS_polytype sigma)).
 
-(* defns LC_t *)
-Inductive lc_t : t -> Prop :=    (* defn lc_t *)
+(* defns LC_tmrcd_t *)
+Inductive lc_tmrcd : tmrcd -> Prop :=    (* defn lc_tmrcd *)
+ | lc_tmrcd_tmrcd_nil : 
+     (lc_tmrcd tmrcd_tmrcd_nil)
+ | lc_tmrcd_tmrcd_cons : forall (l:label) (t5:t) (tmrcd5:tmrcd),
+     (lc_t t5) ->
+     (lc_tmrcd tmrcd5) ->
+     (lc_tmrcd (tmrcd_tmrcd_cons l t5 tmrcd5))
+with lc_t : t -> Prop :=    (* defn lc_t *)
  | lc_t_const : forall (c5:c),
      (lc_t (t_const c5))
  | lc_t_var_f : forall (x:termvar),
@@ -437,9 +486,9 @@ Inductive lc_t : t -> Prop :=    (* defn lc_t *)
      (lc_t t1) ->
      (lc_t t2) ->
      (lc_t (t_prod t1 t2))
- | lc_t_rcd : forall (l_t_list:list (label*t)),
-     (forall t_, In t_ (map (fun (pat_: (label*t)) => match pat_ with (l_,t_) => t_ end) l_t_list) -> (lc_t t_)) ->
-     (lc_t (t_rcd l_t_list))
+ | lc_t_rcd : forall (tmrcd5:tmrcd),
+     (lc_tmrcd tmrcd5) ->
+     (lc_t (t_rcd tmrcd5))
  | lc_t_inl : forall (t5:t),
      (lc_t t5) ->
      (lc_t (t_inl t5))
@@ -518,15 +567,23 @@ Inductive lc_G : G -> Prop :=    (* defn lc_G *)
      (lc_TS sigma) ->
      (lc_G (ctx_cons G5 x sigma)).
 
+(* defns LC_Krcd *)
+Inductive lc_Krcd : Krcd -> Prop :=    (* defn lc_Krcd *)
+ | lc_Krcd_Rcd1 : forall (l:label) (tmrcd5:tmrcd),
+     (lc_tmrcd tmrcd5) ->
+     (lc_Krcd (Krcd_Rcd1 l tmrcd5))
+ | lc_Krcd_Rcd2 : forall (l:label) (t5:t),
+     (lc_t t5) ->
+     (lc_Krcd (Krcd_Rcd2 l t5)).
+
 (* defns LC_K *)
 Inductive lc_K : K -> Prop :=    (* defn lc_K *)
  | lc_K_AppL : forall (t5:t),
      (lc_t t5) ->
      (lc_K (K_AppL t5))
- | lc_K_AppR : forall (v5:t),
-     Is_true (is_v_of_t v5) ->
-     (lc_t v5) ->
-     (lc_K (K_AppR v5))
+ | lc_K_AppR : forall (t5:t),
+     (lc_t t5) ->
+     (lc_K (K_AppR t5))
  | lc_K_Cond : forall (t1 t2:t),
      (lc_t t1) ->
      (lc_t t2) ->
@@ -534,10 +591,9 @@ Inductive lc_K : K -> Prop :=    (* defn lc_K *)
  | lc_K_Pair1 : forall (t5:t),
      (lc_t t5) ->
      (lc_K (K_Pair1 t5))
- | lc_K_Pair2 : forall (v1:t),
-     Is_true (is_v_of_t v1) ->
-     (lc_t v1) ->
-     (lc_K (K_Pair2 v1))
+ | lc_K_Pair2 : forall (t1:t),
+     (lc_t t1) ->
+     (lc_K (K_Pair2 t1))
  | lc_K_Fst : 
      (lc_K K_Fst)
  | lc_K_Snd : 
@@ -548,9 +604,6 @@ Inductive lc_K : K -> Prop :=    (* defn lc_K *)
      (lc_K K_Inr)
  | lc_K_Proj : forall (l:label),
      (lc_K (K_Proj l))
- | lc_K_Let : forall (x:termvar) (t5:t),
-     (lc_t t5) ->
-     (lc_K (K_Let x t5))
  | lc_K_Fold : 
      (lc_K K_Fold)
  | lc_K_Unfold : 
@@ -560,7 +613,12 @@ Inductive lc_K : K -> Prop :=    (* defn lc_K *)
      (lc_t t2) ->
      (lc_K (K_Case t1 t2)).
 (** free variables *)
-Fixpoint ftv_tau (tau_6:tau) : vars :=
+Fixpoint ftv_tyrcd (tyrcd_6:tyrcd) : vars :=
+  match tyrcd_6 with
+  | tyrcd_tyrcd_nil => {}
+  | (tyrcd_tyrcd_cons l tau5 tyrcd5) => (ftv_tau tau5) \u (ftv_tyrcd tyrcd5)
+end
+with ftv_tau (tau_6:tau) : vars :=
   match tau_6 with
   | (tau_arr tau1 tau2) => (ftv_tau tau1) \u (ftv_tau tau2)
   | tau_bool => {}
@@ -572,7 +630,7 @@ Fixpoint ftv_tau (tau_6:tau) : vars :=
   | (tau_meet tau1 tau2) => (ftv_tau tau1) \u (ftv_tau tau2)
   | (tau_join tau1 tau2) => (ftv_tau tau1) \u (ftv_tau tau2)
   | (tau_fix tau5) => (ftv_tau tau5)
-  | (tau_rcd l_tau_list) => (flat_map (fun (pat_:(label*tau)) => match pat_ with (l_,tau_) => (ftv_tau tau_) end) l_tau_list)
+  | (tau_rcd tyrcd5) => (ftv_tyrcd tyrcd5)
   | (tau_sum tau1 tau2) => (ftv_tau tau1) \u (ftv_tau tau2)
 end.
 
@@ -593,13 +651,18 @@ Fixpoint ftv_TS (sigma5:TS) : vars :=
   | (TS_polytype sigma) => (ftv_TS sigma)
 end.
 
-Fixpoint ftv_t (t__6:t) : vars :=
+Fixpoint ftv_tmrcd (tmrcd_6:tmrcd) : vars :=
+  match tmrcd_6 with
+  | tmrcd_tmrcd_nil => {}
+  | (tmrcd_tmrcd_cons l t5 tmrcd5) => (ftv_t t5) \u (ftv_tmrcd tmrcd5)
+end
+with ftv_t (t__6:t) : vars :=
   match t__6 with
   | (t_const c5) => {}
   | (t_var_b nat) => {}
   | (t_var_f x) => {}
   | (t_prod t1 t2) => (ftv_t t1) \u (ftv_t t2)
-  | (t_rcd l_t_list) => (flat_map (fun (pat_:(label*t)) => match pat_ with (l_,t_) => (ftv_t t_) end) l_t_list)
+  | (t_rcd tmrcd5) => (ftv_tmrcd tmrcd5)
   | (t_inl t5) => (ftv_t t5)
   | (t_inr t5) => (ftv_t t5)
   | (t_fst t5) => (ftv_t t5)
@@ -616,13 +679,18 @@ Fixpoint ftv_t (t__6:t) : vars :=
   | (t_case t_5 t1 t2) => (ftv_t t_5) \u (ftv_t t1) \u (ftv_t t2)
 end.
 
-Fixpoint fv_t (t__6:t) : vars :=
+Fixpoint fv_tmrcd (tmrcd_6:tmrcd) : vars :=
+  match tmrcd_6 with
+  | tmrcd_tmrcd_nil => {}
+  | (tmrcd_tmrcd_cons l t5 tmrcd5) => (fv_t t5) \u (fv_tmrcd tmrcd5)
+end
+with fv_t (t__6:t) : vars :=
   match t__6 with
   | (t_const c5) => {}
   | (t_var_b nat) => {}
   | (t_var_f x) => {{x}}
   | (t_prod t1 t2) => (fv_t t1) \u (fv_t t2)
-  | (t_rcd l_t_list) => (flat_map (fun (pat_:(label*t)) => match pat_ with (l_,t_) => (fv_t t_) end) l_t_list)
+  | (t_rcd tmrcd5) => (fv_tmrcd tmrcd5)
   | (t_inl t5) => (fv_t t5)
   | (t_inr t5) => (fv_t t5)
   | (t_fst t5) => (fv_t t5)
@@ -657,57 +725,99 @@ Fixpoint ftv_G (G_6:G) : vars :=
   | (ctx_cons G5 x sigma) => (ftv_G G5) \u (ftv_TS sigma)
 end.
 
+Definition ftv_Krcd (Krcd5:Krcd) : vars :=
+  match Krcd5 with
+  | (Krcd_Rcd1 l tmrcd5) => (ftv_tmrcd tmrcd5)
+  | (Krcd_Rcd2 l t5) => (ftv_t t5)
+end.
+
 Definition ftv_K (K5:K) : vars :=
   match K5 with
   | (K_AppL t5) => (ftv_t t5)
-  | (K_AppR v5) => {}
+  | (K_AppR t5) => (ftv_t t5)
   | (K_Cond t1 t2) => (ftv_t t1) \u (ftv_t t2)
   | (K_Pair1 t5) => (ftv_t t5)
-  | (K_Pair2 v1) => {}
+  | (K_Pair2 t1) => (ftv_t t1)
   | K_Fst => {}
   | K_Snd => {}
   | K_Inl => {}
   | K_Inr => {}
   | (K_Proj l) => {}
-  | (K_Let x t5) => (ftv_t t5)
   | K_Fold => {}
   | K_Unfold => {}
   | (K_Case t1 t2) => (ftv_t t1) \u (ftv_t t2)
 end.
 
+Definition fv_Krcd (Krcd5:Krcd) : vars :=
+  match Krcd5 with
+  | (Krcd_Rcd1 l tmrcd5) => (fv_tmrcd tmrcd5)
+  | (Krcd_Rcd2 l t5) => (fv_t t5)
+end.
+
 Definition fv_K (K5:K) : vars :=
   match K5 with
   | (K_AppL t5) => (fv_t t5)
-  | (K_AppR v5) => {}
+  | (K_AppR t5) => (fv_t t5)
   | (K_Cond t1 t2) => (fv_t t1) \u (fv_t t2)
   | (K_Pair1 t5) => (fv_t t5)
-  | (K_Pair2 v1) => {}
+  | (K_Pair2 t1) => (fv_t t1)
   | K_Fst => {}
   | K_Snd => {}
   | K_Inl => {}
   | K_Inr => {}
   | (K_Proj l) => {}
-  | (K_Let x t5) => (fv_t t5)
   | K_Fold => {}
   | K_Unfold => {}
   | (K_Case t1 t2) => (fv_t t1) \u (fv_t t2)
 end.
 
 (** substitutions *)
-Fixpoint tysubst_tau (tau_6:tau) (alpha5:typevar) (tau__7:tau) {struct tau__7} : tau :=
+Fixpoint mtysubst_tyrcd (sub:list (typevar*tau)) (tyrcd_6:tyrcd) {struct tyrcd_6} : tyrcd :=
+  match tyrcd_6 with
+  | tyrcd_tyrcd_nil => tyrcd_tyrcd_nil 
+  | (tyrcd_tyrcd_cons l tau5 tyrcd5) => tyrcd_tyrcd_cons l (mtysubst_tau sub tau5) (mtysubst_tyrcd sub tyrcd5)
+end
+with mtysubst_tau (sub:list (typevar*tau)) (tau__7:tau) {struct tau__7} : tau :=
   match tau__7 with
-  | (tau_arr tau1 tau2) => tau_arr (tysubst_tau tau_6 alpha5 tau1) (tysubst_tau tau_6 alpha5 tau2)
+  | (tau_arr tau1 tau2) => tau_arr (mtysubst_tau sub tau1) (mtysubst_tau sub tau2)
   | tau_bool => tau_bool 
   | tau_int => tau_int 
   | tau_unit => tau_unit 
   | (tau_var_b nat) => tau_var_b nat
-  | (tau_var_f alpha) => (if eq_var alpha alpha5 then tau_6 else (tau_var_f alpha))
-  | (tau_pair tau1 tau2) => tau_pair (tysubst_tau tau_6 alpha5 tau1) (tysubst_tau tau_6 alpha5 tau2)
-  | (tau_meet tau1 tau2) => tau_meet (tysubst_tau tau_6 alpha5 tau1) (tysubst_tau tau_6 alpha5 tau2)
-  | (tau_join tau1 tau2) => tau_join (tysubst_tau tau_6 alpha5 tau1) (tysubst_tau tau_6 alpha5 tau2)
-  | (tau_fix tau5) => tau_fix (tysubst_tau tau_6 alpha5 tau5)
-  | (tau_rcd l_tau_list) => tau_rcd (map (fun (pat_:(label*tau)) => match pat_ with (l_,tau_) => (l_,(tysubst_tau tau_6 alpha5 tau_)) end) l_tau_list)
-  | (tau_sum tau1 tau2) => tau_sum (tysubst_tau tau_6 alpha5 tau1) (tysubst_tau tau_6 alpha5 tau2)
+  | (tau_var_f alpha) => (match list_assoc eq_typevar alpha sub with None => (tau_var_f alpha) | Some tau_6 => tau_6 end)
+  | (tau_pair tau1 tau2) => tau_pair (mtysubst_tau sub tau1) (mtysubst_tau sub tau2)
+  | (tau_meet tau1 tau2) => tau_meet (mtysubst_tau sub tau1) (mtysubst_tau sub tau2)
+  | (tau_join tau1 tau2) => tau_join (mtysubst_tau sub tau1) (mtysubst_tau sub tau2)
+  | (tau_fix tau5) => tau_fix (mtysubst_tau sub tau5)
+  | (tau_rcd tyrcd5) => tau_rcd (mtysubst_tyrcd sub tyrcd5)
+  | (tau_sum tau1 tau2) => tau_sum (mtysubst_tau sub tau1) (mtysubst_tau sub tau2)
+end.
+
+Fixpoint tysubst_tyrcd (tau_6:tau) (alpha5:typevar) (tyrcd_6:tyrcd) {struct tyrcd_6} : tyrcd :=
+  match tyrcd_6 with
+  | tyrcd_tyrcd_nil => tyrcd_tyrcd_nil 
+  | (tyrcd_tyrcd_cons l tau5 tyrcd5) => tyrcd_tyrcd_cons l (tysubst_tau tau_6 alpha5 tau5) (tysubst_tyrcd tau_6 alpha5 tyrcd5)
+end
+with tysubst_tau (tau_6:tau) (alpha_5:typevar) (tau__7:tau) {struct tau__7} : tau :=
+  match tau__7 with
+  | (tau_arr tau1 tau2) => tau_arr (tysubst_tau tau_6 alpha_5 tau1) (tysubst_tau tau_6 alpha_5 tau2)
+  | tau_bool => tau_bool 
+  | tau_int => tau_int 
+  | tau_unit => tau_unit 
+  | (tau_var_b nat) => tau_var_b nat
+  | (tau_var_f alpha) => (if eq_var alpha alpha_5 then tau_6 else (tau_var_f alpha))
+  | (tau_pair tau1 tau2) => tau_pair (tysubst_tau tau_6 alpha_5 tau1) (tysubst_tau tau_6 alpha_5 tau2)
+  | (tau_meet tau1 tau2) => tau_meet (tysubst_tau tau_6 alpha_5 tau1) (tysubst_tau tau_6 alpha_5 tau2)
+  | (tau_join tau1 tau2) => tau_join (tysubst_tau tau_6 alpha_5 tau1) (tysubst_tau tau_6 alpha_5 tau2)
+  | (tau_fix tau5) => tau_fix (tysubst_tau tau_6 alpha_5 tau5)
+  | (tau_rcd tyrcd5) => tau_rcd (tysubst_tyrcd tau_6 alpha_5 tyrcd5)
+  | (tau_sum tau1 tau2) => tau_sum (tysubst_tau tau_6 alpha_5 tau1) (tysubst_tau tau_6 alpha_5 tau2)
+end.
+
+Fixpoint mtysubst_D (sub:list (typevar*tau)) (D_6:D) {struct D_6} : D :=
+  match D_6 with
+  | mctx_empty => mctx_empty 
+  | (mctx_cons D5 x tau5) => mctx_cons (mtysubst_D sub D5) x (mtysubst_tau sub tau5)
 end.
 
 Fixpoint tysubst_D (tau_6:tau) (alpha5:typevar) (D_6:D) {struct D_6} : D :=
@@ -716,82 +826,24 @@ Fixpoint tysubst_D (tau_6:tau) (alpha5:typevar) (D_6:D) {struct D_6} : D :=
   | (mctx_cons D5 x tau5) => mctx_cons (tysubst_D tau_6 alpha5 D5) x (tysubst_tau tau_6 alpha5 tau5)
 end.
 
-Fixpoint bisubst_neg_N (M5:N) (beta5:ptypevar) (M_6:N) {struct M_6} : N :=
-  match M_6 with
-  | (N_var beta) => (if eq_var beta beta5 then M5 else (N_var beta))
-  | N_int => N_int 
-  | N_bool => N_bool 
-  | N_unit => N_unit 
-  | (N_inter N1 N2) => N_inter (bisubst_neg_N M5 beta5 N1) (bisubst_neg_N M5 beta5 N2)
-  | (N_pair N1 N2) => N_pair (bisubst_neg_N M5 beta5 N1) (bisubst_neg_N M5 beta5 N2)
-  | (N_rcd l_N_list) => N_rcd (map (fun (pat_:(label*N)) => match pat_ with (l_,N_) => (l_,(bisubst_neg_N M5 beta5 N_)) end) l_N_list)
-  | (N_sum N1 N2) => N_sum (bisubst_neg_N M5 beta5 N1) (bisubst_neg_N M5 beta5 N2)
-  | (N_arr P5 N5) => N_arr (bisubst_neg_P M5 beta5 P5) (bisubst_neg_N M5 beta5 N5)
-  | (N_fix beta N5) => N_fix beta (bisubst_neg_N M5 beta5 N5)
-  | (N_downshift P5) => N_downshift (bisubst_neg_P M5 beta5 P5)
-end
-with bisubst_neg_P (M5:N) (beta5:ptypevar) (Q5:P) {struct Q5} : P :=
-  match Q5 with
-  | (P_var beta) => P_var beta
-  | P_int => P_int 
-  | P_bool => P_bool 
-  | P_unit => P_unit 
-  | (P_union P1 P2) => P_union (bisubst_neg_P M5 beta5 P1) (bisubst_neg_P M5 beta5 P2)
-  | (P_pair P1 P2) => P_pair (bisubst_neg_P M5 beta5 P1) (bisubst_neg_P M5 beta5 P2)
-  | (P_rcd l_P_list) => P_rcd (map (fun (pat_:(label*P)) => match pat_ with (l_,P_) => (l_,(bisubst_neg_P M5 beta5 P_)) end) l_P_list)
-  | (P_sum P1 P2) => P_sum (bisubst_neg_P M5 beta5 P1) (bisubst_neg_P M5 beta5 P2)
-  | (P_arr N5 P5) => P_arr (bisubst_neg_N M5 beta5 N5) (bisubst_neg_P M5 beta5 P5)
-  | (P_fix beta P5) => P_fix beta (bisubst_neg_P M5 beta5 P5)
-  | (P_upshift N5) => P_upshift (bisubst_neg_N M5 beta5 N5)
-end.
-
-Fixpoint bisubst_pos_N (Q5:P) (beta5:ptypevar) (M5:N) {struct M5} : N :=
-  match M5 with
-  | (N_var beta) => N_var beta
-  | N_int => N_int 
-  | N_bool => N_bool 
-  | N_unit => N_unit 
-  | (N_inter N1 N2) => N_inter (bisubst_pos_N Q5 beta5 N1) (bisubst_pos_N Q5 beta5 N2)
-  | (N_pair N1 N2) => N_pair (bisubst_pos_N Q5 beta5 N1) (bisubst_pos_N Q5 beta5 N2)
-  | (N_rcd l_N_list) => N_rcd (map (fun (pat_:(label*N)) => match pat_ with (l_,N_) => (l_,(bisubst_pos_N Q5 beta5 N_)) end) l_N_list)
-  | (N_sum N1 N2) => N_sum (bisubst_pos_N Q5 beta5 N1) (bisubst_pos_N Q5 beta5 N2)
-  | (N_arr P5 N5) => N_arr (bisubst_pos_P Q5 beta5 P5) (bisubst_pos_N Q5 beta5 N5)
-  | (N_fix beta N5) => N_fix beta (bisubst_pos_N Q5 beta5 N5)
-  | (N_downshift P5) => N_downshift (bisubst_pos_P Q5 beta5 P5)
-end
-with bisubst_pos_P (Q5:P) (beta5:ptypevar) (Q_6:P) {struct Q_6} : P :=
-  match Q_6 with
-  | (P_var beta) => (if eq_var beta beta5 then Q5 else (P_var beta))
-  | P_int => P_int 
-  | P_bool => P_bool 
-  | P_unit => P_unit 
-  | (P_union P1 P2) => P_union (bisubst_pos_P Q5 beta5 P1) (bisubst_pos_P Q5 beta5 P2)
-  | (P_pair P1 P2) => P_pair (bisubst_pos_P Q5 beta5 P1) (bisubst_pos_P Q5 beta5 P2)
-  | (P_rcd l_P_list) => P_rcd (map (fun (pat_:(label*P)) => match pat_ with (l_,P_) => (l_,(bisubst_pos_P Q5 beta5 P_)) end) l_P_list)
-  | (P_sum P1 P2) => P_sum (bisubst_pos_P Q5 beta5 P1) (bisubst_pos_P Q5 beta5 P2)
-  | (P_arr N5 P5) => P_arr (bisubst_pos_N Q5 beta5 N5) (bisubst_pos_P Q5 beta5 P5)
-  | (P_fix beta P5) => P_fix beta (bisubst_pos_P Q5 beta5 P5)
-  | (P_upshift N5) => P_upshift (bisubst_pos_N Q5 beta5 N5)
-end.
-
-Definition tysubst_Tau (tau_6:tau) (alpha5:typevar) (Tau5:Tau) : Tau :=
-  match Tau5 with
-  | (typ_typ D5 tau5) => typ_typ (tysubst_D tau_6 alpha5 D5) (tysubst_tau tau_6 alpha5 tau5)
-end.
-
-Fixpoint tysubst_TS (tau_6:tau) (alpha5:typevar) (sigma5:TS) {struct sigma5} : TS :=
+Fixpoint tysubst_TS (tau_6:tau) (alpha_5:typevar) (sigma5:TS) {struct sigma5} : TS :=
   match sigma5 with
-  | (TS_monotype tau5) => TS_monotype (tysubst_tau tau_6 alpha5 tau5)
-  | (TS_polytype sigma) => TS_polytype (tysubst_TS tau_6 alpha5 sigma)
+  | (TS_monotype tau5) => TS_monotype (tysubst_tau tau_6 alpha_5 tau5)
+  | (TS_polytype sigma) => TS_polytype (tysubst_TS tau_6 alpha_5 sigma)
 end.
 
-Fixpoint tysubst_t (tau_6:tau) (alpha5:typevar) (t__6:t) {struct t__6} : t :=
+Fixpoint tysubst_tmrcd (tau5:tau) (alpha5:typevar) (tmrcd_6:tmrcd) {struct tmrcd_6} : tmrcd :=
+  match tmrcd_6 with
+  | tmrcd_tmrcd_nil => tmrcd_tmrcd_nil 
+  | (tmrcd_tmrcd_cons l t5 tmrcd5) => tmrcd_tmrcd_cons l (tysubst_t tau5 alpha5 t5) (tysubst_tmrcd tau5 alpha5 tmrcd5)
+end
+with tysubst_t (tau_6:tau) (alpha5:typevar) (t__6:t) {struct t__6} : t :=
   match t__6 with
   | (t_const c5) => t_const c5
   | (t_var_b nat) => t_var_b nat
   | (t_var_f x) => t_var_f x
   | (t_prod t1 t2) => t_prod (tysubst_t tau_6 alpha5 t1) (tysubst_t tau_6 alpha5 t2)
-  | (t_rcd l_t_list) => t_rcd (map (fun (pat_:(label*t)) => match pat_ with (l_,t_) => (l_,(tysubst_t tau_6 alpha5 t_)) end) l_t_list)
+  | (t_rcd tmrcd5) => t_rcd (tysubst_tmrcd tau_6 alpha5 tmrcd5)
   | (t_inl t5) => t_inl (tysubst_t tau_6 alpha5 t5)
   | (t_inr t5) => t_inr (tysubst_t tau_6 alpha5 t5)
   | (t_fst t5) => t_fst (tysubst_t tau_6 alpha5 t5)
@@ -808,13 +860,18 @@ Fixpoint tysubst_t (tau_6:tau) (alpha5:typevar) (t__6:t) {struct t__6} : t :=
   | (t_case t_5 t1 t2) => t_case (tysubst_t tau_6 alpha5 t_5) (tysubst_t tau_6 alpha5 t1) (tysubst_t tau_6 alpha5 t2)
 end.
 
-Fixpoint tsubst_t (t__6:t) (x5:termvar) (t___7:t) {struct t___7} : t :=
+Fixpoint tsubst_tmrcd (t_6:t) (x5:termvar) (tmrcd_6:tmrcd) {struct tmrcd_6} : tmrcd :=
+  match tmrcd_6 with
+  | tmrcd_tmrcd_nil => tmrcd_tmrcd_nil 
+  | (tmrcd_tmrcd_cons l t5 tmrcd5) => tmrcd_tmrcd_cons l (tsubst_t t_6 x5 t5) (tsubst_tmrcd t_6 x5 tmrcd5)
+end
+with tsubst_t (t__6:t) (x5:termvar) (t___7:t) {struct t___7} : t :=
   match t___7 with
   | (t_const c5) => t_const c5
   | (t_var_b nat) => t_var_b nat
   | (t_var_f x) => (if eq_var x x5 then t__6 else (t_var_f x))
   | (t_prod t1 t2) => t_prod (tsubst_t t__6 x5 t1) (tsubst_t t__6 x5 t2)
-  | (t_rcd l_t_list) => t_rcd (map (fun (pat_:(label*t)) => match pat_ with (l_,t_) => (l_,(tsubst_t t__6 x5 t_)) end) l_t_list)
+  | (t_rcd tmrcd5) => t_rcd (tsubst_tmrcd t__6 x5 tmrcd5)
   | (t_inl t5) => t_inl (tsubst_t t__6 x5 t5)
   | (t_inr t5) => t_inr (tsubst_t t__6 x5 t5)
   | (t_fst t5) => t_fst (tsubst_t t__6 x5 t5)
@@ -831,18 +888,141 @@ Fixpoint tsubst_t (t__6:t) (x5:termvar) (t___7:t) {struct t___7} : t :=
   | (t_case t_5 t1 t2) => t_case (tsubst_t t__6 x5 t_5) (tsubst_t t__6 x5 t1) (tsubst_t t__6 x5 t2)
 end.
 
-Fixpoint bisubst_neg_Hp (M5:N) (beta5:ptypevar) (Hp_6:Hp) {struct Hp_6} : Hp :=
-  match Hp_6 with
-  | Hp_empty => Hp_empty 
-  | (Hp_cons_pos Hp5 N5 P5) => Hp_cons_pos (bisubst_neg_Hp M5 beta5 Hp5) (bisubst_neg_N M5 beta5 N5) (bisubst_neg_P M5 beta5 P5)
-  | (Hp_cons_neg Hp5 P5 N5) => Hp_cons_neg (bisubst_neg_Hp M5 beta5 Hp5) (bisubst_neg_P M5 beta5 P5) (bisubst_neg_N M5 beta5 N5)
+Definition mtysubst_Tau (sub:list (typevar*tau)) (Tau5:Tau) : Tau :=
+  match Tau5 with
+  | (typ_typ D5 tau5) => typ_typ (mtysubst_D sub D5) (mtysubst_tau sub tau5)
 end.
 
-Fixpoint bisubst_pos_Hp (Q5:P) (beta5:ptypevar) (Hp_6:Hp) {struct Hp_6} : Hp :=
-  match Hp_6 with
-  | Hp_empty => Hp_empty 
-  | (Hp_cons_pos Hp5 N5 P5) => Hp_cons_pos (bisubst_pos_Hp Q5 beta5 Hp5) (bisubst_pos_N Q5 beta5 N5) (bisubst_pos_P Q5 beta5 P5)
-  | (Hp_cons_neg Hp5 P5 N5) => Hp_cons_neg (bisubst_pos_Hp Q5 beta5 Hp5) (bisubst_pos_P Q5 beta5 P5) (bisubst_pos_N Q5 beta5 N5)
+Fixpoint mtysubst_TS (sub:list (typevar*tau)) (sigma5:TS) {struct sigma5} : TS :=
+  match sigma5 with
+  | (TS_monotype tau5) => TS_monotype (mtysubst_tau sub tau5)
+  | (TS_polytype sigma) => TS_polytype (mtysubst_TS sub sigma)
+end.
+
+Fixpoint mtysubst_tmrcd (sub:list (typevar*tau)) (tmrcd_6:tmrcd) {struct tmrcd_6} : tmrcd :=
+  match tmrcd_6 with
+  | tmrcd_tmrcd_nil => tmrcd_tmrcd_nil 
+  | (tmrcd_tmrcd_cons l t5 tmrcd5) => tmrcd_tmrcd_cons l (mtysubst_t sub t5) (mtysubst_tmrcd sub tmrcd5)
+end
+with mtysubst_t (sub:list (typevar*tau)) (t__6:t) {struct t__6} : t :=
+  match t__6 with
+  | (t_const c5) => t_const c5
+  | (t_var_b nat) => t_var_b nat
+  | (t_var_f x) => t_var_f x
+  | (t_prod t1 t2) => t_prod (mtysubst_t sub t1) (mtysubst_t sub t2)
+  | (t_rcd tmrcd5) => t_rcd (mtysubst_tmrcd sub tmrcd5)
+  | (t_inl t5) => t_inl (mtysubst_t sub t5)
+  | (t_inr t5) => t_inr (mtysubst_t sub t5)
+  | (t_fst t5) => t_fst (mtysubst_t sub t5)
+  | (t_snd t5) => t_snd (mtysubst_t sub t5)
+  | (t_ann t5 tau5) => t_ann (mtysubst_t sub t5) (mtysubst_tau sub tau5)
+  | (t_proj t5 l) => t_proj (mtysubst_t sub t5) l
+  | (t_apply t5 t') => t_apply (mtysubst_t sub t5) (mtysubst_t sub t')
+  | (t_function t5) => t_function (mtysubst_t sub t5)
+  | (t_genrec t5) => t_genrec (mtysubst_t sub t5)
+  | (t_let t5 t') => t_let (mtysubst_t sub t5) (mtysubst_t sub t')
+  | (t_ifc t1 t2 t3) => t_ifc (mtysubst_t sub t1) (mtysubst_t sub t2) (mtysubst_t sub t3)
+  | (t_fold t5) => t_fold (mtysubst_t sub t5)
+  | (t_unfold t5) => t_unfold (mtysubst_t sub t5)
+  | (t_case t_5 t1 t2) => t_case (mtysubst_t sub t_5) (mtysubst_t sub t1) (mtysubst_t sub t2)
+end.
+
+Definition tysubst_Tau (tau_6:tau) (alpha5:typevar) (Tau5:Tau) : Tau :=
+  match Tau5 with
+  | (typ_typ D5 tau5) => typ_typ (tysubst_D tau_6 alpha5 D5) (tysubst_tau tau_6 alpha5 tau5)
+end.
+
+Fixpoint tysubst_G (tau5:tau) (alpha5:typevar) (G_6:G) {struct G_6} : G :=
+  match G_6 with
+  | ctx_empty => ctx_empty 
+  | (ctx_cons G5 x sigma) => ctx_cons (tysubst_G tau5 alpha5 G5) x (tysubst_TS tau5 alpha5 sigma)
+end.
+
+Definition tysubst_Krcd (tau5:tau) (alpha5:typevar) (Krcd5:Krcd) : Krcd :=
+  match Krcd5 with
+  | (Krcd_Rcd1 l tmrcd5) => Krcd_Rcd1 l (tysubst_tmrcd tau5 alpha5 tmrcd5)
+  | (Krcd_Rcd2 l t5) => Krcd_Rcd2 l (tysubst_t tau5 alpha5 t5)
+end.
+
+Definition tysubst_K (tau5:tau) (alpha5:typevar) (K5:K) : K :=
+  match K5 with
+  | (K_AppL t5) => K_AppL (tysubst_t tau5 alpha5 t5)
+  | (K_AppR t5) => K_AppR (tysubst_t tau5 alpha5 t5)
+  | (K_Cond t1 t2) => K_Cond (tysubst_t tau5 alpha5 t1) (tysubst_t tau5 alpha5 t2)
+  | (K_Pair1 t5) => K_Pair1 (tysubst_t tau5 alpha5 t5)
+  | (K_Pair2 t1) => K_Pair2 (tysubst_t tau5 alpha5 t1)
+  | K_Fst => K_Fst 
+  | K_Snd => K_Snd 
+  | K_Inl => K_Inl 
+  | K_Inr => K_Inr 
+  | (K_Proj l) => K_Proj l
+  | K_Fold => K_Fold 
+  | K_Unfold => K_Unfold 
+  | (K_Case t1 t2) => K_Case (tysubst_t tau5 alpha5 t1) (tysubst_t tau5 alpha5 t2)
+end.
+
+Definition tsubst_Krcd (t_6:t) (x5:termvar) (Krcd5:Krcd) : Krcd :=
+  match Krcd5 with
+  | (Krcd_Rcd1 l tmrcd5) => Krcd_Rcd1 l (tsubst_tmrcd t_6 x5 tmrcd5)
+  | (Krcd_Rcd2 l t5) => Krcd_Rcd2 l (tsubst_t t_6 x5 t5)
+end.
+
+Definition tsubst_K (t_6:t) (x5:termvar) (K5:K) : K :=
+  match K5 with
+  | (K_AppL t5) => K_AppL (tsubst_t t_6 x5 t5)
+  | (K_AppR t5) => K_AppR (tsubst_t t_6 x5 t5)
+  | (K_Cond t1 t2) => K_Cond (tsubst_t t_6 x5 t1) (tsubst_t t_6 x5 t2)
+  | (K_Pair1 t5) => K_Pair1 (tsubst_t t_6 x5 t5)
+  | (K_Pair2 t1) => K_Pair2 (tsubst_t t_6 x5 t1)
+  | K_Fst => K_Fst 
+  | K_Snd => K_Snd 
+  | K_Inl => K_Inl 
+  | K_Inr => K_Inr 
+  | (K_Proj l) => K_Proj l
+  | K_Fold => K_Fold 
+  | K_Unfold => K_Unfold 
+  | (K_Case t1 t2) => K_Case (tsubst_t t_6 x5 t1) (tsubst_t t_6 x5 t2)
+end.
+
+Fixpoint mtysubst_PI (sub:list (typevar*tau)) (PI_6:PI) {struct PI_6} : PI :=
+  match PI_6 with
+  | pctx_empty => pctx_empty 
+  | (pctx_cons PI5 x Tau5) => pctx_cons (mtysubst_PI sub PI5) x (mtysubst_Tau sub Tau5)
+end.
+
+Fixpoint mtysubst_H (sub:list (typevar*tau)) (H_6:H) {struct H_6} : H :=
+  match H_6 with
+  | Hyp_empty => Hyp_empty 
+  | (Hyp_cons H5 tau1 tau2) => Hyp_cons (mtysubst_H sub H5) (mtysubst_tau sub tau1) (mtysubst_tau sub tau2)
+end.
+
+Fixpoint mtysubst_G (sub:list (typevar*tau)) (G_6:G) {struct G_6} : G :=
+  match G_6 with
+  | ctx_empty => ctx_empty 
+  | (ctx_cons G5 x sigma) => ctx_cons (mtysubst_G sub G5) x (mtysubst_TS sub sigma)
+end.
+
+Definition mtysubst_Krcd (sub:list (typevar*tau)) (Krcd5:Krcd) : Krcd :=
+  match Krcd5 with
+  | (Krcd_Rcd1 l tmrcd5) => Krcd_Rcd1 l (mtysubst_tmrcd sub tmrcd5)
+  | (Krcd_Rcd2 l t5) => Krcd_Rcd2 l (mtysubst_t sub t5)
+end.
+
+Definition mtysubst_K (sub:list (typevar*tau)) (K5:K) : K :=
+  match K5 with
+  | (K_AppL t5) => K_AppL (mtysubst_t sub t5)
+  | (K_AppR t5) => K_AppR (mtysubst_t sub t5)
+  | (K_Cond t1 t2) => K_Cond (mtysubst_t sub t1) (mtysubst_t sub t2)
+  | (K_Pair1 t5) => K_Pair1 (mtysubst_t sub t5)
+  | (K_Pair2 t1) => K_Pair2 (mtysubst_t sub t1)
+  | K_Fst => K_Fst 
+  | K_Snd => K_Snd 
+  | K_Inl => K_Inl 
+  | K_Inr => K_Inr 
+  | (K_Proj l) => K_Proj l
+  | K_Fold => K_Fold 
+  | K_Unfold => K_Unfold 
+  | (K_Case t1 t2) => K_Case (mtysubst_t sub t1) (mtysubst_t sub t2)
 end.
 
 Fixpoint tysubst_PI (tau5:tau) (alpha5:typevar) (PI_6:PI) {struct PI_6} : PI :=
@@ -857,48 +1037,6 @@ Fixpoint tysubst_H (tau_5:tau) (alpha5:typevar) (H_6:H) {struct H_6} : H :=
   | (Hyp_cons H5 tau1 tau2) => Hyp_cons (tysubst_H tau_5 alpha5 H5) (tysubst_tau tau_5 alpha5 tau1) (tysubst_tau tau_5 alpha5 tau2)
 end.
 
-Fixpoint tysubst_G (tau5:tau) (alpha5:typevar) (G_6:G) {struct G_6} : G :=
-  match G_6 with
-  | ctx_empty => ctx_empty 
-  | (ctx_cons G5 x sigma) => ctx_cons (tysubst_G tau5 alpha5 G5) x (tysubst_TS tau5 alpha5 sigma)
-end.
-
-Definition tysubst_K (tau5:tau) (alpha5:typevar) (K5:K) : K :=
-  match K5 with
-  | (K_AppL t5) => K_AppL (tysubst_t tau5 alpha5 t5)
-  | (K_AppR v5) => K_AppR v5
-  | (K_Cond t1 t2) => K_Cond (tysubst_t tau5 alpha5 t1) (tysubst_t tau5 alpha5 t2)
-  | (K_Pair1 t5) => K_Pair1 (tysubst_t tau5 alpha5 t5)
-  | (K_Pair2 v1) => K_Pair2 v1
-  | K_Fst => K_Fst 
-  | K_Snd => K_Snd 
-  | K_Inl => K_Inl 
-  | K_Inr => K_Inr 
-  | (K_Proj l) => K_Proj l
-  | (K_Let x t5) => K_Let x (tysubst_t tau5 alpha5 t5)
-  | K_Fold => K_Fold 
-  | K_Unfold => K_Unfold 
-  | (K_Case t1 t2) => K_Case (tysubst_t tau5 alpha5 t1) (tysubst_t tau5 alpha5 t2)
-end.
-
-Definition tsubst_K (t_6:t) (x5:termvar) (K5:K) : K :=
-  match K5 with
-  | (K_AppL t5) => K_AppL (tsubst_t t_6 x5 t5)
-  | (K_AppR v5) => K_AppR v5
-  | (K_Cond t1 t2) => K_Cond (tsubst_t t_6 x5 t1) (tsubst_t t_6 x5 t2)
-  | (K_Pair1 t5) => K_Pair1 (tsubst_t t_6 x5 t5)
-  | (K_Pair2 v1) => K_Pair2 v1
-  | K_Fst => K_Fst 
-  | K_Snd => K_Snd 
-  | K_Inl => K_Inl 
-  | K_Inr => K_Inr 
-  | (K_Proj l) => K_Proj l
-  | (K_Let x t5) => K_Let x (tsubst_t t_6 x5 t5)
-  | K_Fold => K_Fold 
-  | K_Unfold => K_Unfold 
-  | (K_Case t1 t2) => K_Case (tsubst_t t_6 x5 t1) (tsubst_t t_6 x5 t2)
-end.
-
 (* Hereditary shifts. Written by hand: Ott 0.34's LN backend does not implement funs ("fdc transform"). *)
 Fixpoint hup (n : N) : P :=
   match n with
@@ -907,12 +1045,17 @@ Fixpoint hup (n : N) : P :=
   | N_bool => P_bool
   | N_unit => P_unit
   | N_pair n1 n2 => P_pair (hup n1) (hup n2)
-  | N_rcd ls => P_rcd (List.map (fun ln => (fst ln, hup (snd ln))) ls)
-  | N_sum n1 n2 => P_sum (hup n1) (hup n2) 
+  | N_rcd ls => P_rcd (hup_rcd ls)
+  | N_sum n1 n2 => P_sum (hup n1) (hup n2)
   | N_arr p n2 => P_arr (hdown p) (hup n2)
   | N_fix b n1 => P_fix b (hup n1)
   | N_inter n1 n2 => P_upshift (N_inter n1 n2)
   | N_downshift p => p
+  end
+with hup_rcd (ls : nrcd) : prcd :=
+  match ls with
+  | nrcd_nrcd_nil => prcd_prcd_nil
+  | nrcd_nrcd_cons l n1 ls' => prcd_prcd_cons l (hup n1) (hup_rcd ls')
   end
 with hdown (p : P) : N :=
   match p with
@@ -921,12 +1064,82 @@ with hdown (p : P) : N :=
   | P_bool => N_bool
   | P_unit => N_unit
   | P_pair p1 p2 => N_pair (hdown p1) (hdown p2)
-  | P_rcd ls => N_rcd (List.map (fun lp => (fst lp, hdown (snd lp))) ls)
+  | P_rcd ls => N_rcd (hdown_rcd ls)
   | P_sum p1 p2 => N_sum (hdown p1) (hdown p2)
   | P_arr n p2 => N_arr (hup n) (hdown p2)
   | P_fix b p1 => N_fix b (hdown p1)
   | P_union p1 p2 => N_downshift (P_union p1 p2)
   | P_upshift n => n
+  end
+with hdown_rcd (ls : prcd) : nrcd :=
+  match ls with
+  | prcd_prcd_nil => nrcd_nrcd_nil
+  | prcd_prcd_cons l p1 ls' => nrcd_nrcd_cons l (hdown p1) (hdown_rcd ls')
+  end.
+
+Fixpoint close_tau_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (tau1 : tau) {struct tau1} : tau :=
+  match tau1 with
+    | tau_arr tau2 tau3 => tau_arr (close_tau_wrt_tau_rec n1 alpha1 tau2) (close_tau_wrt_tau_rec n1 alpha1 tau3)
+    | tau_bool => tau_bool
+    | tau_int => tau_int
+    | tau_unit => tau_unit
+    | tau_var_f alpha2 => if (alpha1 == alpha2) then (tau_var_b n1) else (tau_var_f alpha2)
+    | tau_var_b n2 => if (lt_ge_dec n2 n1) then (tau_var_b n2) else (tau_var_b (S n2))
+    | tau_pair tau2 tau3 => tau_pair (close_tau_wrt_tau_rec n1 alpha1 tau2) (close_tau_wrt_tau_rec n1 alpha1 tau3)
+    | tau_meet tau2 tau3 => tau_meet (close_tau_wrt_tau_rec n1 alpha1 tau2) (close_tau_wrt_tau_rec n1 alpha1 tau3)
+    | tau_join tau2 tau3 => tau_join (close_tau_wrt_tau_rec n1 alpha1 tau2) (close_tau_wrt_tau_rec n1 alpha1 tau3)
+    | tau_fix tau2 => tau_fix (close_tau_wrt_tau_rec (S n1) alpha1 tau2)
+    | tau_rcd tyrcd1 => tau_rcd (close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1)
+    | tau_sum tau2 tau3 => tau_sum (close_tau_wrt_tau_rec n1 alpha1 tau2) (close_tau_wrt_tau_rec n1 alpha1 tau3)
+  end
+with close_tyrcd_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (tyrcd1 : tyrcd) {struct tyrcd1} : tyrcd :=
+  match tyrcd1 with
+    | tyrcd_tyrcd_nil => tyrcd_tyrcd_nil
+    | tyrcd_tyrcd_cons l1 tau1 tyrcd2 => tyrcd_tyrcd_cons l1 (close_tau_wrt_tau_rec n1 alpha1 tau1) (close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd2)
+  end.
+
+Definition close_tau_wrt_tau alpha1 tau1 := close_tau_wrt_tau_rec 0 alpha1 tau1.
+
+Definition close_tyrcd_wrt_tau alpha1 tyrcd1 := close_tyrcd_wrt_tau_rec 0 alpha1 tyrcd1.
+
+Fixpoint close_TS_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (TS1 : TS) {struct TS1} : TS :=
+  match TS1 with
+    | TS_monotype tau1 => TS_monotype (close_tau_wrt_tau_rec n1 alpha1 tau1)
+    | TS_polytype sigma1 => TS_polytype (close_TS_wrt_tau_rec (S n1) alpha1 sigma1)
+  end.
+
+Definition close_TS_wrt_tau alpha1 TS1 := close_TS_wrt_tau_rec 0 alpha1 TS1.
+
+(* foralls [a1; ..; an] tau = forall a1 .. an. tau *)
+Definition foralls (alphas : list typevar) (tau5 : tau) : TS :=
+  fold_right (fun alpha sigma => TS_polytype (close_TS_wrt_tau alpha sigma)) (TS_monotype tau5) alphas.
+
+(* distinct variables, locally closed types: without the latter, mu and forall capture dangling indices *)
+Definition wf_sub (sub : list (typevar * tau)) : Prop :=
+  NoDup (List.map fst sub) /\ Forall (fun p => lc_tau (snd p)) sub.
+
+(* generalise_wrt vs tau = forall (ftv(tau) \ vs). tau, quantifying in the order AtomSetImpl.elements gives *)
+Definition generalise_wrt (vs : vars) (tau5 : tau) : TS :=
+  foralls (AtomSetImpl.elements (AtomSetImpl.diff (ftv_tau tau5) vs)) tau5.
+
+Definition generalise (G5 : G) (tau5 : tau) : TS := generalise_wrt (ftv_G G5) tau5.
+
+(* Plugging into an evaluation context. Written by hand: Ott 0.34's LN backend does not generate appctx for contextrules. *)
+Definition appctx_K_t (K5 : K) (t5 : t) : t :=
+  match K5 with
+  | K_AppL t2 => t_apply t5 t2
+  | K_AppR t1 => t_apply t1 t5
+  | K_Cond t1 t2 => t_ifc t5 t1 t2
+  | K_Pair1 t2 => t_prod t5 t2
+  | K_Pair2 t1 => t_prod t1 t5
+  | K_Fst => t_fst t5
+  | K_Snd => t_snd t5
+  | K_Inl => t_inl t5
+  | K_Inr => t_inr t5
+  | K_Proj l => t_proj t5 l
+  | K_Fold => t_fold t5
+  | K_Unfold => t_unfold t5
+  | K_Case t1 t2 => t_case t5 t1 t2
   end.
 
 
@@ -936,8 +1149,10 @@ with hdown (p : P) : N :=
 Inductive const_typing : c -> tau -> Prop :=    (* defn const_typing *)
  | const_int : forall (n5:n),
      const_typing (c_int n5) tau_int
- | const_bool : forall (b5:b),
-     const_typing (c_bool b5) tau_bool
+ | const_true : 
+     const_typing c_true tau_bool
+ | const_false : 
+     const_typing c_false tau_bool
  | const_unit : 
      const_typing c_unit tau_unit
  | const_iszero : 
@@ -953,10 +1168,19 @@ Inductive const_typing : c -> tau -> Prop :=    (* defn const_typing *)
  | const_or : 
      const_typing c_or (tau_arr tau_bool  (tau_arr tau_bool tau_bool) )
 with TSin : termvar -> TS -> G -> Prop :=    (* defn TSin *)
- | TSin_mem1 : forall (x:termvar) (sigma:TS) (G5:G),
+ | TSin_mem_poly1 : forall (x:termvar) (sigma:TS) (G5:G),
      lc_G G5 ->
      lc_TS sigma ->
      TSin x sigma (ctx_cons G5 x sigma)
+ | TSin_mem_mono1 : forall (x:termvar) (tau5:tau) (G5:G),
+     lc_G G5 ->
+     lc_tau tau5 ->
+     TSin x (TS_monotype tau5) (ctx_cons G5 x (TS_monotype tau5))
+ | TSin_mem_mono2 : forall (x:termvar) (tau5:tau) (G5:G) (y:termvar) (sigma:TS),
+     lc_TS sigma ->
+     TSin x (TS_monotype tau5) G5 ->
+      not(  x = y  )  ->
+     TSin x (TS_monotype tau5) (ctx_cons G5 y sigma)
  | TSin_mem2 : forall (x:termvar) (sigma:TS) (G5:G) (y:termvar) (sigma':TS),
      lc_TS sigma' ->
      TSin x sigma G5 ->
@@ -992,99 +1216,113 @@ with Hpin : N -> P -> Hp -> Prop :=    (* defn Hpin *)
      Hpin N_5 P_5 Hp5 ->
      Hpin N_5 P_5 (Hp_cons_pos Hp5 N1 P1)
 with inst : TS -> tau -> Prop :=    (* defn inst *)
- | I_mono : forall (tau5:tau),
-     lc_tau tau5 ->
-     inst (TS_monotype tau5) tau5
- | I_poly : forall (L:vars) (sigma:TS) (tau5 tau':tau),
-      ( forall alpha , alpha \notin  L  -> inst  (tysubst_TS  tau'   alpha    ( open_TS_wrt_tau sigma (tau_var_f alpha) )  )  tau5 )  ->
-     inst (TS_polytype sigma) tau5
-with gen : G -> t -> TS -> Prop :=    (* defn gen *)
- | G_mono : forall (G5:G) (t5:t) (tau5:tau),
-     tm_typing G5 t5 tau5 ->
-     gen G5 t5 (TS_monotype tau5)
- | G_poly : forall (L:vars) (G5:G) (t5:t) (sigma:TS),
-      ( forall alpha , alpha \notin  L  -> gen G5 t5  ( open_TS_wrt_tau sigma (tau_var_f alpha) )  )  ->
-     gen G5 t5 (TS_polytype sigma)
-with tm_typing : G -> t -> tau -> Prop :=    (* defn tm_typing *)
- | T_var : forall (G5:G) (x:termvar) (tau5:tau) (sigma:TS),
+ | I_inst : forall (alpha_tau_list:list (typevar*tau)) (tau_5:tau),
+     lc_tau tau_5 ->
+      (wf_sub (mk_sub  (map (fun (pat_:(typevar*tau)) => match pat_ with (alpha_,tau_) => (tau_,alpha_) end ) alpha_tau_list) ))  ->
+     inst  (foralls  (map (fun (pat_:(typevar*tau)) => match pat_ with (alpha_,tau_) => alpha_ end ) alpha_tau_list)   tau_5 )   (mtysubst_tau (mk_sub  (map (fun (pat_:(typevar*tau)) => match pat_ with (alpha_,tau_) => (tau_,alpha_) end ) alpha_tau_list) )  tau_5 ) 
+with tm_typing : G -> t -> TS -> Prop :=    (* defn tm_typing *)
+ | T_var_mono : forall (G5:G) (x:termvar) (tau5:tau),
+     TSin x (TS_monotype tau5) G5 ->
+     tm_typing G5 (t_var_f x) (TS_monotype tau5)
+ | T_var_poly : forall (G5:G) (x:termvar) (tau5:tau) (sigma:TS),
      TSin x sigma G5 ->
      inst sigma tau5 ->
-     tm_typing G5 (t_var_f x) tau5
+     tm_typing G5 (t_var_f x) (TS_monotype tau5)
  | T_const : forall (G5:G) (c5:c) (tau5:tau),
      lc_G G5 ->
      const_typing c5 tau5 ->
-     tm_typing G5 (t_const c5) tau5
+     tm_typing G5 (t_const c5) (TS_monotype tau5)
  | T_abs : forall (L:vars) (G5:G) (t5:t) (tau1 tau2:tau),
-      ( forall x , x \notin  L  -> tm_typing (ctx_cons G5 x (TS_monotype tau1))  ( open_t_wrt_t t5 (t_var_f x) )  tau2 )  ->
-     tm_typing G5 (t_function t5) (tau_arr tau1 tau2)
+      ( forall x , x \notin  L  -> tm_typing (ctx_cons G5 x (TS_monotype tau1))  ( open_t_wrt_t t5 (t_var_f x) )  (TS_monotype tau2) )  ->
+     tm_typing G5 (t_function t5) (TS_monotype (tau_arr tau1 tau2))
  | T_app : forall (G5:G) (t1 t2:t) (tau2 tau1:tau),
-     tm_typing G5 t1 (tau_arr tau1 tau2) ->
-     tm_typing G5 t2 tau1 ->
-     tm_typing G5 (t_apply t1 t2) tau2
+     tm_typing G5 t1 (TS_monotype (tau_arr tau1 tau2)) ->
+     tm_typing G5 t2 (TS_monotype tau1) ->
+     tm_typing G5 (t_apply t1 t2) (TS_monotype tau2)
  | T_fst : forall (G5:G) (t5:t) (tau1 tau2:tau),
-     tm_typing G5 t5 (tau_pair tau1 tau2) ->
-     tm_typing G5 (t_fst t5) tau1
+     tm_typing G5 t5 (TS_monotype (tau_pair tau1 tau2)) ->
+     tm_typing G5 (t_fst t5) (TS_monotype tau1)
  | T_snd : forall (G5:G) (t5:t) (tau2 tau1:tau),
-     tm_typing G5 t5 (tau_pair tau1 tau2) ->
-     tm_typing G5 (t_snd t5) tau2
- | T_rcd : forall (l_t_tau_list:list (label*t*tau)) (G5:G),
-     lc_G G5 ->
-     (forall t_ tau_, In (t_,tau_) (map (fun (pat_: (label*t*tau)) => match pat_ with (l_,t_,tau_) => (t_,tau_) end) l_t_tau_list) -> (tm_typing G5 t_ tau_)) ->
-     tm_typing G5 (t_rcd (map (fun (pat_:(label*t*tau)) => match pat_ with (l_,t_,tau_) => (l_,t_) end ) l_t_tau_list)) (tau_rcd (map (fun (pat_:(label*t*tau)) => match pat_ with (l_,t_,tau_) => (l_,tau_) end ) l_t_tau_list))
- | T_proj : forall (l_tau_list:list (label*tau)) (i:index) (G5:G) (t5:t) (t101 t102 t103:(label*tau)),
-          nth_error l_tau_list (i - 1) = Some t101 ->
-     nth_error l_tau_list (i - 1) = Some t102 ->
-     nth_error l_tau_list (i - 1) = Some t103 ->
-lc_tau (match t101 with (l_,tau_) => tau_ end) ->
-     tm_typing G5 t5 (tau_rcd l_tau_list) ->
-      (NoDup  (map (fun (pat_:(label*tau)) => match pat_ with (l_,tau_) => l_ end ) l_tau_list) )  ->
-     tm_typing G5 (t_proj t5 (match t103 with (l_,tau_) => l_ end)) (match t102 with (l_,tau_) => tau_ end)
- | T_let : forall (L:vars) (G5:G) (t1 t2:t) (tau5:tau) (sigma:TS),
-     gen G5 t1 sigma ->
-      ( forall x , x \notin  L  -> tm_typing (ctx_cons G5 x sigma)  ( open_t_wrt_t t2 (t_var_f x) )  tau5 )  ->
-     tm_typing G5 (t_let t1 t2) tau5
- | T_sub : forall (G5:G) (t5:t) (tau' tau5:tau) (H5:H),
-     tm_typing G5 t5 tau5 ->
-     sub H5 tau5 tau' ->
-     tm_typing G5 t5 tau'
+     tm_typing G5 t5 (TS_monotype (tau_pair tau1 tau2)) ->
+     tm_typing G5 (t_snd t5) (TS_monotype tau2)
+ | T_rcd : forall (G5:G) (tmrcd5:tmrcd) (tyrcd5:tyrcd),
+     rcd_typing G5 tmrcd5 tyrcd5 ->
+     tm_typing G5 (t_rcd tmrcd5) (TS_monotype (tau_rcd tyrcd5))
+ | T_proj : forall (G5:G) (t5:t) (l:label) (tau5:tau) (tyrcd5:tyrcd),
+     tm_typing G5 t5 (TS_monotype (tau_rcd tyrcd5)) ->
+     Lin l tau5 tyrcd5 ->
+     tm_typing G5 (t_proj t5 l) (TS_monotype tau5)
+ | T_let : forall (L:vars) (G5:G) (t1 t2:t) (tau_5 tau1:tau),
+     tm_typing G5 t1 (TS_monotype tau1) ->
+      ( forall x , x \notin  L  -> tm_typing (ctx_cons G5 x  (generalise  G5   tau1 ) )  ( open_t_wrt_t t2 (t_var_f x) )  (TS_monotype tau_5) )  ->
+     tm_typing G5 (t_let t1 t2) (TS_monotype tau_5)
+ | T_sub : forall (G5:G) (t5:t) (tau' tau5:tau),
+     tm_typing G5 t5 (TS_monotype tau5) ->
+     sub Hyp_empty tau5 tau' ->
+     tm_typing G5 t5 (TS_monotype tau')
  | T_if : forall (G5:G) (t1 t2 t3:t) (tau5:tau),
-     tm_typing G5 t1 tau_bool ->
-     tm_typing G5 t2 tau5 ->
-     tm_typing G5 t3 tau5 ->
-     tm_typing G5 (t_ifc t1 t2 t3) tau5
+     tm_typing G5 t1 (TS_monotype tau_bool) ->
+     tm_typing G5 t2 (TS_monotype tau5) ->
+     tm_typing G5 t3 (TS_monotype tau5) ->
+     tm_typing G5 (t_ifc t1 t2 t3) (TS_monotype tau5)
  | T_fold : forall (L:vars) (G5:G) (t5:t) (tau5:tau),
-      ( forall alpha , alpha \notin  L  -> tm_typing G5 t5  (tysubst_tau  (tau_fix tau5)   alpha    ( open_tau_wrt_tau tau5 (tau_var_f alpha) )  )  )  ->
-     tm_typing G5 (t_fold t5) (tau_fix tau5)
+      ( forall alpha , alpha \notin  L  -> tm_typing G5 t5 (TS_monotype  (tysubst_tau  (tau_fix tau5)   alpha    ( open_tau_wrt_tau tau5 (tau_var_f alpha) )  ) ) )  ->
+     tm_typing G5 (t_fold t5) (TS_monotype (tau_fix tau5))
  | T_unfold : forall (L:vars) (G5:G) (t5:t) (tau5:tau),
-     tm_typing G5 t5 (tau_fix tau5) ->
-      ( forall alpha , alpha \notin  L  -> tm_typing G5 (t_unfold t5)  (tysubst_tau  (tau_fix tau5)   alpha    ( open_tau_wrt_tau tau5 (tau_var_f alpha) )  )  ) 
+     tm_typing G5 t5 (TS_monotype (tau_fix tau5)) ->
+      ( forall alpha , alpha \notin  L  -> tm_typing G5 (t_unfold t5) (TS_monotype  (tysubst_tau  (tau_fix tau5)   alpha    ( open_tau_wrt_tau tau5 (tau_var_f alpha) )  ) ) ) 
  | T_inl : forall (G5:G) (t5:t) (tau1 tau2:tau),
      lc_tau tau2 ->
-     tm_typing G5 t5 tau1 ->
-     tm_typing G5 (t_inl t5) (tau_sum tau1 tau2)
+     tm_typing G5 t5 (TS_monotype tau1) ->
+     tm_typing G5 (t_inl t5) (TS_monotype (tau_sum tau1 tau2))
  | T_inr : forall (G5:G) (t5:t) (tau1 tau2:tau),
      lc_tau tau1 ->
-     tm_typing G5 t5 tau2 ->
-     tm_typing G5 (t_inr t5) (tau_sum tau1 tau2)
+     tm_typing G5 t5 (TS_monotype tau2) ->
+     tm_typing G5 (t_inr t5) (TS_monotype (tau_sum tau1 tau2))
  | T_case : forall (G5:G) (t_5 t1 t2:t) (tau_5 tau1 tau2:tau),
-     tm_typing G5 t_5 (tau_sum tau1 tau2) ->
-     tm_typing G5 t1 (tau_arr tau1 tau_5) ->
-     tm_typing G5 t2 (tau_arr tau2 tau_5) ->
-     tm_typing G5 (t_case t_5 t1 t2) tau_5
- | T_fix : forall (L:vars) (G5:G) (t5:t) (tau5:tau) (s5:s) (sigma:TS),
-      ( forall f , f \notin  L  -> fix_approx G5 f  ( open_t_wrt_t t5 (t_var_f f) )  s5 (TS_monotype tau5) )  ->
-      ( forall f , f \notin  L  -> gen (ctx_cons G5 f (TS_monotype tau5))  ( open_t_wrt_t t5 (t_var_f f) )  sigma )  ->
-     inst sigma tau5 ->
-     tm_typing G5 (t_genrec t5) tau5
+     tm_typing G5 t_5 (TS_monotype (tau_sum tau1 tau2)) ->
+     tm_typing G5 t1 (TS_monotype (tau_arr tau1 tau_5)) ->
+     tm_typing G5 t2 (TS_monotype (tau_arr tau2 tau_5)) ->
+     tm_typing G5 (t_case t_5 t1 t2) (TS_monotype tau_5)
+ | T_fix : forall (L:vars) (G5:G) (t5:t) (sigma:TS),
+      ( forall f , f \notin  L  -> tm_typing (ctx_cons G5 f sigma)  ( open_t_wrt_t t5 (t_var_f f) )  sigma )  ->
+     tm_typing G5 (t_genrec t5) sigma
+with rcd_typing : G -> tmrcd -> tyrcd -> Prop :=    (* defn rcd_typing *)
+ | Trcd_nil : forall (G5:G),
+     lc_G G5 ->
+     rcd_typing G5 tmrcd_tmrcd_nil tyrcd_tyrcd_nil
+ | Trcd_cons : forall (G5:G) (l:label) (t5:t) (tmrcd5:tmrcd) (tau5:tau) (tyrcd5:tyrcd),
+     tm_typing G5 t5 (TS_monotype tau5) ->
+     rcd_typing G5 tmrcd5 tyrcd5 ->
+     Lnotin l tmrcd5 ->
+     rcd_typing G5 (tmrcd_tmrcd_cons l t5 tmrcd5) (tyrcd_tyrcd_cons l tau5 tyrcd5)
+with Lnotin : label -> tmrcd -> Prop :=    (* defn Lnotin *)
+ | Lnotin_nil : forall (l:label),
+     Lnotin l tmrcd_tmrcd_nil
+ | Lnotin_cons : forall (l l':label) (t5:t) (tmrcd5:tmrcd),
+     lc_t t5 ->
+      not(  l  =  l'  )  ->
+     Lnotin l tmrcd5 ->
+     Lnotin l (tmrcd_tmrcd_cons l' t5 tmrcd5)
+with Lin : label -> tau -> tyrcd -> Prop :=    (* defn Lin *)
+ | Lin_here : forall (l:label) (tau5:tau) (tyrcd5:tyrcd),
+     lc_tau tau5 ->
+     lc_tyrcd tyrcd5 ->
+     Lin l tau5 (tyrcd_tyrcd_cons l tau5 tyrcd5)
+ | Lin_there : forall (l:label) (tau5:tau) (l':label) (tau':tau) (tyrcd5:tyrcd),
+     lc_tau tau' ->
+      not(  l  =  l'  )  ->
+     Lin l tau5 tyrcd5 ->
+     Lin l tau5 (tyrcd_tyrcd_cons l' tau' tyrcd5)
 with fix_approx : G -> termvar -> t -> s -> TS -> Prop :=    (* defn fix_approx *)
  | FA_base : forall (G5:G) (f:termvar) (t5:t),
      lc_G G5 ->
      lc_t t5 ->
      fix_approx G5 f t5 s_zero  (TS_polytype (TS_monotype (tau_var_b 0))) 
- | FA_step : forall (G5:G) (f:termvar) (t5:t) (s5:s) (sigma' sigma:TS),
+ | FA_step : forall (G5:G) (f:termvar) (t5:t) (s5:s) (sigma:TS) (tau5:tau),
      fix_approx G5 f t5 s5 sigma ->
-     gen (ctx_cons G5 f sigma) t5 sigma' ->
-     fix_approx G5 f t5 (s_succ s5) sigma'
+     tm_typing (ctx_cons G5 f sigma) t5 (TS_monotype tau5) ->
+     fix_approx G5 f t5 (s_succ s5)  (generalise  (ctx_cons G5 f sigma)   tau5 ) 
 with sub : H -> tau -> tau -> Prop :=    (* defn sub *)
  | S_refl : forall (H5:H) (tau5:tau),
      lc_H H5 ->
@@ -1182,10 +1420,13 @@ with sub : H -> tau -> tau -> Prop :=    (* defn sub *)
      sub H5 tau1 tau'1 ->
      sub H5 tau'2 tau2 ->
      sub H5 (tau_arr tau'1 tau'2) (tau_arr tau1 tau2)
- | S_rcddepth : forall (l_tau_tau'_list:list (label*tau*tau)) (H5:H),
+ | S_rcdnil : forall (H5:H),
      lc_H H5 ->
-     (forall tau_ tau'_, In (tau_,tau'_) (map (fun (pat_: (label*tau*tau)) => match pat_ with (l_,tau_,tau'_) => (tau_,tau'_) end) l_tau_tau'_list) -> (sub H5 tau_ tau'_)) ->
-     sub H5 (tau_rcd (map (fun (pat_:(label*tau*tau)) => match pat_ with (l_,tau_,tau'_) => (l_,tau_) end ) l_tau_tau'_list)) (tau_rcd (map (fun (pat_:(label*tau*tau)) => match pat_ with (l_,tau_,tau'_) => (l_,tau'_) end ) l_tau_tau'_list))
+     sub H5 (tau_rcd tyrcd_tyrcd_nil) (tau_rcd tyrcd_tyrcd_nil)
+ | S_rcdcons : forall (H5:H) (l:label) (tau5:tau) (tyrcd5:tyrcd) (tau':tau) (tyrcd':tyrcd),
+     sub H5 tau5 tau' ->
+     sub H5 (tau_rcd tyrcd5) (tau_rcd tyrcd') ->
+     sub H5 (tau_rcd (tyrcd_tyrcd_cons l tau5 tyrcd5)) (tau_rcd (tyrcd_tyrcd_cons l tau' tyrcd'))
  | S_assm : forall (H5:H) (alpha1 alpha2:typevar),
      Hin (tau_var_f alpha1) (tau_var_f alpha2) H5 ->
      sub H5 (tau_var_f alpha1) (tau_var_f alpha2)
@@ -1209,9 +1450,12 @@ with subfoc_neg : Hp -> P -> N -> Prop :=    (* defn subfoc_neg *)
      Is_true (is_v_of_t v5) ->
      subfoc_pos Hp5  (hdown  P5 )  Q ->
      subfoc_neg Hp5 P5  (hdown  Q ) 
- | SFn_rcddepth : forall (l_P_N_list:list (label*P*N)) (Hp5:Hp),
-     (forall P_ N_, In (P_,N_) (map (fun (pat_: (label*P*N)) => match pat_ with (l_,P_,N_) => (P_,N_) end) l_P_N_list) -> (subfoc_neg Hp5 P_ N_)) ->
-     subfoc_neg Hp5 (P_rcd (map (fun (pat_:(label*P*N)) => match pat_ with (l_,P_,N_) => (l_,P_) end ) l_P_N_list)) (N_rcd (map (fun (pat_:(label*P*N)) => match pat_ with (l_,P_,N_) => (l_,N_) end ) l_P_N_list))
+ | SFn_rcdnil : forall (Hp5:Hp),
+     subfoc_neg Hp5 (P_rcd prcd_prcd_nil) (N_rcd nrcd_nrcd_nil)
+ | SFn_rcdcons : forall (Hp5:Hp) (l:label) (P5:P) (prcd5:prcd) (N5:N) (nrcd5:nrcd),
+     subfoc_neg Hp5 P5 N5 ->
+     subfoc_neg Hp5 (P_rcd prcd5) (N_rcd nrcd5) ->
+     subfoc_neg Hp5 (P_rcd (prcd_prcd_cons l P5 prcd5)) (N_rcd (nrcd_nrcd_cons l N5 nrcd5))
  | SFn_arrow : forall (Hp5:Hp) (N1:N) (P1 P2:P) (N2:N),
      subfoc_neg Hp5 P2 N1 ->
      subfoc_neg Hp5 P1 N2 ->
@@ -1286,12 +1530,16 @@ with Sub : Tau -> Tau -> Prop :=    (* defn Sub *)
  | Sub_sub3 : forall (D5:D) (x:termvar) (tau' tau1 tau_5 tau2:tau),
      Sub (typ_typ D5 tau1) (typ_typ D5 tau2) ->
      sub Hyp_empty tau_5 tau' ->
-     Sub (typ_typ (mctx_cons D5 x tau') tau1) (typ_typ (mctx_cons D5 x tau_5) tau2)
-with const_dtyping : c -> Tau -> Prop :=    (* defn const_dtyping *)
+     Sub (typ_typ (mctx_cons D5 x tau') tau1) (typ_typ (mctx_cons D5 x tau_5) tau2).
+
+(* defns Jdtype *)
+Inductive const_dtyping : c -> Tau -> Prop :=    (* defn const_dtyping *)
  | Dc_int : forall (n5:n),
      const_dtyping (c_int n5) (typ_typ mctx_empty tau_int)
- | Dc_bool : forall (b5:b),
-     const_dtyping (c_bool b5) (typ_typ mctx_empty tau_bool)
+ | Dc_true : 
+     const_dtyping c_true (typ_typ mctx_empty tau_bool)
+ | Dc_false : 
+     const_dtyping c_false (typ_typ mctx_empty tau_bool)
  | Dc_iszero : 
      const_dtyping c_iszero (typ_typ mctx_empty (tau_arr tau_int tau_bool))
  | Dc_succ : 
@@ -1306,85 +1554,89 @@ with const_dtyping : c -> Tau -> Prop :=    (* defn const_dtyping *)
      const_dtyping c_and (typ_typ mctx_empty (tau_arr tau_bool  (tau_arr tau_bool tau_bool) ))
  | Dc_or : 
      const_dtyping c_or (typ_typ mctx_empty (tau_arr tau_bool  (tau_arr tau_bool tau_bool) ))
-with tm_dtyping : PI -> t -> Tau -> Prop :=    (* defn tm_dtyping *)
- | DT_var_P : forall (PI5:PI) (x:termvar) (D5:D) (tau5:tau),
+with tm_dtyping : PI -> s -> t -> Tau -> Prop :=    (* defn tm_dtyping *)
+ | DT_var_P : forall (PI5:PI) (s5:s) (x:termvar) (D5:D) (tau5:tau),
      Tin x (typ_typ D5 tau5) PI5 ->
-     tm_dtyping PI5 (t_var_f x) (typ_typ D5 tau5)
- | DT_var_D : forall (PI5:PI) (x:termvar) (tau5:tau),
+     tm_dtyping PI5 s5 (t_var_f x) (typ_typ D5 tau5)
+ | DT_var_D : forall (PI5:PI) (s5:s) (x:termvar) (tau5:tau),
      lc_tau tau5 ->
      Tnotin x PI5 ->
-     tm_dtyping PI5 (t_var_f x) (typ_typ (mctx_cons mctx_empty x tau5) tau5)
- | DT_const : forall (PI5:PI) (c5:c) (D5:D) (tau5:tau),
+     tm_dtyping PI5 s5 (t_var_f x) (typ_typ (mctx_cons mctx_empty x tau5) tau5)
+ | DT_const : forall (PI5:PI) (s5:s) (c5:c) (D5:D) (tau5:tau),
      lc_PI PI5 ->
      const_dtyping c5 (typ_typ D5 tau5) ->
-     tm_dtyping PI5 (t_const c5) (typ_typ D5 tau5)
- | DT_abs : forall (L:vars) (PI5:PI) (t5:t) (D5:D) (tau1 tau2:tau),
-      ( forall x , x \notin  L  -> tm_dtyping PI5  ( open_t_wrt_t t5 (t_var_f x) )  (typ_typ (mctx_cons D5 x tau1) tau2) )  ->
-     tm_dtyping PI5 (t_function t5) (typ_typ D5 (tau_arr tau1 tau2))
- | DT_app : forall (PI5:PI) (t1 t2:t) (D5:D) (tau2 tau1:tau),
-     tm_dtyping PI5 t1 (typ_typ D5 (tau_arr tau1 tau2)) ->
-     tm_dtyping PI5 t2 (typ_typ D5 tau1) ->
-     tm_dtyping PI5 (t_apply t1 t2) (typ_typ D5 tau2)
- | DT_fst : forall (PI5:PI) (t5:t) (D5:D) (tau1 tau2:tau),
-     tm_dtyping PI5 t5 (typ_typ D5 (tau_pair tau1 tau2)) ->
-     tm_dtyping PI5 (t_fst t5) (typ_typ D5 tau1)
- | DT_snd : forall (PI5:PI) (t5:t) (D5:D) (tau2 tau1:tau),
-     tm_dtyping PI5 t5 (typ_typ D5 (tau_pair tau1 tau2)) ->
-     tm_dtyping PI5 (t_snd t5) (typ_typ D5 tau2)
- | DT_pair : forall (PI5:PI) (t1 t2:t) (D5:D) (tau1 tau2:tau),
-     tm_dtyping PI5 t1 (typ_typ D5 tau1) ->
-     tm_dtyping PI5 t2 (typ_typ D5 tau2) ->
-     tm_dtyping PI5 (t_prod t1 t2) (typ_typ D5 (tau_pair tau1 tau2))
- | DT_rcd : forall (l_t_tau_list:list (label*t*tau)) (PI5:PI) (D5:D),
+     tm_dtyping PI5 s5 (t_const c5) (typ_typ D5 tau5)
+ | DT_abs : forall (L:vars) (PI5:PI) (s5:s) (t5:t) (D5:D) (tau1 tau2:tau),
+      ( forall x , x \notin  L  -> tm_dtyping PI5 s5  ( open_t_wrt_t t5 (t_var_f x) )  (typ_typ (mctx_cons D5 x tau1) tau2) )  ->
+     tm_dtyping PI5 s5 (t_function t5) (typ_typ D5 (tau_arr tau1 tau2))
+ | DT_app : forall (PI5:PI) (s5:s) (t1 t2:t) (D5:D) (tau2 tau1:tau),
+     tm_dtyping PI5 s5 t1 (typ_typ D5 (tau_arr tau1 tau2)) ->
+     tm_dtyping PI5 s5 t2 (typ_typ D5 tau1) ->
+     tm_dtyping PI5 s5 (t_apply t1 t2) (typ_typ D5 tau2)
+ | DT_fst : forall (PI5:PI) (s5:s) (t5:t) (D5:D) (tau1 tau2:tau),
+     tm_dtyping PI5 s5 t5 (typ_typ D5 (tau_pair tau1 tau2)) ->
+     tm_dtyping PI5 s5 (t_fst t5) (typ_typ D5 tau1)
+ | DT_snd : forall (PI5:PI) (s5:s) (t5:t) (D5:D) (tau2 tau1:tau),
+     tm_dtyping PI5 s5 t5 (typ_typ D5 (tau_pair tau1 tau2)) ->
+     tm_dtyping PI5 s5 (t_snd t5) (typ_typ D5 tau2)
+ | DT_pair : forall (PI5:PI) (s5:s) (t1 t2:t) (D5:D) (tau1 tau2:tau),
+     tm_dtyping PI5 s5 t1 (typ_typ D5 tau1) ->
+     tm_dtyping PI5 s5 t2 (typ_typ D5 tau2) ->
+     tm_dtyping PI5 s5 (t_prod t1 t2) (typ_typ D5 (tau_pair tau1 tau2))
+ | DT_rcd : forall (PI5:PI) (s5:s) (tmrcd5:tmrcd) (D5:D) (tyrcd5:tyrcd),
+     d_rcd_typing PI5 tmrcd5 D5 tyrcd5 ->
+     tm_dtyping PI5 s5 (t_rcd tmrcd5) (typ_typ D5 (tau_rcd tyrcd5))
+ | DT_proj : forall (PI5:PI) (s5:s) (t5:t) (l:label) (D5:D) (tau5:tau) (tyrcd5:tyrcd),
+     tm_dtyping PI5 s5 t5 (typ_typ D5 (tau_rcd tyrcd5)) ->
+     Lin l tau5 tyrcd5 ->
+     tm_dtyping PI5 s5 (t_proj t5 l) (typ_typ D5 tau5)
+ | DT_let : forall (L:vars) (PI5:PI) (s5:s) (t1 t2:t) (Tau2 Tau1:Tau),
+     tm_dtyping PI5 s5 t1 Tau1 ->
+      ( forall x , x \notin  L  -> tm_dtyping (pctx_cons PI5 x Tau1) s5  ( open_t_wrt_t t2 (t_var_f x) )  Tau2 )  ->
+     tm_dtyping PI5 s5 (t_let t1 t2) Tau2
+ | DT_sub : forall (PI5:PI) (s5:s) (t5:t) (D':D) (tau':tau) (D5:D) (tau5:tau),
+     tm_dtyping PI5 s5 t5 (typ_typ D5 tau5) ->
+     Sub (typ_typ D5 tau5) (typ_typ D' tau') ->
+     tm_dtyping PI5 s5 t5 (typ_typ D' tau')
+ | DT_if : forall (PI5:PI) (s5:s) (t1 t2 t3:t) (D5:D) (tau5:tau),
+     tm_dtyping PI5 s5 t1 (typ_typ D5 tau_bool) ->
+     tm_dtyping PI5 s5 t2 (typ_typ D5 tau5) ->
+     tm_dtyping PI5 s5 t3 (typ_typ D5 tau5) ->
+     tm_dtyping PI5 s5 (t_ifc t1 t2 t3) (typ_typ D5 tau5)
+ | DT_fold : forall (L:vars) (PI5:PI) (s5:s) (t5:t) (D5:D) (tau5:tau),
+      ( forall alpha , alpha \notin  L  -> tm_dtyping PI5 s5 t5 (typ_typ D5  (tysubst_tau  (tau_fix tau5)   alpha    ( open_tau_wrt_tau tau5 (tau_var_f alpha) )  ) ) )  ->
+     tm_dtyping PI5 s5 (t_fold t5) (typ_typ D5 (tau_fix tau5))
+ | DT_unfold : forall (L:vars) (PI5:PI) (s5:s) (t5:t) (D5:D) (tau5:tau),
+     tm_dtyping PI5 s5 t5 (typ_typ D5 (tau_fix tau5)) ->
+      ( forall alpha , alpha \notin  L  -> tm_dtyping PI5 s5 (t_unfold t5) (typ_typ D5  (tysubst_tau  (tau_fix tau5)   alpha    ( open_tau_wrt_tau tau5 (tau_var_f alpha) )  ) ) ) 
+ | DT_inl : forall (PI5:PI) (s5:s) (t5:t) (D5:D) (tau1 tau2:tau),
+     lc_tau tau2 ->
+     tm_dtyping PI5 s5 t5 (typ_typ D5 tau1) ->
+     tm_dtyping PI5 s5 (t_inl t5) (typ_typ D5 (tau_sum tau1 tau2))
+ | DT_inr : forall (PI5:PI) (s5:s) (t5:t) (D5:D) (tau1 tau2:tau),
+     lc_tau tau1 ->
+     tm_dtyping PI5 s5 t5 (typ_typ D5 tau2) ->
+     tm_dtyping PI5 s5 (t_inr t5) (typ_typ D5 (tau_sum tau1 tau2))
+ | DT_case : forall (PI5:PI) (s5:s) (t_5 t1 t2:t) (D5:D) (tau_5 tau1 tau2:tau),
+     tm_dtyping PI5 s5 t_5 (typ_typ D5 (tau_sum tau1 tau2)) ->
+     tm_dtyping PI5 s5 t1 (typ_typ D5 (tau_arr tau1 tau_5)) ->
+     tm_dtyping PI5 s5 t2 (typ_typ D5 (tau_arr tau2 tau_5)) ->
+     tm_dtyping PI5 s5 (t_case t_5 t1 t2) (typ_typ D5 tau_5)
+ | DT_fix : forall (L:vars) (PI5:PI) (s5:s) (t5:t) (Tau5 Tau':Tau),
+      ( forall f , f \notin  L  -> d_fix_approx PI5 f  ( open_t_wrt_t t5 (t_var_f f) )  s5 Tau5 )  ->
+      ( forall f , f \notin  L  -> tm_dtyping (pctx_cons PI5 f Tau5) s5  ( open_t_wrt_t t5 (t_var_f f) )  Tau' )  ->
+     Sub Tau' Tau5 ->
+     tm_dtyping PI5 (s_succ s5) (t_genrec t5) Tau5
+with d_rcd_typing : PI -> tmrcd -> D -> tyrcd -> Prop :=    (* defn d_rcd_typing *)
+ | DTrcd_nil : forall (PI5:PI) (D5:D),
      lc_PI PI5 ->
      lc_D D5 ->
-     (forall t_ tau_, In (t_,tau_) (map (fun (pat_: (label*t*tau)) => match pat_ with (l_,t_,tau_) => (t_,tau_) end) l_t_tau_list) -> (tm_dtyping PI5 t_ (typ_typ D5 tau_))) ->
-     tm_dtyping PI5 (t_rcd (map (fun (pat_:(label*t*tau)) => match pat_ with (l_,t_,tau_) => (l_,t_) end ) l_t_tau_list)) (typ_typ D5 (tau_rcd (map (fun (pat_:(label*t*tau)) => match pat_ with (l_,t_,tau_) => (l_,tau_) end ) l_t_tau_list)))
- | DT_proj : forall (l_tau_list:list (label*tau)) (i:index) (PI5:PI) (t5:t) (D5:D) (t104 t105 t106:(label*tau)),
-          nth_error l_tau_list (i - 1) = Some t104 ->
-     nth_error l_tau_list (i - 1) = Some t105 ->
-     nth_error l_tau_list (i - 1) = Some t106 ->
-lc_tau (match t104 with (l_,tau_) => tau_ end) ->
-     tm_dtyping PI5 t5 (typ_typ D5 (tau_rcd l_tau_list)) ->
-      (NoDup  (map (fun (pat_:(label*tau)) => match pat_ with (l_,tau_) => l_ end ) l_tau_list) )  ->
-     tm_dtyping PI5 (t_proj t5 (match t106 with (l_,tau_) => l_ end)) (typ_typ D5 (match t105 with (l_,tau_) => tau_ end))
- | DT_let : forall (L:vars) (PI5:PI) (t1 t2:t) (Tau2 Tau1:Tau),
-     tm_dtyping PI5 t1 Tau1 ->
-      ( forall x , x \notin  L  -> tm_dtyping (pctx_cons PI5 x Tau1)  ( open_t_wrt_t t2 (t_var_f x) )  Tau2 )  ->
-     tm_dtyping PI5 (t_let t1 t2) Tau2
- | DT_sub : forall (PI5:PI) (t5:t) (D':D) (tau':tau) (D5:D) (tau5:tau),
-     tm_dtyping PI5 t5 (typ_typ D5 tau5) ->
-     Sub (typ_typ D5 tau5) (typ_typ D' tau') ->
-     tm_dtyping PI5 t5 (typ_typ D' tau')
- | DT_if : forall (PI5:PI) (t1 t2 t3:t) (D5:D) (tau5:tau),
-     tm_dtyping PI5 t1 (typ_typ D5 tau_bool) ->
-     tm_dtyping PI5 t2 (typ_typ D5 tau5) ->
-     tm_dtyping PI5 t3 (typ_typ D5 tau5) ->
-     tm_dtyping PI5 (t_ifc t1 t2 t3) (typ_typ D5 tau5)
- | DT_fold : forall (L:vars) (PI5:PI) (t5:t) (D5:D) (tau5:tau),
-      ( forall alpha , alpha \notin  L  -> tm_dtyping PI5 t5 (typ_typ D5  (tysubst_tau  (tau_fix tau5)   alpha    ( open_tau_wrt_tau tau5 (tau_var_f alpha) )  ) ) )  ->
-     tm_dtyping PI5 (t_fold t5) (typ_typ D5 (tau_fix tau5))
- | DT_unfold : forall (L:vars) (PI5:PI) (t5:t) (D5:D) (tau5:tau),
-     tm_dtyping PI5 t5 (typ_typ D5 (tau_fix tau5)) ->
-      ( forall alpha , alpha \notin  L  -> tm_dtyping PI5 (t_unfold t5) (typ_typ D5  (tysubst_tau  (tau_fix tau5)   alpha    ( open_tau_wrt_tau tau5 (tau_var_f alpha) )  ) ) ) 
- | DT_inl : forall (PI5:PI) (t5:t) (D5:D) (tau1 tau2:tau),
-     lc_tau tau2 ->
-     tm_dtyping PI5 t5 (typ_typ D5 tau1) ->
-     tm_dtyping PI5 (t_inl t5) (typ_typ D5 (tau_sum tau1 tau2))
- | DT_inr : forall (PI5:PI) (t5:t) (D5:D) (tau1 tau2:tau),
-     lc_tau tau1 ->
-     tm_dtyping PI5 t5 (typ_typ D5 tau2) ->
-     tm_dtyping PI5 (t_inr t5) (typ_typ D5 (tau_sum tau1 tau2))
- | DT_case : forall (PI5:PI) (t_5 t1 t2:t) (D5:D) (tau_5 tau1 tau2:tau),
-     tm_dtyping PI5 t_5 (typ_typ D5 (tau_sum tau1 tau2)) ->
-     tm_dtyping PI5 t1 (typ_typ D5 (tau_arr tau1 tau_5)) ->
-     tm_dtyping PI5 t2 (typ_typ D5 (tau_arr tau2 tau_5)) ->
-     tm_dtyping PI5 (t_case t_5 t1 t2) (typ_typ D5 tau_5)
- | DT_fix : forall (L:vars) (PI5:PI) (t5:t) (Tau5:Tau) (s5:s) (Tau':Tau),
-      ( forall f , f \notin  L  -> d_fix_approx PI5 f  ( open_t_wrt_t t5 (t_var_f f) )  s5 Tau5 )  ->
-      ( forall f , f \notin  L  -> tm_dtyping (pctx_cons PI5 f Tau5)  ( open_t_wrt_t t5 (t_var_f f) )  Tau' )  ->
-     Sub Tau' Tau5 ->
-     tm_dtyping PI5 (t_genrec t5) Tau5
+     d_rcd_typing PI5 tmrcd_tmrcd_nil D5 tyrcd_tyrcd_nil
+ | DTrcd_cons : forall (PI5:PI) (l:label) (t5:t) (tmrcd5:tmrcd) (D5:D) (tau5:tau) (tyrcd5:tyrcd) (s5:s),
+     tm_dtyping PI5 s5 t5 (typ_typ D5 tau5) ->
+     d_rcd_typing PI5 tmrcd5 D5 tyrcd5 ->
+     Lnotin l tmrcd5 ->
+     d_rcd_typing PI5 (tmrcd_tmrcd_cons l t5 tmrcd5) D5 (tyrcd_tyrcd_cons l tau5 tyrcd5)
 with d_fix_approx : PI -> termvar -> t -> s -> Tau -> Prop :=    (* defn d_fix_approx *)
  | DFA_base : forall (PI5:PI) (f:termvar) (t5:t) (alpha:typevar),
      lc_PI PI5 ->
@@ -1392,22 +1644,149 @@ with d_fix_approx : PI -> termvar -> t -> s -> Tau -> Prop :=    (* defn d_fix_a
      d_fix_approx PI5 f t5 s_zero (typ_typ mctx_empty (tau_var_f alpha))
  | DFA_step : forall (PI5:PI) (f:termvar) (t5:t) (s5:s) (Tau' Tau5:Tau),
      d_fix_approx PI5 f t5 s5 Tau5 ->
-     tm_dtyping (pctx_cons PI5 f Tau5) t5 Tau' ->
-     d_fix_approx PI5 f t5 (s_succ s5) Tau'.
+     tm_dtyping (pctx_cons PI5 f Tau5) s5 t5 Tau' ->
+      not( Sub Tau' Tau5 )  ->
+     d_fix_approx PI5 f t5 (s_succ s5) Tau'
+with eval : t -> t -> Prop :=    (* defn eval *)
+ | Ev_beta : forall (L:vars) (t1 v2:t),
+     Is_true (is_v_of_t v2) ->
+     Is_true (is_v_of_t v2) ->
+     lc_t (t_function t1) ->
+     lc_t v2 ->
+      ( forall x , x \notin  L  -> x \notin fv_t t1 -> eval (t_apply  (t_function t1)  v2)  (tsubst_t  v2   x    ( open_t_wrt_t t1 (t_var_f x) )  )  ) 
+ | Ev_AppR : forall (t5 t' v5:t),
+     Is_true (is_v_of_t v5) ->
+     Is_true (is_v_of_t v5) ->
+     lc_t v5 ->
+     eval t5 t' ->
+     eval (t_apply v5 t5) (t_apply v5 t')
+ | Ev_Pair : forall (t5 t' v5:t),
+     Is_true (is_v_of_t v5) ->
+     Is_true (is_v_of_t v5) ->
+     lc_t v5 ->
+     eval t5 t' ->
+     eval (t_prod v5 t5) (t_prod v5 t')
+ | Ev_rcd : forall (l:label) (tmrcd5 tmrcd':tmrcd) (v5:t),
+     Is_true (is_v_of_t v5) ->
+     Is_true (is_v_of_t v5) ->
+     lc_t v5 ->
+     eval (t_rcd tmrcd5) (t_rcd tmrcd') ->
+     eval (t_rcd (tmrcd_tmrcd_cons l v5 tmrcd5)) (t_rcd (tmrcd_tmrcd_cons l v5 tmrcd'))
+ | Ev_fst : forall (v2 v1:t),
+     Is_true (is_v_of_t v1) ->
+     Is_true (is_v_of_t v2) ->
+     Is_true (is_v_of_t v2) ->
+     Is_true (is_v_of_t v1) ->
+     lc_t v2 ->
+     lc_t v1 ->
+     eval (t_fst (t_prod v1 v2)) v1
+ | Ev_snd : forall (v1 v2:t),
+     Is_true (is_v_of_t v1) ->
+     Is_true (is_v_of_t v2) ->
+     Is_true (is_v_of_t v1) ->
+     Is_true (is_v_of_t v2) ->
+     lc_t v1 ->
+     lc_t v2 ->
+     eval (t_snd (t_prod v1 v2)) v2
+ | Ev_let : forall (L:vars) (t5 v5:t),
+     Is_true (is_v_of_t v5) ->
+     Is_true (is_v_of_t v5) ->
+     lc_t (t_let v5 t5) ->
+     lc_t v5 ->
+      ( forall x , x \notin  L  -> eval (t_let v5 t5)  (tsubst_t  v5   x    ( open_t_wrt_t t5 (t_var_f x) )  )  ) 
+ | Ev_if1 : forall (t1 t2:t),
+     lc_t t2 ->
+     lc_t t1 ->
+     eval (t_ifc (t_const c_true) t1 t2) t1
+ | Ev_if2 : forall (t1 t2:t),
+     lc_t t1 ->
+     lc_t t2 ->
+     eval (t_ifc (t_const c_false) t1 t2) t2
+ | Ev_rcd1 : forall (l l':label) (vrcd5:tmrcd) (v5:t),
+     Is_true (is_v_of_t v5) ->
+     Is_true (is_vrcd_of_tmrcd vrcd5) ->
+     Is_true (is_vrcd_of_tmrcd vrcd5) ->
+     Is_true (is_v_of_t v5) ->
+     lc_tmrcd vrcd5 ->
+     lc_t v5 ->
+      l  =  l'  ->
+     eval (t_proj (t_rcd (tmrcd_tmrcd_cons l v5 vrcd5)) l') v5
+ | Ev_rcd2 : forall (l':label) (vrcd5:tmrcd) (l:label) (v5 v':t),
+     Is_true (is_v_of_t v') ->
+     Is_true (is_vrcd_of_tmrcd vrcd5) ->
+     Is_true (is_v_of_t v5) ->
+     Is_true (is_v_of_t v') ->
+     lc_t v' ->
+     eval (t_proj (t_rcd vrcd5) l) v5 ->
+      not(  l  =  l'  )  ->
+     eval (t_proj (t_rcd (tmrcd_tmrcd_cons l' v' vrcd5)) l) v5
+ | Ev_case1 : forall (t1 t2 v1:t),
+     Is_true (is_v_of_t v1) ->
+     Is_true (is_v_of_t v1) ->
+     lc_t t2 ->
+     lc_t t1 ->
+     lc_t v1 ->
+     eval (t_case  (t_inl v1)  t1 t2) (t_apply t1 v1)
+ | Ev_case2 : forall (t1 t2 v2:t),
+     Is_true (is_v_of_t v2) ->
+     Is_true (is_v_of_t v2) ->
+     lc_t t1 ->
+     lc_t t2 ->
+     lc_t v2 ->
+     eval (t_case  (t_inr v2)  t1 t2) (t_apply t2 v2)
+ | Ev_unfold : forall (v5:t),
+     Is_true (is_v_of_t v5) ->
+     Is_true (is_v_of_t v5) ->
+     lc_t v5 ->
+     eval (t_unfold  (t_fold v5) ) v5
+ | Ev_fix : forall (L:vars) (t5:t),
+     lc_t (t_genrec t5) ->
+      ( forall f , f \notin  L  -> eval (t_genrec t5)  (tsubst_t  (t_genrec t5)   f    ( open_t_wrt_t t5 (t_var_f f) )  )  ) 
+ | Ev_ctx : forall (K5:K) (t1 t1':t),
+     lc_K K5 ->
+     eval t1 t1' ->
+     eval  (appctx_K_t  K5   t1 )   (appctx_K_t  K5   t1' ) 
+ | Ev_letctx : forall (t1 t2 t1':t),
+     lc_t (t_let t1 t2) ->
+     eval t1 t1' ->
+     eval (t_let t1 t2) (t_let t1' t2)
+ | Ev_iszero1 : 
+     eval (t_apply (t_const c_iszero) (t_const  (c_int 0%Z) )) (t_const c_true)
+ | Ev_iszero2 : forall (n5:n),
+      not(  n5  = 0%Z  )  ->
+     eval (t_apply (t_const c_iszero) (t_const (c_int n5))) (t_const c_false)
+ | Ev_succ : forall (n5:n),
+     eval (t_apply (t_const c_succ) (t_const (c_int n5))) (t_const  (c_int ( n5  + 1)%Z) )
+ | Ev_pred : forall (n5:n),
+     eval (t_apply (t_const c_pred) (t_const (c_int n5))) (t_const  (c_int ( n5  - 1)%Z) )
+ | Ev_not1 : 
+     eval (t_apply (t_const c_not) (t_const c_true)) (t_const c_false)
+ | Ev_not2 : 
+     eval (t_apply (t_const c_not) (t_const c_false)) (t_const c_true)
+ | Ev_and1 : 
+     eval (t_apply (t_const c_and) (t_const c_true))  (t_function (t_var_b 0)) 
+ | Ev_and2 : 
+     eval (t_apply (t_const c_and) (t_const c_false)) (t_function (t_const c_false))
+ | Ev_or1 : 
+     eval (t_apply (t_const c_or) (t_const c_true)) (t_function (t_const c_true))
+ | Ev_or2 : 
+     eval (t_apply (t_const c_or) (t_const c_false))  (t_function (t_var_b 0)) .
 
 
 (** infrastructure *)
-#[export] Hint Constructors const_typing TSin Hin Hnin Hpin inst gen tm_typing fix_approx sub subfoc_neg subfoc_pos Tin Tnotin Sub const_dtyping tm_dtyping d_fix_approx lc_tau lc_D lc_Tau lc_TS lc_t lc_PI lc_H lc_G lc_K : core.
+#[export] Hint Constructors const_typing TSin Hin Hnin Hpin inst tm_typing rcd_typing Lnotin Lin fix_approx sub subfoc_neg subfoc_pos Tin Tnotin Sub const_dtyping tm_dtyping d_rcd_typing d_fix_approx eval lc_tyrcd lc_tau lc_D lc_Tau lc_TS lc_tmrcd lc_t lc_PI lc_H lc_G lc_Krcd lc_K : core.
 
 
 (** induction principles *)
-Section tau_rect.
+Section tyrcd_tau_rect.
 
 Variables
-  (P_list_label_tau : list (label*tau) -> Prop)
+  (P_tyrcd : tyrcd -> Prop)
   (P_tau : tau -> Prop).
 
 Hypothesis
+  (H_tyrcd_tyrcd_nil : P_tyrcd tyrcd_tyrcd_nil)
+  (H_tyrcd_tyrcd_cons : forall (l:label), forall (tau5:tau), P_tau tau5 -> forall (tyrcd5:tyrcd), P_tyrcd tyrcd5 -> P_tyrcd (tyrcd_tyrcd_cons l tau5 tyrcd5))
   (H_tau_arr : forall (tau1:tau), P_tau tau1 -> forall (tau2:tau), P_tau tau2 -> P_tau (tau_arr tau1 tau2))
   (H_tau_bool : P_tau tau_bool)
   (H_tau_int : P_tau tau_int)
@@ -1418,10 +1797,9 @@ Hypothesis
   (H_tau_meet : forall (tau1:tau), P_tau tau1 -> forall (tau2:tau), P_tau tau2 -> P_tau (tau_meet tau1 tau2))
   (H_tau_join : forall (tau1:tau), P_tau tau1 -> forall (tau2:tau), P_tau tau2 -> P_tau (tau_join tau1 tau2))
   (H_tau_fix : forall (tau5:tau), P_tau tau5 -> P_tau (tau_fix tau5))
-  (H_tau_rcd : forall (l_tau_list:list (label*tau)), P_list_label_tau l_tau_list -> P_tau (tau_rcd l_tau_list))
+  (H_tau_rcd : forall (tyrcd5:tyrcd), P_tyrcd tyrcd5 -> P_tau (tau_rcd tyrcd5))
   (H_tau_sum : forall (tau1:tau), P_tau tau1 -> forall (tau2:tau), P_tau tau2 -> P_tau (tau_sum tau1 tau2))
-  (H_list_label_tau_nil : P_list_label_tau nil)
-  (H_list_label_tau_cons : forall (label0:label), forall (tau0:tau), P_tau tau0 -> forall (label_tau_l:list (label*tau)), P_list_label_tau label_tau_l -> P_list_label_tau (cons (label0,tau0) label_tau_l)).
+.
 
 Fixpoint tau_ott_ind (n:tau) : P_tau n :=
   match n as x return P_tau x with
@@ -1435,132 +1813,14 @@ Fixpoint tau_ott_ind (n:tau) : P_tau n :=
   | (tau_meet tau1 tau2) => H_tau_meet tau1 (tau_ott_ind tau1) tau2 (tau_ott_ind tau2)
   | (tau_join tau1 tau2) => H_tau_join tau1 (tau_ott_ind tau1) tau2 (tau_ott_ind tau2)
   | (tau_fix tau5) => H_tau_fix tau5 (tau_ott_ind tau5)
-  | (tau_rcd l_tau_list) => H_tau_rcd l_tau_list (((fix l_tau_list_ott_ind (label_tau_l:list (label*tau)) : P_list_label_tau label_tau_l := match label_tau_l as x return P_list_label_tau x with nil => H_list_label_tau_nil | cons (label1,tau1) xl => H_list_label_tau_cons label1  tau1(tau_ott_ind tau1)xl (l_tau_list_ott_ind xl) end)) l_tau_list)
+  | (tau_rcd tyrcd5) => H_tau_rcd tyrcd5 (tyrcd_ott_ind tyrcd5)
   | (tau_sum tau1 tau2) => H_tau_sum tau1 (tau_ott_ind tau1) tau2 (tau_ott_ind tau2)
-end.
-
-End tau_rect.
-
-
-Section N_P_rect.
-
-Variables
-  (P_list_label_N : list (label*N) -> Prop)
-  (P_list_label_P : list (label*P) -> Prop)
-  (P_P : P -> Prop)
-  (P_N : N -> Prop).
-
-Hypothesis
-  (H_N_var : forall (beta:ptypevar), P_N (N_var beta))
-  (H_N_int : P_N N_int)
-  (H_N_bool : P_N N_bool)
-  (H_N_unit : P_N N_unit)
-  (H_N_inter : forall (N1:N), P_N N1 -> forall (N2:N), P_N N2 -> P_N (N_inter N1 N2))
-  (H_N_pair : forall (N1:N), P_N N1 -> forall (N2:N), P_N N2 -> P_N (N_pair N1 N2))
-  (H_N_rcd : forall (l_N_list:list (label*N)), P_list_label_N l_N_list -> P_N (N_rcd l_N_list))
-  (H_N_sum : forall (N1:N), P_N N1 -> forall (N2:N), P_N N2 -> P_N (N_sum N1 N2))
-  (H_N_arr : forall (P5:P), P_P P5 -> forall (N5:N), P_N N5 -> P_N (N_arr P5 N5))
-  (H_N_fix : forall (beta:ptypevar), forall (N5:N), P_N N5 -> P_N (N_fix beta N5))
-  (H_N_downshift : forall (P5:P), P_P P5 -> P_N (N_downshift P5))
-  (H_P_var : forall (beta:ptypevar), P_P (P_var beta))
-  (H_P_int : P_P P_int)
-  (H_P_bool : P_P P_bool)
-  (H_P_unit : P_P P_unit)
-  (H_P_union : forall (P1:P), P_P P1 -> forall (P2:P), P_P P2 -> P_P (P_union P1 P2))
-  (H_P_pair : forall (P1:P), P_P P1 -> forall (P2:P), P_P P2 -> P_P (P_pair P1 P2))
-  (H_P_rcd : forall (l_P_list:list (label*P)), P_list_label_P l_P_list -> P_P (P_rcd l_P_list))
-  (H_P_sum : forall (P1:P), P_P P1 -> forall (P2:P), P_P P2 -> P_P (P_sum P1 P2))
-  (H_P_arr : forall (N5:N), P_N N5 -> forall (P5:P), P_P P5 -> P_P (P_arr N5 P5))
-  (H_P_fix : forall (beta:ptypevar), forall (P5:P), P_P P5 -> P_P (P_fix beta P5))
-  (H_P_upshift : forall (N5:N), P_N N5 -> P_P (P_upshift N5))
-  (H_list_label_N_nil : P_list_label_N nil)
-  (H_list_label_N_cons : forall (label0:label), forall (N0:N), P_N N0 -> forall (label_N_l:list (label*N)), P_list_label_N label_N_l -> P_list_label_N (cons (label0,N0) label_N_l))
-  (H_list_label_P_nil : P_list_label_P nil)
-  (H_list_label_P_cons : forall (label1:label), forall (P0:P), P_P P0 -> forall (label_P_l:list (label*P)), P_list_label_P label_P_l -> P_list_label_P (cons (label1,P0) label_P_l)).
-
-Fixpoint P_ott_ind (n:P) : P_P n :=
-  match n as x return P_P x with
-  | (P_var beta) => H_P_var beta
-  | P_int => H_P_int 
-  | P_bool => H_P_bool 
-  | P_unit => H_P_unit 
-  | (P_union P1 P2) => H_P_union P1 (P_ott_ind P1) P2 (P_ott_ind P2)
-  | (P_pair P1 P2) => H_P_pair P1 (P_ott_ind P1) P2 (P_ott_ind P2)
-  | (P_rcd l_P_list) => H_P_rcd l_P_list (((fix l_P_list_ott_ind (label_P_l:list (label*P)) : P_list_label_P label_P_l := match label_P_l as x return P_list_label_P x with nil => H_list_label_P_nil | cons (label3,P1) xl => H_list_label_P_cons label3  P1(P_ott_ind P1)xl (l_P_list_ott_ind xl) end)) l_P_list)
-  | (P_sum P1 P2) => H_P_sum P1 (P_ott_ind P1) P2 (P_ott_ind P2)
-  | (P_arr N5 P5) => H_P_arr N5 (N_ott_ind N5) P5 (P_ott_ind P5)
-  | (P_fix beta P5) => H_P_fix beta P5 (P_ott_ind P5)
-  | (P_upshift N5) => H_P_upshift N5 (N_ott_ind N5)
 end
-with N_ott_ind (n:N) : P_N n :=
-  match n as x return P_N x with
-  | (N_var beta) => H_N_var beta
-  | N_int => H_N_int 
-  | N_bool => H_N_bool 
-  | N_unit => H_N_unit 
-  | (N_inter N1 N2) => H_N_inter N1 (N_ott_ind N1) N2 (N_ott_ind N2)
-  | (N_pair N1 N2) => H_N_pair N1 (N_ott_ind N1) N2 (N_ott_ind N2)
-  | (N_rcd l_N_list) => H_N_rcd l_N_list (((fix l_N_list_ott_ind (label_N_l:list (label*N)) : P_list_label_N label_N_l := match label_N_l as x return P_list_label_N x with nil => H_list_label_N_nil | cons (label2,N1) xl => H_list_label_N_cons label2  N1(N_ott_ind N1)xl (l_N_list_ott_ind xl) end)) l_N_list)
-  | (N_sum N1 N2) => H_N_sum N1 (N_ott_ind N1) N2 (N_ott_ind N2)
-  | (N_arr P5 N5) => H_N_arr P5 (P_ott_ind P5) N5 (N_ott_ind N5)
-  | (N_fix beta N5) => H_N_fix beta N5 (N_ott_ind N5)
-  | (N_downshift P5) => H_N_downshift P5 (P_ott_ind P5)
+with tyrcd_ott_ind (n:tyrcd) : P_tyrcd n :=
+  match n as x return P_tyrcd x with
+  | tyrcd_tyrcd_nil => H_tyrcd_tyrcd_nil 
+  | (tyrcd_tyrcd_cons l tau5 tyrcd5) => H_tyrcd_tyrcd_cons l tau5 (tau_ott_ind tau5) tyrcd5 (tyrcd_ott_ind tyrcd5)
 end.
 
-End N_P_rect.
-
-
-Section t_rect.
-
-Variables
-  (P_list_label_t : list (label*t) -> Prop)
-  (P_t : t -> Prop).
-
-Hypothesis
-  (H_t_const : forall (c5:c), P_t (t_const c5))
-  (H_t_var_b : forall (nat:nat), P_t (t_var_b nat))
-  (H_t_var_f : forall (x:termvar), P_t (t_var_f x))
-  (H_t_prod : forall (t1:t), P_t t1 -> forall (t2:t), P_t t2 -> P_t (t_prod t1 t2))
-  (H_t_rcd : forall (l_t_list:list (label*t)), P_list_label_t l_t_list -> P_t (t_rcd l_t_list))
-  (H_t_inl : forall (t5:t), P_t t5 -> P_t (t_inl t5))
-  (H_t_inr : forall (t5:t), P_t t5 -> P_t (t_inr t5))
-  (H_t_fst : forall (t5:t), P_t t5 -> P_t (t_fst t5))
-  (H_t_snd : forall (t5:t), P_t t5 -> P_t (t_snd t5))
-  (H_t_ann : forall (t5:t), P_t t5 -> forall (tau5:tau), P_t (t_ann t5 tau5))
-  (H_t_proj : forall (t5:t), P_t t5 -> forall (l:label), P_t (t_proj t5 l))
-  (H_t_apply : forall (t5:t), P_t t5 -> forall (t':t), P_t t' -> P_t (t_apply t5 t'))
-  (H_t_function : forall (t5:t), P_t t5 -> P_t (t_function t5))
-  (H_t_genrec : forall (t5:t), P_t t5 -> P_t (t_genrec t5))
-  (H_t_let : forall (t5:t), P_t t5 -> forall (t':t), P_t t' -> P_t (t_let t5 t'))
-  (H_t_ifc : forall (t1:t), P_t t1 -> forall (t2:t), P_t t2 -> forall (t3:t), P_t t3 -> P_t (t_ifc t1 t2 t3))
-  (H_t_fold : forall (t5:t), P_t t5 -> P_t (t_fold t5))
-  (H_t_unfold : forall (t5:t), P_t t5 -> P_t (t_unfold t5))
-  (H_t_case : forall (t_5:t), P_t t_5 -> forall (t1:t), P_t t1 -> forall (t2:t), P_t t2 -> P_t (t_case t_5 t1 t2))
-  (H_list_label_t_nil : P_list_label_t nil)
-  (H_list_label_t_cons : forall (label0:label), forall (t0:t), P_t t0 -> forall (label_t_l:list (label*t)), P_list_label_t label_t_l -> P_list_label_t (cons (label0,t0) label_t_l)).
-
-Fixpoint t_ott_ind (n:t) : P_t n :=
-  match n as x return P_t x with
-  | (t_const c5) => H_t_const c5
-  | (t_var_b nat) => H_t_var_b nat
-  | (t_var_f x) => H_t_var_f x
-  | (t_prod t1 t2) => H_t_prod t1 (t_ott_ind t1) t2 (t_ott_ind t2)
-  | (t_rcd l_t_list) => H_t_rcd l_t_list (((fix l_t_list_ott_ind (label_t_l:list (label*t)) : P_list_label_t label_t_l := match label_t_l as x return P_list_label_t x with nil => H_list_label_t_nil | cons (label1,t1) xl => H_list_label_t_cons label1  t1(t_ott_ind t1)xl (l_t_list_ott_ind xl) end)) l_t_list)
-  | (t_inl t5) => H_t_inl t5 (t_ott_ind t5)
-  | (t_inr t5) => H_t_inr t5 (t_ott_ind t5)
-  | (t_fst t5) => H_t_fst t5 (t_ott_ind t5)
-  | (t_snd t5) => H_t_snd t5 (t_ott_ind t5)
-  | (t_ann t5 tau5) => H_t_ann t5 (t_ott_ind t5) tau5
-  | (t_proj t5 l) => H_t_proj t5 (t_ott_ind t5) l
-  | (t_apply t5 t') => H_t_apply t5 (t_ott_ind t5) t' (t_ott_ind t')
-  | (t_function t5) => H_t_function t5 (t_ott_ind t5)
-  | (t_genrec t5) => H_t_genrec t5 (t_ott_ind t5)
-  | (t_let t5 t') => H_t_let t5 (t_ott_ind t5) t' (t_ott_ind t')
-  | (t_ifc t1 t2 t3) => H_t_ifc t1 (t_ott_ind t1) t2 (t_ott_ind t2) t3 (t_ott_ind t3)
-  | (t_fold t5) => H_t_fold t5 (t_ott_ind t5)
-  | (t_unfold t5) => H_t_unfold t5 (t_ott_ind t5)
-  | (t_case t_5 t1 t2) => H_t_case t_5 (t_ott_ind t_5) t1 (t_ott_ind t1) t2 (t_ott_ind t2)
-end.
-
-End t_rect.
+End tyrcd_tau_rect.
 

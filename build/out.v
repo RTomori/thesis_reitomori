@@ -13,17 +13,18 @@ Local Set Warnings "-non-recursive".
     In general, there is a [_rec] version of every lemma involving
     [open] and [close]. *)
 
-
 (* *********************************************************************** *)
 (** * Induction principles for nonterminals *)
 
-Scheme tau_ind' := Induction for tau Sort Prop.
+Scheme tau_ind' := Induction for tau Sort Prop
+  with tyrcd_ind' := Induction for tyrcd Sort Prop.
 
-Combined Scheme tau_mutind from tau_ind'.
+Combined Scheme tau_tyrcd_mutind from tau_ind',tyrcd_ind'.
 
-Scheme tau_rec' := Induction for tau Sort Set.
+Scheme tau_rec' := Induction for tau Sort Set
+  with tyrcd_rec' := Induction for tyrcd Sort Set.
 
-Combined Scheme tau_mutrec from tau_rec'.
+Combined Scheme tau_tyrcd_mutrec from tau_rec',tyrcd_rec'.
 
 Scheme D_ind' := Induction for D Sort Prop.
 
@@ -58,14 +59,18 @@ Scheme H_rec' := Induction for H Sort Set.
 Combined Scheme H_mutrec from H_rec'.
 
 Scheme P_ind' := Induction for P Sort Prop
-  with N_ind' := Induction for N Sort Prop.
+  with N_ind' := Induction for N Sort Prop
+  with prcd_ind' := Induction for prcd Sort Prop
+  with nrcd_ind' := Induction for nrcd Sort Prop.
 
-Combined Scheme P_N_mutind from P_ind',N_ind'.
+Combined Scheme P_N_prcd_nrcd_mutind from P_ind',N_ind',prcd_ind',nrcd_ind'.
 
 Scheme P_rec' := Induction for P Sort Set
-  with N_rec' := Induction for N Sort Set.
+  with N_rec' := Induction for N Sort Set
+  with prcd_rec' := Induction for prcd Sort Set
+  with nrcd_rec' := Induction for nrcd Sort Set.
 
-Combined Scheme P_N_mutrec from P_rec',N_rec'.
+Combined Scheme P_N_prcd_nrcd_mutrec from P_rec',N_rec',prcd_rec',nrcd_rec'.
 
 Scheme Hp_ind' := Induction for Hp Sort Prop.
 
@@ -83,29 +88,15 @@ Scheme c_rec' := Induction for c Sort Set.
 
 Combined Scheme c_mutrec from c_rec'.
 
-Scheme t_ind' := Induction for t Sort Prop.
+Scheme t_ind' := Induction for t Sort Prop
+  with tmrcd_ind' := Induction for tmrcd Sort Prop.
 
-Combined Scheme t_mutind from t_ind'.
+Combined Scheme t_tmrcd_mutind from t_ind',tmrcd_ind'.
 
-Scheme t_rec' := Induction for t Sort Set.
+Scheme t_rec' := Induction for t Sort Set
+  with tmrcd_rec' := Induction for tmrcd Sort Set.
 
-Combined Scheme t_mutrec from t_rec'.
-
-Scheme lit_ind' := Induction for lit Sort Prop.
-
-Combined Scheme lit_mutind from lit_ind'.
-
-Scheme lit_rec' := Induction for lit Sort Set.
-
-Combined Scheme lit_mutrec from lit_rec'.
-
-Scheme v_ind' := Induction for v Sort Prop.
-
-Combined Scheme v_mutind from v_ind'.
-
-Scheme v_rec' := Induction for v Sort Set.
-
-Combined Scheme v_mutrec from v_rec'.
+Combined Scheme t_tmrcd_mutrec from t_rec',tmrcd_rec'.
 
 Scheme K_ind' := Induction for K Sort Prop.
 
@@ -114,6 +105,14 @@ Combined Scheme K_mutind from K_ind'.
 Scheme K_rec' := Induction for K Sort Set.
 
 Combined Scheme K_mutrec from K_rec'.
+
+Scheme Krcd_ind' := Induction for Krcd Sort Prop.
+
+Combined Scheme Krcd_mutind from Krcd_ind'.
+
+Scheme Krcd_rec' := Induction for Krcd Sort Set.
+
+Combined Scheme Krcd_mutrec from Krcd_rec'.
 
 Scheme Tau_ind' := Induction for Tau Sort Prop.
 
@@ -147,27 +146,8 @@ Scheme s_rec' := Induction for s Sort Set.
 
 Combined Scheme s_mutrec from s_rec'.
 
-
 (* *********************************************************************** *)
 (** * Close *)
-
-Fixpoint close_tau_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (tau1 : tau) {struct tau1} : tau :=
-  match tau1 with
-    | tau_arr tau2 tau3 => tau_arr (close_tau_wrt_tau_rec n1 alpha1 tau2) (close_tau_wrt_tau_rec n1 alpha1 tau3)
-    | tau_bool => tau_bool
-    | tau_int => tau_int
-    | tau_unit => tau_unit
-    | tau_var_f alpha2 => if (alpha1 == alpha2) then (tau_var_b n1) else (tau_var_f alpha2)
-    | tau_var_b n2 => if (lt_ge_dec n2 n1) then (tau_var_b n2) else (tau_var_b (S n2))
-    | tau_pair tau2 tau3 => tau_pair (close_tau_wrt_tau_rec n1 alpha1 tau2) (close_tau_wrt_tau_rec n1 alpha1 tau3)
-    | tau_meet tau2 tau3 => tau_meet (close_tau_wrt_tau_rec n1 alpha1 tau2) (close_tau_wrt_tau_rec n1 alpha1 tau3)
-    | tau_join tau2 tau3 => tau_join (close_tau_wrt_tau_rec n1 alpha1 tau2) (close_tau_wrt_tau_rec n1 alpha1 tau3)
-    | tau_fix tau2 => tau_fix (close_tau_wrt_tau_rec (S n1) alpha1 tau2)
-    | tau_rcd l1 tau2 => tau_rcd l1 (close_tau_wrt_tau_rec n1 alpha1 tau2)
-    | tau_sum tau2 tau3 => tau_sum (close_tau_wrt_tau_rec n1 alpha1 tau2) (close_tau_wrt_tau_rec n1 alpha1 tau3)
-  end.
-
-Definition close_tau_wrt_tau alpha1 tau1 := close_tau_wrt_tau_rec 0 alpha1 tau1.
 
 Fixpoint close_D_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (D1 : D) {struct D1} : D :=
   match D1 with
@@ -176,14 +156,6 @@ Fixpoint close_D_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (D1 : D) {struct D1} 
   end.
 
 Definition close_D_wrt_tau alpha1 D1 := close_D_wrt_tau_rec 0 alpha1 D1.
-
-Fixpoint close_TS_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (TS1 : TS) {struct TS1} : TS :=
-  match TS1 with
-    | TS_monotype tau1 => TS_monotype (close_tau_wrt_tau_rec n1 alpha1 tau1)
-    | TS_polytype sigma1 => TS_polytype (close_TS_wrt_tau_rec (S n1) alpha1 sigma1)
-  end.
-
-Definition close_TS_wrt_tau alpha1 TS1 := close_TS_wrt_tau_rec 0 alpha1 TS1.
 
 Fixpoint close_G_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (G1 : G) {struct G1} : G :=
   match G1 with
@@ -207,7 +179,7 @@ Fixpoint close_t_wrt_t_rec (n1 : nat) (x1 : termvar) (t1 : t) {struct t1} : t :=
     | t_var_f x2 => if (x1 == x2) then (t_var_b n1) else (t_var_f x2)
     | t_var_b n2 => if (lt_ge_dec n2 n1) then (t_var_b n2) else (t_var_b (S n2))
     | t_prod t2 t3 => t_prod (close_t_wrt_t_rec n1 x1 t2) (close_t_wrt_t_rec n1 x1 t3)
-    | t_rcd l1 t2 => t_rcd l1 (close_t_wrt_t_rec n1 x1 t2)
+    | t_rcd tmrcd1 => t_rcd (close_tmrcd_wrt_t_rec n1 x1 tmrcd1)
     | t_inl t2 => t_inl (close_t_wrt_t_rec n1 x1 t2)
     | t_inr t2 => t_inr (close_t_wrt_t_rec n1 x1 t2)
     | t_fst t2 => t_fst (close_t_wrt_t_rec n1 x1 t2)
@@ -222,6 +194,12 @@ Fixpoint close_t_wrt_t_rec (n1 : nat) (x1 : termvar) (t1 : t) {struct t1} : t :=
     | t_fold t2 => t_fold (close_t_wrt_t_rec n1 x1 t2)
     | t_unfold t2 => t_unfold (close_t_wrt_t_rec n1 x1 t2)
     | t_case t2 t3 t4 => t_case (close_t_wrt_t_rec n1 x1 t2) (close_t_wrt_t_rec n1 x1 t3) (close_t_wrt_t_rec n1 x1 t4)
+  end
+
+with close_tmrcd_wrt_t_rec (n1 : nat) (x1 : termvar) (tmrcd1 : tmrcd) {struct tmrcd1} : tmrcd :=
+  match tmrcd1 with
+    | tmrcd_tmrcd_nil => tmrcd_tmrcd_nil
+    | tmrcd_tmrcd_cons l1 t1 tmrcd2 => tmrcd_tmrcd_cons l1 (close_t_wrt_t_rec n1 x1 t1) (close_tmrcd_wrt_t_rec n1 x1 tmrcd2)
   end.
 
 Fixpoint close_t_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (t1 : t) {struct t1} : t :=
@@ -230,7 +208,7 @@ Fixpoint close_t_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (t1 : t) {struct t1} 
     | t_var_f x1 => t_var_f x1
     | t_var_b n2 => t_var_b n2
     | t_prod t2 t3 => t_prod (close_t_wrt_tau_rec n1 alpha1 t2) (close_t_wrt_tau_rec n1 alpha1 t3)
-    | t_rcd l1 t2 => t_rcd l1 (close_t_wrt_tau_rec n1 alpha1 t2)
+    | t_rcd tmrcd1 => t_rcd (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1)
     | t_inl t2 => t_inl (close_t_wrt_tau_rec n1 alpha1 t2)
     | t_inr t2 => t_inr (close_t_wrt_tau_rec n1 alpha1 t2)
     | t_fst t2 => t_fst (close_t_wrt_tau_rec n1 alpha1 t2)
@@ -245,51 +223,34 @@ Fixpoint close_t_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (t1 : t) {struct t1} 
     | t_fold t2 => t_fold (close_t_wrt_tau_rec n1 alpha1 t2)
     | t_unfold t2 => t_unfold (close_t_wrt_tau_rec n1 alpha1 t2)
     | t_case t2 t3 t4 => t_case (close_t_wrt_tau_rec n1 alpha1 t2) (close_t_wrt_tau_rec n1 alpha1 t3) (close_t_wrt_tau_rec n1 alpha1 t4)
+  end
+
+with close_tmrcd_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (tmrcd1 : tmrcd) {struct tmrcd1} : tmrcd :=
+  match tmrcd1 with
+    | tmrcd_tmrcd_nil => tmrcd_tmrcd_nil
+    | tmrcd_tmrcd_cons l1 t1 tmrcd2 => tmrcd_tmrcd_cons l1 (close_t_wrt_tau_rec n1 alpha1 t1) (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd2)
   end.
 
 Definition close_t_wrt_t x1 t1 := close_t_wrt_t_rec 0 x1 t1.
 
+Definition close_tmrcd_wrt_t x1 tmrcd1 := close_tmrcd_wrt_t_rec 0 x1 tmrcd1.
+
 Definition close_t_wrt_tau alpha1 t1 := close_t_wrt_tau_rec 0 alpha1 t1.
 
-Fixpoint close_v_wrt_t_rec (n1 : nat) (x1 : termvar) (v1 : v) {struct v1} : v :=
-  match v1 with
-    | v_Abs t1 => v_Abs (close_t_wrt_t_rec (S n1) x1 t1)
-    | v_Lit lit1 => v_Lit lit1
-    | v_Pair v2 v3 => v_Pair (close_v_wrt_t_rec n1 x1 v2) (close_v_wrt_t_rec n1 x1 v3)
-    | v_Rcd l1 v2 => v_Rcd l1 (close_v_wrt_t_rec n1 x1 v2)
-    | v_Inl v2 => v_Inl (close_v_wrt_t_rec n1 x1 v2)
-    | v_Inr v2 => v_Inr (close_v_wrt_t_rec n1 x1 v2)
-    | v_Fold v2 => v_Fold (close_v_wrt_t_rec n1 x1 v2)
-  end.
-
-Fixpoint close_v_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (v1 : v) {struct v1} : v :=
-  match v1 with
-    | v_Abs t1 => v_Abs (close_t_wrt_tau_rec n1 alpha1 t1)
-    | v_Lit lit1 => v_Lit lit1
-    | v_Pair v2 v3 => v_Pair (close_v_wrt_tau_rec n1 alpha1 v2) (close_v_wrt_tau_rec n1 alpha1 v3)
-    | v_Rcd l1 v2 => v_Rcd l1 (close_v_wrt_tau_rec n1 alpha1 v2)
-    | v_Inl v2 => v_Inl (close_v_wrt_tau_rec n1 alpha1 v2)
-    | v_Inr v2 => v_Inr (close_v_wrt_tau_rec n1 alpha1 v2)
-    | v_Fold v2 => v_Fold (close_v_wrt_tau_rec n1 alpha1 v2)
-  end.
-
-Definition close_v_wrt_t x1 v1 := close_v_wrt_t_rec 0 x1 v1.
-
-Definition close_v_wrt_tau alpha1 v1 := close_v_wrt_tau_rec 0 alpha1 v1.
+Definition close_tmrcd_wrt_tau alpha1 tmrcd1 := close_tmrcd_wrt_tau_rec 0 alpha1 tmrcd1.
 
 Fixpoint close_K_wrt_t_rec (n1 : nat) (x1 : termvar) (K1 : K) {struct K1} : K :=
   match K1 with
     | K_AppL t1 => K_AppL (close_t_wrt_t_rec n1 x1 t1)
-    | K_AppR v1 => K_AppR (close_v_wrt_t_rec n1 x1 v1)
+    | K_AppR t1 => K_AppR (close_t_wrt_t_rec n1 x1 t1)
     | K_Cond t1 t2 => K_Cond (close_t_wrt_t_rec n1 x1 t1) (close_t_wrt_t_rec n1 x1 t2)
     | K_Pair1 t1 => K_Pair1 (close_t_wrt_t_rec n1 x1 t1)
-    | K_Pair2 v1 => K_Pair2 (close_v_wrt_t_rec n1 x1 v1)
+    | K_Pair2 t1 => K_Pair2 (close_t_wrt_t_rec n1 x1 t1)
     | K_Fst => K_Fst
     | K_Snd => K_Snd
     | K_Inl => K_Inl
     | K_Inr => K_Inr
     | K_Proj l1 => K_Proj l1
-    | K_Let x2 t1 => K_Let x2 (close_t_wrt_t_rec n1 x1 t1)
     | K_Fold => K_Fold
     | K_Unfold => K_Unfold
     | K_Case t1 t2 => K_Case (close_t_wrt_t_rec n1 x1 t1) (close_t_wrt_t_rec n1 x1 t2)
@@ -298,16 +259,15 @@ Fixpoint close_K_wrt_t_rec (n1 : nat) (x1 : termvar) (K1 : K) {struct K1} : K :=
 Fixpoint close_K_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (K1 : K) {struct K1} : K :=
   match K1 with
     | K_AppL t1 => K_AppL (close_t_wrt_tau_rec n1 alpha1 t1)
-    | K_AppR v1 => K_AppR (close_v_wrt_tau_rec n1 alpha1 v1)
+    | K_AppR t1 => K_AppR (close_t_wrt_tau_rec n1 alpha1 t1)
     | K_Cond t1 t2 => K_Cond (close_t_wrt_tau_rec n1 alpha1 t1) (close_t_wrt_tau_rec n1 alpha1 t2)
     | K_Pair1 t1 => K_Pair1 (close_t_wrt_tau_rec n1 alpha1 t1)
-    | K_Pair2 v1 => K_Pair2 (close_v_wrt_tau_rec n1 alpha1 v1)
+    | K_Pair2 t1 => K_Pair2 (close_t_wrt_tau_rec n1 alpha1 t1)
     | K_Fst => K_Fst
     | K_Snd => K_Snd
     | K_Inl => K_Inl
     | K_Inr => K_Inr
     | K_Proj l1 => K_Proj l1
-    | K_Let x1 t1 => K_Let x1 (close_t_wrt_tau_rec n1 alpha1 t1)
     | K_Fold => K_Fold
     | K_Unfold => K_Unfold
     | K_Case t1 t2 => K_Case (close_t_wrt_tau_rec n1 alpha1 t1) (close_t_wrt_tau_rec n1 alpha1 t2)
@@ -316,6 +276,22 @@ Fixpoint close_K_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (K1 : K) {struct K1} 
 Definition close_K_wrt_t x1 K1 := close_K_wrt_t_rec 0 x1 K1.
 
 Definition close_K_wrt_tau alpha1 K1 := close_K_wrt_tau_rec 0 alpha1 K1.
+
+Fixpoint close_Krcd_wrt_t_rec (n1 : nat) (x1 : termvar) (Krcd1 : Krcd) {struct Krcd1} : Krcd :=
+  match Krcd1 with
+    | Krcd_Rcd1 l1 tmrcd1 => Krcd_Rcd1 l1 (close_tmrcd_wrt_t_rec n1 x1 tmrcd1)
+    | Krcd_Rcd2 l1 t1 => Krcd_Rcd2 l1 (close_t_wrt_t_rec n1 x1 t1)
+  end.
+
+Fixpoint close_Krcd_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (Krcd1 : Krcd) {struct Krcd1} : Krcd :=
+  match Krcd1 with
+    | Krcd_Rcd1 l1 tmrcd1 => Krcd_Rcd1 l1 (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1)
+    | Krcd_Rcd2 l1 t1 => Krcd_Rcd2 l1 (close_t_wrt_tau_rec n1 alpha1 t1)
+  end.
+
+Definition close_Krcd_wrt_t x1 Krcd1 := close_Krcd_wrt_t_rec 0 x1 Krcd1.
+
+Definition close_Krcd_wrt_tau alpha1 Krcd1 := close_Krcd_wrt_tau_rec 0 alpha1 Krcd1.
 
 Fixpoint close_Tau_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (Tau1 : Tau) {struct Tau1} : Tau :=
   match Tau1 with
@@ -332,7 +308,6 @@ Fixpoint close_PI_wrt_tau_rec (n1 : nat) (alpha1 : typevar) (PI1 : PI) {struct P
 
 Definition close_PI_wrt_tau alpha1 PI1 := close_PI_wrt_tau_rec 0 alpha1 PI1.
 
-
 (* *********************************************************************** *)
 (** * Size *)
 
@@ -348,8 +323,14 @@ Fixpoint size_tau (tau1 : tau) {struct tau1} : nat :=
     | tau_meet tau2 tau3 => 1 + (size_tau tau2) + (size_tau tau3)
     | tau_join tau2 tau3 => 1 + (size_tau tau2) + (size_tau tau3)
     | tau_fix tau2 => 1 + (size_tau tau2)
-    | tau_rcd l1 tau2 => 1 + (size_tau tau2)
+    | tau_rcd tyrcd1 => 1 + (size_tyrcd tyrcd1)
     | tau_sum tau2 tau3 => 1 + (size_tau tau2) + (size_tau tau3)
+  end
+
+with size_tyrcd (tyrcd1 : tyrcd) {struct tyrcd1} : nat :=
+  match tyrcd1 with
+    | tyrcd_tyrcd_nil => 1
+    | tyrcd_tyrcd_cons l1 tau1 tyrcd2 => 1 + (size_tau tau1) + (size_tyrcd tyrcd2)
   end.
 
 Fixpoint size_D (D1 : D) {struct D1} : nat :=
@@ -384,7 +365,7 @@ Fixpoint size_P (P1 : P) {struct P1} : nat :=
     | P_unit => 1
     | P_union P2 P3 => 1 + (size_P P2) + (size_P P3)
     | P_pair P2 P3 => 1 + (size_P P2) + (size_P P3)
-    | P_rcd l1 P2 => 1 + (size_P P2)
+    | P_rcd prcd1 => 1 + (size_prcd prcd1)
     | P_sum P2 P3 => 1 + (size_P P2) + (size_P P3)
     | P_arr N1 P2 => 1 + (size_N N1) + (size_P P2)
     | P_fix beta1 P2 => 1 + (size_P P2)
@@ -399,11 +380,23 @@ with size_N (N1 : N) {struct N1} : nat :=
     | N_unit => 1
     | N_inter N2 N3 => 1 + (size_N N2) + (size_N N3)
     | N_pair N2 N3 => 1 + (size_N N2) + (size_N N3)
-    | N_rcd l1 N2 => 1 + (size_N N2)
+    | N_rcd nrcd1 => 1 + (size_nrcd nrcd1)
     | N_sum N2 N3 => 1 + (size_N N2) + (size_N N3)
     | N_arr P1 N2 => 1 + (size_P P1) + (size_N N2)
     | N_fix beta1 N2 => 1 + (size_N N2)
     | N_downshift P1 => 1 + (size_P P1)
+  end
+
+with size_prcd (prcd1 : prcd) {struct prcd1} : nat :=
+  match prcd1 with
+    | prcd_prcd_nil => 1
+    | prcd_prcd_cons l1 P1 prcd2 => 1 + (size_P P1) + (size_prcd prcd2)
+  end
+
+with size_nrcd (nrcd1 : nrcd) {struct nrcd1} : nat :=
+  match nrcd1 with
+    | nrcd_nrcd_nil => 1
+    | nrcd_nrcd_cons l1 N1 nrcd2 => 1 + (size_N N1) + (size_nrcd nrcd2)
   end.
 
 Fixpoint size_Hp (Hp1 : Hp) {struct Hp1} : nat :=
@@ -416,7 +409,8 @@ Fixpoint size_Hp (Hp1 : Hp) {struct Hp1} : nat :=
 Fixpoint size_c (c1 : c) {struct c1} : nat :=
   match c1 with
     | c_int n1 => 1
-    | c_bool b1 => 1
+    | c_true => 1
+    | c_false => 1
     | c_unit => 1
     | c_iszero => 1
     | c_succ => 1
@@ -432,7 +426,7 @@ Fixpoint size_t (t1 : t) {struct t1} : nat :=
     | t_var_f x1 => 1
     | t_var_b n1 => 1
     | t_prod t2 t3 => 1 + (size_t t2) + (size_t t3)
-    | t_rcd l1 t2 => 1 + (size_t t2)
+    | t_rcd tmrcd1 => 1 + (size_tmrcd tmrcd1)
     | t_inl t2 => 1 + (size_t t2)
     | t_inr t2 => 1 + (size_t t2)
     | t_fst t2 => 1 + (size_t t2)
@@ -447,42 +441,35 @@ Fixpoint size_t (t1 : t) {struct t1} : nat :=
     | t_fold t2 => 1 + (size_t t2)
     | t_unfold t2 => 1 + (size_t t2)
     | t_case t2 t3 t4 => 1 + (size_t t2) + (size_t t3) + (size_t t4)
-  end.
+  end
 
-Fixpoint size_lit (lit1 : lit) {struct lit1} : nat :=
-  match lit1 with
-    | lit_int n1 => 1
-    | lit_bool b1 => 1
-    | lit_unit => 1
-  end.
-
-Fixpoint size_v (v1 : v) {struct v1} : nat :=
-  match v1 with
-    | v_Abs t1 => 1 + (size_t t1)
-    | v_Lit lit1 => 1 + (size_lit lit1)
-    | v_Pair v2 v3 => 1 + (size_v v2) + (size_v v3)
-    | v_Rcd l1 v2 => 1 + (size_v v2)
-    | v_Inl v2 => 1 + (size_v v2)
-    | v_Inr v2 => 1 + (size_v v2)
-    | v_Fold v2 => 1 + (size_v v2)
+with size_tmrcd (tmrcd1 : tmrcd) {struct tmrcd1} : nat :=
+  match tmrcd1 with
+    | tmrcd_tmrcd_nil => 1
+    | tmrcd_tmrcd_cons l1 t1 tmrcd2 => 1 + (size_t t1) + (size_tmrcd tmrcd2)
   end.
 
 Fixpoint size_K (K1 : K) {struct K1} : nat :=
   match K1 with
     | K_AppL t1 => 1 + (size_t t1)
-    | K_AppR v1 => 1 + (size_v v1)
+    | K_AppR t1 => 1 + (size_t t1)
     | K_Cond t1 t2 => 1 + (size_t t1) + (size_t t2)
     | K_Pair1 t1 => 1 + (size_t t1)
-    | K_Pair2 v1 => 1 + (size_v v1)
+    | K_Pair2 t1 => 1 + (size_t t1)
     | K_Fst => 1
     | K_Snd => 1
     | K_Inl => 1
     | K_Inr => 1
     | K_Proj l1 => 1
-    | K_Let x1 t1 => 1 + (size_t t1)
     | K_Fold => 1
     | K_Unfold => 1
     | K_Case t1 t2 => 1 + (size_t t1) + (size_t t2)
+  end.
+
+Fixpoint size_Krcd (Krcd1 : Krcd) {struct Krcd1} : nat :=
+  match Krcd1 with
+    | Krcd_Rcd1 l1 tmrcd1 => 1 + (size_tmrcd tmrcd1)
+    | Krcd_Rcd2 l1 t1 => 1 + (size_t t1)
   end.
 
 Fixpoint size_Tau (Tau1 : Tau) {struct Tau1} : nat :=
@@ -506,7 +493,6 @@ Fixpoint size_s (s1 : s) {struct s1} : nat :=
     | s_zero => 1
     | s_succ s2 => 1 + (size_s s2)
   end.
-
 
 (* *********************************************************************** *)
 (** * Degree *)
@@ -544,19 +530,30 @@ Inductive degree_tau_wrt_tau : nat -> tau -> Prop :=
   | degree_wrt_tau_tau_fix : forall n1 tau1,
     degree_tau_wrt_tau (S n1) tau1 ->
     degree_tau_wrt_tau n1 (tau_fix tau1)
-  | degree_wrt_tau_tau_rcd : forall n1 l1 tau1,
-    degree_tau_wrt_tau n1 tau1 ->
-    degree_tau_wrt_tau n1 (tau_rcd l1 tau1)
+  | degree_wrt_tau_tau_rcd : forall n1 tyrcd1,
+    degree_tyrcd_wrt_tau n1 tyrcd1 ->
+    degree_tau_wrt_tau n1 (tau_rcd tyrcd1)
   | degree_wrt_tau_tau_sum : forall n1 tau1 tau2,
     degree_tau_wrt_tau n1 tau1 ->
     degree_tau_wrt_tau n1 tau2 ->
-    degree_tau_wrt_tau n1 (tau_sum tau1 tau2).
+    degree_tau_wrt_tau n1 (tau_sum tau1 tau2)
 
-Scheme degree_tau_wrt_tau_ind' := Induction for degree_tau_wrt_tau Sort Prop.
+with degree_tyrcd_wrt_tau : nat -> tyrcd -> Prop :=
+  | degree_wrt_tau_tyrcd_tyrcd_nil : forall n1,
+    degree_tyrcd_wrt_tau n1 (tyrcd_tyrcd_nil)
+  | degree_wrt_tau_tyrcd_tyrcd_cons : forall n1 l1 tau1 tyrcd1,
+    degree_tau_wrt_tau n1 tau1 ->
+    degree_tyrcd_wrt_tau n1 tyrcd1 ->
+    degree_tyrcd_wrt_tau n1 (tyrcd_tyrcd_cons l1 tau1 tyrcd1).
 
-Combined Scheme degree_tau_wrt_tau_mutind from degree_tau_wrt_tau_ind'.
+Scheme degree_tau_wrt_tau_ind' := Induction for degree_tau_wrt_tau Sort Prop
+  with degree_tyrcd_wrt_tau_ind' := Induction for degree_tyrcd_wrt_tau Sort Prop.
+
+Combined Scheme degree_tau_wrt_tau_degree_tyrcd_wrt_tau_mutind from degree_tau_wrt_tau_ind',degree_tyrcd_wrt_tau_ind'.
 
 #[export] Hint Constructors degree_tau_wrt_tau : core lngen.
+
+#[export] Hint Constructors degree_tyrcd_wrt_tau : core lngen.
 
 Inductive degree_D_wrt_tau : nat -> D -> Prop :=
   | degree_wrt_tau_mctx_empty : forall n1,
@@ -627,9 +624,9 @@ Inductive degree_t_wrt_t : nat -> t -> Prop :=
     degree_t_wrt_t n1 t1 ->
     degree_t_wrt_t n1 t2 ->
     degree_t_wrt_t n1 (t_prod t1 t2)
-  | degree_wrt_t_t_rcd : forall n1 l1 t1,
-    degree_t_wrt_t n1 t1 ->
-    degree_t_wrt_t n1 (t_rcd l1 t1)
+  | degree_wrt_t_t_rcd : forall n1 tmrcd1,
+    degree_tmrcd_wrt_t n1 tmrcd1 ->
+    degree_t_wrt_t n1 (t_rcd tmrcd1)
   | degree_wrt_t_t_inl : forall n1 t1,
     degree_t_wrt_t n1 t1 ->
     degree_t_wrt_t n1 (t_inl t1)
@@ -677,7 +674,15 @@ Inductive degree_t_wrt_t : nat -> t -> Prop :=
     degree_t_wrt_t n1 t1 ->
     degree_t_wrt_t n1 t2 ->
     degree_t_wrt_t n1 t3 ->
-    degree_t_wrt_t n1 (t_case t1 t2 t3).
+    degree_t_wrt_t n1 (t_case t1 t2 t3)
+
+with degree_tmrcd_wrt_t : nat -> tmrcd -> Prop :=
+  | degree_wrt_t_tmrcd_tmrcd_nil : forall n1,
+    degree_tmrcd_wrt_t n1 (tmrcd_tmrcd_nil)
+  | degree_wrt_t_tmrcd_tmrcd_cons : forall n1 l1 t1 tmrcd1,
+    degree_t_wrt_t n1 t1 ->
+    degree_tmrcd_wrt_t n1 tmrcd1 ->
+    degree_tmrcd_wrt_t n1 (tmrcd_tmrcd_cons l1 t1 tmrcd1).
 
 Inductive degree_t_wrt_tau : nat -> t -> Prop :=
   | degree_wrt_tau_t_const : forall n1 c1,
@@ -690,9 +695,9 @@ Inductive degree_t_wrt_tau : nat -> t -> Prop :=
     degree_t_wrt_tau n1 t1 ->
     degree_t_wrt_tau n1 t2 ->
     degree_t_wrt_tau n1 (t_prod t1 t2)
-  | degree_wrt_tau_t_rcd : forall n1 l1 t1,
-    degree_t_wrt_tau n1 t1 ->
-    degree_t_wrt_tau n1 (t_rcd l1 t1)
+  | degree_wrt_tau_t_rcd : forall n1 tmrcd1,
+    degree_tmrcd_wrt_tau n1 tmrcd1 ->
+    degree_t_wrt_tau n1 (t_rcd tmrcd1)
   | degree_wrt_tau_t_inl : forall n1 t1,
     degree_t_wrt_tau n1 t1 ->
     degree_t_wrt_tau n1 (t_inl t1)
@@ -741,85 +746,41 @@ Inductive degree_t_wrt_tau : nat -> t -> Prop :=
     degree_t_wrt_tau n1 t1 ->
     degree_t_wrt_tau n1 t2 ->
     degree_t_wrt_tau n1 t3 ->
-    degree_t_wrt_tau n1 (t_case t1 t2 t3).
+    degree_t_wrt_tau n1 (t_case t1 t2 t3)
 
-Scheme degree_t_wrt_t_ind' := Induction for degree_t_wrt_t Sort Prop.
+with degree_tmrcd_wrt_tau : nat -> tmrcd -> Prop :=
+  | degree_wrt_tau_tmrcd_tmrcd_nil : forall n1,
+    degree_tmrcd_wrt_tau n1 (tmrcd_tmrcd_nil)
+  | degree_wrt_tau_tmrcd_tmrcd_cons : forall n1 l1 t1 tmrcd1,
+    degree_t_wrt_tau n1 t1 ->
+    degree_tmrcd_wrt_tau n1 tmrcd1 ->
+    degree_tmrcd_wrt_tau n1 (tmrcd_tmrcd_cons l1 t1 tmrcd1).
 
-Combined Scheme degree_t_wrt_t_mutind from degree_t_wrt_t_ind'.
+Scheme degree_t_wrt_t_ind' := Induction for degree_t_wrt_t Sort Prop
+  with degree_tmrcd_wrt_t_ind' := Induction for degree_tmrcd_wrt_t Sort Prop.
 
-Scheme degree_t_wrt_tau_ind' := Induction for degree_t_wrt_tau Sort Prop.
+Combined Scheme degree_t_wrt_t_degree_tmrcd_wrt_t_mutind from degree_t_wrt_t_ind',degree_tmrcd_wrt_t_ind'.
 
-Combined Scheme degree_t_wrt_tau_mutind from degree_t_wrt_tau_ind'.
+Scheme degree_t_wrt_tau_ind' := Induction for degree_t_wrt_tau Sort Prop
+  with degree_tmrcd_wrt_tau_ind' := Induction for degree_tmrcd_wrt_tau Sort Prop.
+
+Combined Scheme degree_t_wrt_tau_degree_tmrcd_wrt_tau_mutind from degree_t_wrt_tau_ind',degree_tmrcd_wrt_tau_ind'.
 
 #[export] Hint Constructors degree_t_wrt_t : core lngen.
 
+#[export] Hint Constructors degree_tmrcd_wrt_t : core lngen.
+
 #[export] Hint Constructors degree_t_wrt_tau : core lngen.
 
-Inductive degree_v_wrt_t : nat -> v -> Prop :=
-  | degree_wrt_t_v_Abs : forall n1 t1,
-    degree_t_wrt_t (S n1) t1 ->
-    degree_v_wrt_t n1 (v_Abs t1)
-  | degree_wrt_t_v_Lit : forall n1 lit1,
-    degree_v_wrt_t n1 (v_Lit lit1)
-  | degree_wrt_t_v_Pair : forall n1 v1 v2,
-    degree_v_wrt_t n1 v1 ->
-    degree_v_wrt_t n1 v2 ->
-    degree_v_wrt_t n1 (v_Pair v1 v2)
-  | degree_wrt_t_v_Rcd : forall n1 l1 v1,
-    degree_v_wrt_t n1 v1 ->
-    degree_v_wrt_t n1 (v_Rcd l1 v1)
-  | degree_wrt_t_v_Inl : forall n1 v1,
-    degree_v_wrt_t n1 v1 ->
-    degree_v_wrt_t n1 (v_Inl v1)
-  | degree_wrt_t_v_Inr : forall n1 v1,
-    degree_v_wrt_t n1 v1 ->
-    degree_v_wrt_t n1 (v_Inr v1)
-  | degree_wrt_t_v_Fold : forall n1 v1,
-    degree_v_wrt_t n1 v1 ->
-    degree_v_wrt_t n1 (v_Fold v1).
-
-Inductive degree_v_wrt_tau : nat -> v -> Prop :=
-  | degree_wrt_tau_v_Abs : forall n1 t1,
-    degree_t_wrt_tau n1 t1 ->
-    degree_v_wrt_tau n1 (v_Abs t1)
-  | degree_wrt_tau_v_Lit : forall n1 lit1,
-    degree_v_wrt_tau n1 (v_Lit lit1)
-  | degree_wrt_tau_v_Pair : forall n1 v1 v2,
-    degree_v_wrt_tau n1 v1 ->
-    degree_v_wrt_tau n1 v2 ->
-    degree_v_wrt_tau n1 (v_Pair v1 v2)
-  | degree_wrt_tau_v_Rcd : forall n1 l1 v1,
-    degree_v_wrt_tau n1 v1 ->
-    degree_v_wrt_tau n1 (v_Rcd l1 v1)
-  | degree_wrt_tau_v_Inl : forall n1 v1,
-    degree_v_wrt_tau n1 v1 ->
-    degree_v_wrt_tau n1 (v_Inl v1)
-  | degree_wrt_tau_v_Inr : forall n1 v1,
-    degree_v_wrt_tau n1 v1 ->
-    degree_v_wrt_tau n1 (v_Inr v1)
-  | degree_wrt_tau_v_Fold : forall n1 v1,
-    degree_v_wrt_tau n1 v1 ->
-    degree_v_wrt_tau n1 (v_Fold v1).
-
-Scheme degree_v_wrt_t_ind' := Induction for degree_v_wrt_t Sort Prop.
-
-Combined Scheme degree_v_wrt_t_mutind from degree_v_wrt_t_ind'.
-
-Scheme degree_v_wrt_tau_ind' := Induction for degree_v_wrt_tau Sort Prop.
-
-Combined Scheme degree_v_wrt_tau_mutind from degree_v_wrt_tau_ind'.
-
-#[export] Hint Constructors degree_v_wrt_t : core lngen.
-
-#[export] Hint Constructors degree_v_wrt_tau : core lngen.
+#[export] Hint Constructors degree_tmrcd_wrt_tau : core lngen.
 
 Inductive degree_K_wrt_t : nat -> K -> Prop :=
   | degree_wrt_t_K_AppL : forall n1 t1,
     degree_t_wrt_t n1 t1 ->
     degree_K_wrt_t n1 (K_AppL t1)
-  | degree_wrt_t_K_AppR : forall n1 v1,
-    degree_v_wrt_t n1 v1 ->
-    degree_K_wrt_t n1 (K_AppR v1)
+  | degree_wrt_t_K_AppR : forall n1 t1,
+    degree_t_wrt_t n1 t1 ->
+    degree_K_wrt_t n1 (K_AppR t1)
   | degree_wrt_t_K_Cond : forall n1 t1 t2,
     degree_t_wrt_t n1 t1 ->
     degree_t_wrt_t n1 t2 ->
@@ -827,9 +788,9 @@ Inductive degree_K_wrt_t : nat -> K -> Prop :=
   | degree_wrt_t_K_Pair1 : forall n1 t1,
     degree_t_wrt_t n1 t1 ->
     degree_K_wrt_t n1 (K_Pair1 t1)
-  | degree_wrt_t_K_Pair2 : forall n1 v1,
-    degree_v_wrt_t n1 v1 ->
-    degree_K_wrt_t n1 (K_Pair2 v1)
+  | degree_wrt_t_K_Pair2 : forall n1 t1,
+    degree_t_wrt_t n1 t1 ->
+    degree_K_wrt_t n1 (K_Pair2 t1)
   | degree_wrt_t_K_Fst : forall n1,
     degree_K_wrt_t n1 (K_Fst)
   | degree_wrt_t_K_Snd : forall n1,
@@ -840,9 +801,6 @@ Inductive degree_K_wrt_t : nat -> K -> Prop :=
     degree_K_wrt_t n1 (K_Inr)
   | degree_wrt_t_K_Proj : forall n1 l1,
     degree_K_wrt_t n1 (K_Proj l1)
-  | degree_wrt_t_K_Let : forall n1 x1 t1,
-    degree_t_wrt_t n1 t1 ->
-    degree_K_wrt_t n1 (K_Let x1 t1)
   | degree_wrt_t_K_Fold : forall n1,
     degree_K_wrt_t n1 (K_Fold)
   | degree_wrt_t_K_Unfold : forall n1,
@@ -856,9 +814,9 @@ Inductive degree_K_wrt_tau : nat -> K -> Prop :=
   | degree_wrt_tau_K_AppL : forall n1 t1,
     degree_t_wrt_tau n1 t1 ->
     degree_K_wrt_tau n1 (K_AppL t1)
-  | degree_wrt_tau_K_AppR : forall n1 v1,
-    degree_v_wrt_tau n1 v1 ->
-    degree_K_wrt_tau n1 (K_AppR v1)
+  | degree_wrt_tau_K_AppR : forall n1 t1,
+    degree_t_wrt_tau n1 t1 ->
+    degree_K_wrt_tau n1 (K_AppR t1)
   | degree_wrt_tau_K_Cond : forall n1 t1 t2,
     degree_t_wrt_tau n1 t1 ->
     degree_t_wrt_tau n1 t2 ->
@@ -866,9 +824,9 @@ Inductive degree_K_wrt_tau : nat -> K -> Prop :=
   | degree_wrt_tau_K_Pair1 : forall n1 t1,
     degree_t_wrt_tau n1 t1 ->
     degree_K_wrt_tau n1 (K_Pair1 t1)
-  | degree_wrt_tau_K_Pair2 : forall n1 v1,
-    degree_v_wrt_tau n1 v1 ->
-    degree_K_wrt_tau n1 (K_Pair2 v1)
+  | degree_wrt_tau_K_Pair2 : forall n1 t1,
+    degree_t_wrt_tau n1 t1 ->
+    degree_K_wrt_tau n1 (K_Pair2 t1)
   | degree_wrt_tau_K_Fst : forall n1,
     degree_K_wrt_tau n1 (K_Fst)
   | degree_wrt_tau_K_Snd : forall n1,
@@ -879,9 +837,6 @@ Inductive degree_K_wrt_tau : nat -> K -> Prop :=
     degree_K_wrt_tau n1 (K_Inr)
   | degree_wrt_tau_K_Proj : forall n1 l1,
     degree_K_wrt_tau n1 (K_Proj l1)
-  | degree_wrt_tau_K_Let : forall n1 x1 t1,
-    degree_t_wrt_tau n1 t1 ->
-    degree_K_wrt_tau n1 (K_Let x1 t1)
   | degree_wrt_tau_K_Fold : forall n1,
     degree_K_wrt_tau n1 (K_Fold)
   | degree_wrt_tau_K_Unfold : forall n1,
@@ -902,6 +857,34 @@ Combined Scheme degree_K_wrt_tau_mutind from degree_K_wrt_tau_ind'.
 #[export] Hint Constructors degree_K_wrt_t : core lngen.
 
 #[export] Hint Constructors degree_K_wrt_tau : core lngen.
+
+Inductive degree_Krcd_wrt_t : nat -> Krcd -> Prop :=
+  | degree_wrt_t_Krcd_Rcd1 : forall n1 l1 tmrcd1,
+    degree_tmrcd_wrt_t n1 tmrcd1 ->
+    degree_Krcd_wrt_t n1 (Krcd_Rcd1 l1 tmrcd1)
+  | degree_wrt_t_Krcd_Rcd2 : forall n1 l1 t1,
+    degree_t_wrt_t n1 t1 ->
+    degree_Krcd_wrt_t n1 (Krcd_Rcd2 l1 t1).
+
+Inductive degree_Krcd_wrt_tau : nat -> Krcd -> Prop :=
+  | degree_wrt_tau_Krcd_Rcd1 : forall n1 l1 tmrcd1,
+    degree_tmrcd_wrt_tau n1 tmrcd1 ->
+    degree_Krcd_wrt_tau n1 (Krcd_Rcd1 l1 tmrcd1)
+  | degree_wrt_tau_Krcd_Rcd2 : forall n1 l1 t1,
+    degree_t_wrt_tau n1 t1 ->
+    degree_Krcd_wrt_tau n1 (Krcd_Rcd2 l1 t1).
+
+Scheme degree_Krcd_wrt_t_ind' := Induction for degree_Krcd_wrt_t Sort Prop.
+
+Combined Scheme degree_Krcd_wrt_t_mutind from degree_Krcd_wrt_t_ind'.
+
+Scheme degree_Krcd_wrt_tau_ind' := Induction for degree_Krcd_wrt_tau Sort Prop.
+
+Combined Scheme degree_Krcd_wrt_tau_mutind from degree_Krcd_wrt_tau_ind'.
+
+#[export] Hint Constructors degree_Krcd_wrt_t : core lngen.
+
+#[export] Hint Constructors degree_Krcd_wrt_tau : core lngen.
 
 Inductive degree_Tau_wrt_tau : nat -> Tau -> Prop :=
   | degree_wrt_tau_typ_typ : forall n1 D1 tau1,
@@ -928,7 +911,6 @@ Scheme degree_PI_wrt_tau_ind' := Induction for degree_PI_wrt_tau Sort Prop.
 Combined Scheme degree_PI_wrt_tau_mutind from degree_PI_wrt_tau_ind'.
 
 #[export] Hint Constructors degree_PI_wrt_tau : core lngen.
-
 
 (* *********************************************************************** *)
 (** * Local closure (version in [Set], induction principles) *)
@@ -961,28 +943,43 @@ Inductive lc_set_tau : tau -> Set :=
   | lc_set_tau_fix : forall tau1,
     (forall alpha1 : typevar, lc_set_tau (open_tau_wrt_tau tau1 (tau_var_f alpha1))) ->
     lc_set_tau (tau_fix tau1)
-  | lc_set_tau_rcd : forall l1 tau1,
-    lc_set_tau tau1 ->
-    lc_set_tau (tau_rcd l1 tau1)
+  | lc_set_tau_rcd : forall tyrcd1,
+    lc_set_tyrcd tyrcd1 ->
+    lc_set_tau (tau_rcd tyrcd1)
   | lc_set_tau_sum : forall tau1 tau2,
     lc_set_tau tau1 ->
     lc_set_tau tau2 ->
-    lc_set_tau (tau_sum tau1 tau2).
-Scheme lc_tau_ind' := Induction for lc_tau Sort Prop.
+    lc_set_tau (tau_sum tau1 tau2)
 
-Combined Scheme lc_tau_mutind from lc_tau_ind'.
+with lc_set_tyrcd : tyrcd -> Set :=
+  | lc_set_tyrcd_tyrcd_nil :
+    lc_set_tyrcd (tyrcd_tyrcd_nil)
+  | lc_set_tyrcd_tyrcd_cons : forall l1 tau1 tyrcd1,
+    lc_set_tau tau1 ->
+    lc_set_tyrcd tyrcd1 ->
+    lc_set_tyrcd (tyrcd_tyrcd_cons l1 tau1 tyrcd1).
+Scheme lc_tau_ind' := Induction for lc_tau Sort Prop
+  with lc_tyrcd_ind' := Induction for lc_tyrcd Sort Prop.
 
-Scheme lc_set_tau_ind' := Induction for lc_set_tau Sort Prop.
+Combined Scheme lc_tau_lc_tyrcd_mutind from lc_tau_ind',lc_tyrcd_ind'.
 
-Combined Scheme lc_set_tau_mutind from lc_set_tau_ind'.
+Scheme lc_set_tau_ind' := Induction for lc_set_tau Sort Prop
+  with lc_set_tyrcd_ind' := Induction for lc_set_tyrcd Sort Prop.
 
-Scheme lc_set_tau_rec' := Induction for lc_set_tau Sort Set.
+Combined Scheme lc_set_tau_lc_set_tyrcd_mutind from lc_set_tau_ind',lc_set_tyrcd_ind'.
 
-Combined Scheme lc_set_tau_mutrec from lc_set_tau_rec'.
+Scheme lc_set_tau_rec' := Induction for lc_set_tau Sort Set
+  with lc_set_tyrcd_rec' := Induction for lc_set_tyrcd Sort Set.
+
+Combined Scheme lc_set_tau_lc_set_tyrcd_mutrec from lc_set_tau_rec',lc_set_tyrcd_rec'.
 
 #[export] Hint Constructors lc_tau : core lngen.
 
+#[export] Hint Constructors lc_tyrcd : core lngen.
+
 #[export] Hint Constructors lc_set_tau : core lngen.
+
+#[export] Hint Constructors lc_set_tyrcd : core lngen.
 
 Inductive lc_set_D : D -> Set :=
   | lc_set_mctx_empty :
@@ -1086,9 +1083,9 @@ Inductive lc_set_t : t -> Set :=
     lc_set_t t1 ->
     lc_set_t t2 ->
     lc_set_t (t_prod t1 t2)
-  | lc_set_t_rcd : forall l1 t1,
-    lc_set_t t1 ->
-    lc_set_t (t_rcd l1 t1)
+  | lc_set_t_rcd : forall tmrcd1,
+    lc_set_tmrcd tmrcd1 ->
+    lc_set_t (t_rcd tmrcd1)
   | lc_set_t_inl : forall t1,
     lc_set_t t1 ->
     lc_set_t (t_inl t1)
@@ -1137,68 +1134,45 @@ Inductive lc_set_t : t -> Set :=
     lc_set_t t1 ->
     lc_set_t t2 ->
     lc_set_t t3 ->
-    lc_set_t (t_case t1 t2 t3).
-Scheme lc_t_ind' := Induction for lc_t Sort Prop.
+    lc_set_t (t_case t1 t2 t3)
 
-Combined Scheme lc_t_mutind from lc_t_ind'.
+with lc_set_tmrcd : tmrcd -> Set :=
+  | lc_set_tmrcd_tmrcd_nil :
+    lc_set_tmrcd (tmrcd_tmrcd_nil)
+  | lc_set_tmrcd_tmrcd_cons : forall l1 t1 tmrcd1,
+    lc_set_t t1 ->
+    lc_set_tmrcd tmrcd1 ->
+    lc_set_tmrcd (tmrcd_tmrcd_cons l1 t1 tmrcd1).
+Scheme lc_t_ind' := Induction for lc_t Sort Prop
+  with lc_tmrcd_ind' := Induction for lc_tmrcd Sort Prop.
 
-Scheme lc_set_t_ind' := Induction for lc_set_t Sort Prop.
+Combined Scheme lc_t_lc_tmrcd_mutind from lc_t_ind',lc_tmrcd_ind'.
 
-Combined Scheme lc_set_t_mutind from lc_set_t_ind'.
+Scheme lc_set_t_ind' := Induction for lc_set_t Sort Prop
+  with lc_set_tmrcd_ind' := Induction for lc_set_tmrcd Sort Prop.
 
-Scheme lc_set_t_rec' := Induction for lc_set_t Sort Set.
+Combined Scheme lc_set_t_lc_set_tmrcd_mutind from lc_set_t_ind',lc_set_tmrcd_ind'.
 
-Combined Scheme lc_set_t_mutrec from lc_set_t_rec'.
+Scheme lc_set_t_rec' := Induction for lc_set_t Sort Set
+  with lc_set_tmrcd_rec' := Induction for lc_set_tmrcd Sort Set.
+
+Combined Scheme lc_set_t_lc_set_tmrcd_mutrec from lc_set_t_rec',lc_set_tmrcd_rec'.
 
 #[export] Hint Constructors lc_t : core lngen.
 
+#[export] Hint Constructors lc_tmrcd : core lngen.
+
 #[export] Hint Constructors lc_set_t : core lngen.
 
-Inductive lc_set_v : v -> Set :=
-  | lc_set_v_Abs : forall t1,
-    (forall x1 : termvar, lc_set_t (open_t_wrt_t t1 (t_var_f x1))) ->
-    lc_set_v (v_Abs t1)
-  | lc_set_v_Lit : forall lit1,
-    lc_set_v (v_Lit lit1)
-  | lc_set_v_Pair : forall v1 v2,
-    lc_set_v v1 ->
-    lc_set_v v2 ->
-    lc_set_v (v_Pair v1 v2)
-  | lc_set_v_Rcd : forall l1 v1,
-    lc_set_v v1 ->
-    lc_set_v (v_Rcd l1 v1)
-  | lc_set_v_Inl : forall v1,
-    lc_set_v v1 ->
-    lc_set_v (v_Inl v1)
-  | lc_set_v_Inr : forall v1,
-    lc_set_v v1 ->
-    lc_set_v (v_Inr v1)
-  | lc_set_v_Fold : forall v1,
-    lc_set_v v1 ->
-    lc_set_v (v_Fold v1).
-Scheme lc_v_ind' := Induction for lc_v Sort Prop.
-
-Combined Scheme lc_v_mutind from lc_v_ind'.
-
-Scheme lc_set_v_ind' := Induction for lc_set_v Sort Prop.
-
-Combined Scheme lc_set_v_mutind from lc_set_v_ind'.
-
-Scheme lc_set_v_rec' := Induction for lc_set_v Sort Set.
-
-Combined Scheme lc_set_v_mutrec from lc_set_v_rec'.
-
-#[export] Hint Constructors lc_v : core lngen.
-
-#[export] Hint Constructors lc_set_v : core lngen.
+#[export] Hint Constructors lc_set_tmrcd : core lngen.
 
 Inductive lc_set_K : K -> Set :=
   | lc_set_K_AppL : forall t1,
     lc_set_t t1 ->
     lc_set_K (K_AppL t1)
-  | lc_set_K_AppR : forall v1,
-    lc_set_v v1 ->
-    lc_set_K (K_AppR v1)
+  | lc_set_K_AppR : forall t1,
+    lc_set_t t1 ->
+    lc_set_K (K_AppR t1)
   | lc_set_K_Cond : forall t1 t2,
     lc_set_t t1 ->
     lc_set_t t2 ->
@@ -1206,9 +1180,9 @@ Inductive lc_set_K : K -> Set :=
   | lc_set_K_Pair1 : forall t1,
     lc_set_t t1 ->
     lc_set_K (K_Pair1 t1)
-  | lc_set_K_Pair2 : forall v1,
-    lc_set_v v1 ->
-    lc_set_K (K_Pair2 v1)
+  | lc_set_K_Pair2 : forall t1,
+    lc_set_t t1 ->
+    lc_set_K (K_Pair2 t1)
   | lc_set_K_Fst :
     lc_set_K (K_Fst)
   | lc_set_K_Snd :
@@ -1219,9 +1193,6 @@ Inductive lc_set_K : K -> Set :=
     lc_set_K (K_Inr)
   | lc_set_K_Proj : forall l1,
     lc_set_K (K_Proj l1)
-  | lc_set_K_Let : forall x1 t1,
-    lc_set_t t1 ->
-    lc_set_K (K_Let x1 t1)
   | lc_set_K_Fold :
     lc_set_K (K_Fold)
   | lc_set_K_Unfold :
@@ -1245,6 +1216,29 @@ Combined Scheme lc_set_K_mutrec from lc_set_K_rec'.
 #[export] Hint Constructors lc_K : core lngen.
 
 #[export] Hint Constructors lc_set_K : core lngen.
+
+Inductive lc_set_Krcd : Krcd -> Set :=
+  | lc_set_Krcd_Rcd1 : forall l1 tmrcd1,
+    lc_set_tmrcd tmrcd1 ->
+    lc_set_Krcd (Krcd_Rcd1 l1 tmrcd1)
+  | lc_set_Krcd_Rcd2 : forall l1 t1,
+    lc_set_t t1 ->
+    lc_set_Krcd (Krcd_Rcd2 l1 t1).
+Scheme lc_Krcd_ind' := Induction for lc_Krcd Sort Prop.
+
+Combined Scheme lc_Krcd_mutind from lc_Krcd_ind'.
+
+Scheme lc_set_Krcd_ind' := Induction for lc_set_Krcd Sort Prop.
+
+Combined Scheme lc_set_Krcd_mutind from lc_set_Krcd_ind'.
+
+Scheme lc_set_Krcd_rec' := Induction for lc_set_Krcd Sort Set.
+
+Combined Scheme lc_set_Krcd_mutrec from lc_set_Krcd_rec'.
+
+#[export] Hint Constructors lc_Krcd : core lngen.
+
+#[export] Hint Constructors lc_set_Krcd : core lngen.
 
 Inductive lc_set_Tau : Tau -> Set :=
   | lc_set_typ_typ : forall D1 tau1,
@@ -1290,13 +1284,16 @@ Combined Scheme lc_set_PI_mutrec from lc_set_PI_rec'.
 
 #[export] Hint Constructors lc_set_PI : core lngen.
 
-
 (* *********************************************************************** *)
 (** * Body *)
 
 Definition body_tau_wrt_tau tau1 := forall alpha1, lc_tau (open_tau_wrt_tau tau1 (tau_var_f alpha1)).
 
+Definition body_tyrcd_wrt_tau tyrcd1 := forall alpha1, lc_tyrcd (open_tyrcd_wrt_tau tyrcd1 (tau_var_f alpha1)).
+
 #[export] Hint Unfold body_tau_wrt_tau : core.
+
+#[export] Hint Unfold body_tyrcd_wrt_tau : core.
 
 Definition body_D_wrt_tau D1 := forall alpha1, lc_D (open_D_wrt_tau D1 (tau_var_f alpha1)).
 
@@ -1316,19 +1313,19 @@ Definition body_H_wrt_tau H1 := forall alpha1, lc_H (open_H_wrt_tau H1 (tau_var_
 
 Definition body_t_wrt_t t1 := forall x1, lc_t (open_t_wrt_t t1 (t_var_f x1)).
 
+Definition body_tmrcd_wrt_t tmrcd1 := forall x1, lc_tmrcd (open_tmrcd_wrt_t tmrcd1 (t_var_f x1)).
+
 Definition body_t_wrt_tau t1 := forall alpha1, lc_t (open_t_wrt_tau t1 (tau_var_f alpha1)).
+
+Definition body_tmrcd_wrt_tau tmrcd1 := forall alpha1, lc_tmrcd (open_tmrcd_wrt_tau tmrcd1 (tau_var_f alpha1)).
 
 #[export] Hint Unfold body_t_wrt_t : core.
 
+#[export] Hint Unfold body_tmrcd_wrt_t : core.
+
 #[export] Hint Unfold body_t_wrt_tau : core.
 
-Definition body_v_wrt_t v1 := forall x1, lc_v (open_v_wrt_t v1 (t_var_f x1)).
-
-Definition body_v_wrt_tau v1 := forall alpha1, lc_v (open_v_wrt_tau v1 (tau_var_f alpha1)).
-
-#[export] Hint Unfold body_v_wrt_t : core.
-
-#[export] Hint Unfold body_v_wrt_tau : core.
+#[export] Hint Unfold body_tmrcd_wrt_tau : core.
 
 Definition body_K_wrt_t K1 := forall x1, lc_K (open_K_wrt_t K1 (t_var_f x1)).
 
@@ -1338,6 +1335,14 @@ Definition body_K_wrt_tau K1 := forall alpha1, lc_K (open_K_wrt_tau K1 (tau_var_
 
 #[export] Hint Unfold body_K_wrt_tau : core.
 
+Definition body_Krcd_wrt_t Krcd1 := forall x1, lc_Krcd (open_Krcd_wrt_t Krcd1 (t_var_f x1)).
+
+Definition body_Krcd_wrt_tau Krcd1 := forall alpha1, lc_Krcd (open_Krcd_wrt_tau Krcd1 (tau_var_f alpha1)).
+
+#[export] Hint Unfold body_Krcd_wrt_t : core.
+
+#[export] Hint Unfold body_Krcd_wrt_tau : core.
+
 Definition body_Tau_wrt_tau Tau1 := forall alpha1, lc_Tau (open_Tau_wrt_tau Tau1 (tau_var_f alpha1)).
 
 #[export] Hint Unfold body_Tau_wrt_tau : core.
@@ -1345,7 +1350,6 @@ Definition body_Tau_wrt_tau Tau1 := forall alpha1, lc_Tau (open_Tau_wrt_tau Tau1
 Definition body_PI_wrt_tau PI1 := forall alpha1, lc_PI (open_PI_wrt_tau PI1 (tau_var_f alpha1)).
 
 #[export] Hint Unfold body_PI_wrt_tau : core.
-
 
 (* *********************************************************************** *)
 (** * Tactic support *)
@@ -1363,7 +1367,6 @@ Ltac default_case_split ::=
     | progress safe_f_equal
     ].
 
-
 (* *********************************************************************** *)
 (** * Theorems about [size] *)
 
@@ -1372,10 +1375,11 @@ Ltac default_autorewrite ::= fail.
 
 (* begin hide *)
 
-Lemma size_tau_min_mutual :
-(forall tau1, 1 <= size_tau tau1).
+Lemma size_tau_min_size_tyrcd_min_mutual :
+(forall tau1, 1 <= size_tau tau1) /\
+(forall tyrcd1, 1 <= size_tyrcd tyrcd1).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -1384,10 +1388,18 @@ Qed.
 Lemma size_tau_min :
 forall tau1, 1 <= size_tau tau1.
 Proof.
-pose proof size_tau_min_mutual as H; intuition eauto.
+pose proof size_tau_min_size_tyrcd_min_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve size_tau_min : lngen.
+
+Lemma size_tyrcd_min :
+forall tyrcd1, 1 <= size_tyrcd tyrcd1.
+Proof.
+pose proof size_tau_min_size_tyrcd_min_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve size_tyrcd_min : lngen.
 
 (* begin hide *)
 
@@ -1467,11 +1479,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma size_P_min_size_N_min_mutual :
+Lemma size_P_min_size_N_min_size_prcd_min_size_nrcd_min_mutual :
 (forall P1, 1 <= size_P P1) /\
-(forall N1, 1 <= size_N N1).
+(forall N1, 1 <= size_N N1) /\
+(forall prcd1, 1 <= size_prcd prcd1) /\
+(forall nrcd1, 1 <= size_nrcd nrcd1).
 Proof.
-apply_mutual_ind P_N_mutind;
+apply_mutual_ind P_N_prcd_nrcd_mutind;
 default_simp.
 Qed.
 
@@ -1480,7 +1494,7 @@ Qed.
 Lemma size_P_min :
 forall P1, 1 <= size_P P1.
 Proof.
-pose proof size_P_min_size_N_min_mutual as H; intuition eauto.
+pose proof size_P_min_size_N_min_size_prcd_min_size_nrcd_min_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve size_P_min : lngen.
@@ -1488,10 +1502,26 @@ Qed.
 Lemma size_N_min :
 forall N1, 1 <= size_N N1.
 Proof.
-pose proof size_P_min_size_N_min_mutual as H; intuition eauto.
+pose proof size_P_min_size_N_min_size_prcd_min_size_nrcd_min_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve size_N_min : lngen.
+
+Lemma size_prcd_min :
+forall prcd1, 1 <= size_prcd prcd1.
+Proof.
+pose proof size_P_min_size_N_min_size_prcd_min_size_nrcd_min_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve size_prcd_min : lngen.
+
+Lemma size_nrcd_min :
+forall nrcd1, 1 <= size_nrcd nrcd1.
+Proof.
+pose proof size_P_min_size_N_min_size_prcd_min_size_nrcd_min_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve size_nrcd_min : lngen.
 
 (* begin hide *)
 
@@ -1533,10 +1563,11 @@ Qed.
 
 (* begin hide *)
 
-Lemma size_t_min_mutual :
-(forall t1, 1 <= size_t t1).
+Lemma size_t_min_size_tmrcd_min_mutual :
+(forall t1, 1 <= size_t t1) /\
+(forall tmrcd1, 1 <= size_tmrcd tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -1545,48 +1576,18 @@ Qed.
 Lemma size_t_min :
 forall t1, 1 <= size_t t1.
 Proof.
-pose proof size_t_min_mutual as H; intuition eauto.
+pose proof size_t_min_size_tmrcd_min_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve size_t_min : lngen.
 
-(* begin hide *)
-
-Lemma size_lit_min_mutual :
-(forall lit1, 1 <= size_lit lit1).
+Lemma size_tmrcd_min :
+forall tmrcd1, 1 <= size_tmrcd tmrcd1.
 Proof.
-apply_mutual_ind lit_mutind;
-default_simp.
+pose proof size_t_min_size_tmrcd_min_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-Lemma size_lit_min :
-forall lit1, 1 <= size_lit lit1.
-Proof.
-pose proof size_lit_min_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve size_lit_min : lngen.
-
-(* begin hide *)
-
-Lemma size_v_min_mutual :
-(forall v1, 1 <= size_v v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma size_v_min :
-forall v1, 1 <= size_v v1.
-Proof.
-pose proof size_v_min_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve size_v_min : lngen.
+#[export] Hint Resolve size_tmrcd_min : lngen.
 
 (* begin hide *)
 
@@ -1606,6 +1607,25 @@ pose proof size_K_min_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve size_K_min : lngen.
+
+(* begin hide *)
+
+Lemma size_Krcd_min_mutual :
+(forall Krcd1, 1 <= size_Krcd Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma size_Krcd_min :
+forall Krcd1, 1 <= size_Krcd Krcd1.
+Proof.
+pose proof size_Krcd_min_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve size_Krcd_min : lngen.
 
 (* begin hide *)
 
@@ -1685,11 +1705,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma size_tau_close_tau_wrt_tau_rec_mutual :
+Lemma size_tau_close_tau_wrt_tau_rec_size_tyrcd_close_tyrcd_wrt_tau_rec_mutual :
 (forall tau1 alpha1 n1,
-  size_tau (close_tau_wrt_tau_rec n1 alpha1 tau1) = size_tau tau1).
+  size_tau (close_tau_wrt_tau_rec n1 alpha1 tau1) = size_tau tau1) /\
+(forall tyrcd1 alpha1 n1,
+  size_tyrcd (close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1) = size_tyrcd tyrcd1).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -1701,11 +1723,25 @@ Lemma size_tau_close_tau_wrt_tau_rec :
 forall tau1 alpha1 n1,
   size_tau (close_tau_wrt_tau_rec n1 alpha1 tau1) = size_tau tau1.
 Proof.
-pose proof size_tau_close_tau_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof size_tau_close_tau_wrt_tau_rec_size_tyrcd_close_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve size_tau_close_tau_wrt_tau_rec : lngen.
 #[export] Hint Rewrite size_tau_close_tau_wrt_tau_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_tyrcd_close_tyrcd_wrt_tau_rec :
+forall tyrcd1 alpha1 n1,
+  size_tyrcd (close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1) = size_tyrcd tyrcd1.
+Proof.
+pose proof size_tau_close_tau_wrt_tau_rec_size_tyrcd_close_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve size_tyrcd_close_tyrcd_wrt_tau_rec : lngen.
+#[export] Hint Rewrite size_tyrcd_close_tyrcd_wrt_tau_rec using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -1815,11 +1851,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma size_t_close_t_wrt_t_rec_mutual :
+Lemma size_t_close_t_wrt_t_rec_size_tmrcd_close_tmrcd_wrt_t_rec_mutual :
 (forall t1 x1 n1,
-  size_t (close_t_wrt_t_rec n1 x1 t1) = size_t t1).
+  size_t (close_t_wrt_t_rec n1 x1 t1) = size_t t1) /\
+(forall tmrcd1 x1 n1,
+  size_tmrcd (close_tmrcd_wrt_t_rec n1 x1 tmrcd1) = size_tmrcd tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -1831,7 +1869,7 @@ Lemma size_t_close_t_wrt_t_rec :
 forall t1 x1 n1,
   size_t (close_t_wrt_t_rec n1 x1 t1) = size_t t1.
 Proof.
-pose proof size_t_close_t_wrt_t_rec_mutual as H; intuition eauto.
+pose proof size_t_close_t_wrt_t_rec_size_tmrcd_close_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve size_t_close_t_wrt_t_rec : lngen.
@@ -1841,11 +1879,27 @@ Qed.
 
 (* begin hide *)
 
-Lemma size_t_close_t_wrt_tau_rec_mutual :
-(forall t1 alpha1 n1,
-  size_t (close_t_wrt_tau_rec n1 alpha1 t1) = size_t t1).
+Lemma size_tmrcd_close_tmrcd_wrt_t_rec :
+forall tmrcd1 x1 n1,
+  size_tmrcd (close_tmrcd_wrt_t_rec n1 x1 tmrcd1) = size_tmrcd tmrcd1.
 Proof.
-apply_mutual_ind t_mutind;
+pose proof size_t_close_t_wrt_t_rec_size_tmrcd_close_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve size_tmrcd_close_tmrcd_wrt_t_rec : lngen.
+#[export] Hint Rewrite size_tmrcd_close_tmrcd_wrt_t_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_t_close_t_wrt_tau_rec_size_tmrcd_close_tmrcd_wrt_tau_rec_mutual :
+(forall t1 alpha1 n1,
+  size_t (close_t_wrt_tau_rec n1 alpha1 t1) = size_t t1) /\
+(forall tmrcd1 alpha1 n1,
+  size_tmrcd (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1) = size_tmrcd tmrcd1).
+Proof.
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -1857,7 +1911,7 @@ Lemma size_t_close_t_wrt_tau_rec :
 forall t1 alpha1 n1,
   size_t (close_t_wrt_tau_rec n1 alpha1 t1) = size_t t1.
 Proof.
-pose proof size_t_close_t_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof size_t_close_t_wrt_tau_rec_size_tmrcd_close_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve size_t_close_t_wrt_tau_rec : lngen.
@@ -1867,53 +1921,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma size_v_close_v_wrt_t_rec_mutual :
-(forall v1 x1 n1,
-  size_v (close_v_wrt_t_rec n1 x1 v1) = size_v v1).
+Lemma size_tmrcd_close_tmrcd_wrt_tau_rec :
+forall tmrcd1 alpha1 n1,
+  size_tmrcd (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1) = size_tmrcd tmrcd1.
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof size_t_close_t_wrt_tau_rec_size_tmrcd_close_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma size_v_close_v_wrt_t_rec :
-forall v1 x1 n1,
-  size_v (close_v_wrt_t_rec n1 x1 v1) = size_v v1.
-Proof.
-pose proof size_v_close_v_wrt_t_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve size_v_close_v_wrt_t_rec : lngen.
-#[export] Hint Rewrite size_v_close_v_wrt_t_rec using solve [auto] : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma size_v_close_v_wrt_tau_rec_mutual :
-(forall v1 alpha1 n1,
-  size_v (close_v_wrt_tau_rec n1 alpha1 v1) = size_v v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma size_v_close_v_wrt_tau_rec :
-forall v1 alpha1 n1,
-  size_v (close_v_wrt_tau_rec n1 alpha1 v1) = size_v v1.
-Proof.
-pose proof size_v_close_v_wrt_tau_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve size_v_close_v_wrt_tau_rec : lngen.
-#[export] Hint Rewrite size_v_close_v_wrt_tau_rec using solve [auto] : lngen.
+#[export] Hint Resolve size_tmrcd_close_tmrcd_wrt_tau_rec : lngen.
+#[export] Hint Rewrite size_tmrcd_close_tmrcd_wrt_tau_rec using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -1966,6 +1982,58 @@ Qed.
 
 #[export] Hint Resolve size_K_close_K_wrt_tau_rec : lngen.
 #[export] Hint Rewrite size_K_close_K_wrt_tau_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_Krcd_close_Krcd_wrt_t_rec_mutual :
+(forall Krcd1 x1 n1,
+  size_Krcd (close_Krcd_wrt_t_rec n1 x1 Krcd1) = size_Krcd Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_Krcd_close_Krcd_wrt_t_rec :
+forall Krcd1 x1 n1,
+  size_Krcd (close_Krcd_wrt_t_rec n1 x1 Krcd1) = size_Krcd Krcd1.
+Proof.
+pose proof size_Krcd_close_Krcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve size_Krcd_close_Krcd_wrt_t_rec : lngen.
+#[export] Hint Rewrite size_Krcd_close_Krcd_wrt_t_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_Krcd_close_Krcd_wrt_tau_rec_mutual :
+(forall Krcd1 alpha1 n1,
+  size_Krcd (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1) = size_Krcd Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_Krcd_close_Krcd_wrt_tau_rec :
+forall Krcd1 alpha1 n1,
+  size_Krcd (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1) = size_Krcd Krcd1.
+Proof.
+pose proof size_Krcd_close_Krcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve size_Krcd_close_Krcd_wrt_tau_rec : lngen.
+#[export] Hint Rewrite size_Krcd_close_Krcd_wrt_tau_rec using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -2031,6 +2099,16 @@ Qed.
 #[export] Hint Resolve size_tau_close_tau_wrt_tau : lngen.
 #[export] Hint Rewrite size_tau_close_tau_wrt_tau using solve [auto] : lngen.
 
+Lemma size_tyrcd_close_tyrcd_wrt_tau :
+forall tyrcd1 alpha1,
+  size_tyrcd (close_tyrcd_wrt_tau alpha1 tyrcd1) = size_tyrcd tyrcd1.
+Proof.
+unfold close_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve size_tyrcd_close_tyrcd_wrt_tau : lngen.
+#[export] Hint Rewrite size_tyrcd_close_tyrcd_wrt_tau using solve [auto] : lngen.
+
 Lemma size_D_close_D_wrt_tau :
 forall D1 alpha1,
   size_D (close_D_wrt_tau alpha1 D1) = size_D D1.
@@ -2081,6 +2159,16 @@ Qed.
 #[export] Hint Resolve size_t_close_t_wrt_t : lngen.
 #[export] Hint Rewrite size_t_close_t_wrt_t using solve [auto] : lngen.
 
+Lemma size_tmrcd_close_tmrcd_wrt_t :
+forall tmrcd1 x1,
+  size_tmrcd (close_tmrcd_wrt_t x1 tmrcd1) = size_tmrcd tmrcd1.
+Proof.
+unfold close_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve size_tmrcd_close_tmrcd_wrt_t : lngen.
+#[export] Hint Rewrite size_tmrcd_close_tmrcd_wrt_t using solve [auto] : lngen.
+
 Lemma size_t_close_t_wrt_tau :
 forall t1 alpha1,
   size_t (close_t_wrt_tau alpha1 t1) = size_t t1.
@@ -2091,25 +2179,15 @@ Qed.
 #[export] Hint Resolve size_t_close_t_wrt_tau : lngen.
 #[export] Hint Rewrite size_t_close_t_wrt_tau using solve [auto] : lngen.
 
-Lemma size_v_close_v_wrt_t :
-forall v1 x1,
-  size_v (close_v_wrt_t x1 v1) = size_v v1.
+Lemma size_tmrcd_close_tmrcd_wrt_tau :
+forall tmrcd1 alpha1,
+  size_tmrcd (close_tmrcd_wrt_tau alpha1 tmrcd1) = size_tmrcd tmrcd1.
 Proof.
-unfold close_v_wrt_t; default_simp.
+unfold close_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve size_v_close_v_wrt_t : lngen.
-#[export] Hint Rewrite size_v_close_v_wrt_t using solve [auto] : lngen.
-
-Lemma size_v_close_v_wrt_tau :
-forall v1 alpha1,
-  size_v (close_v_wrt_tau alpha1 v1) = size_v v1.
-Proof.
-unfold close_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve size_v_close_v_wrt_tau : lngen.
-#[export] Hint Rewrite size_v_close_v_wrt_tau using solve [auto] : lngen.
+#[export] Hint Resolve size_tmrcd_close_tmrcd_wrt_tau : lngen.
+#[export] Hint Rewrite size_tmrcd_close_tmrcd_wrt_tau using solve [auto] : lngen.
 
 Lemma size_K_close_K_wrt_t :
 forall K1 x1,
@@ -2130,6 +2208,26 @@ Qed.
 
 #[export] Hint Resolve size_K_close_K_wrt_tau : lngen.
 #[export] Hint Rewrite size_K_close_K_wrt_tau using solve [auto] : lngen.
+
+Lemma size_Krcd_close_Krcd_wrt_t :
+forall Krcd1 x1,
+  size_Krcd (close_Krcd_wrt_t x1 Krcd1) = size_Krcd Krcd1.
+Proof.
+unfold close_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve size_Krcd_close_Krcd_wrt_t : lngen.
+#[export] Hint Rewrite size_Krcd_close_Krcd_wrt_t using solve [auto] : lngen.
+
+Lemma size_Krcd_close_Krcd_wrt_tau :
+forall Krcd1 alpha1,
+  size_Krcd (close_Krcd_wrt_tau alpha1 Krcd1) = size_Krcd Krcd1.
+Proof.
+unfold close_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve size_Krcd_close_Krcd_wrt_tau : lngen.
+#[export] Hint Rewrite size_Krcd_close_Krcd_wrt_tau using solve [auto] : lngen.
 
 Lemma size_Tau_close_Tau_wrt_tau :
 forall Tau1 alpha1,
@@ -2153,11 +2251,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma size_tau_open_tau_wrt_tau_rec_mutual :
+Lemma size_tau_open_tau_wrt_tau_rec_size_tyrcd_open_tyrcd_wrt_tau_rec_mutual :
 (forall tau1 tau2 n1,
-  size_tau tau1 <= size_tau (open_tau_wrt_tau_rec n1 tau2 tau1)).
+  size_tau tau1 <= size_tau (open_tau_wrt_tau_rec n1 tau2 tau1)) /\
+(forall tyrcd1 tau1 n1,
+  size_tyrcd tyrcd1 <= size_tyrcd (open_tyrcd_wrt_tau_rec n1 tau1 tyrcd1)).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -2169,10 +2269,23 @@ Lemma size_tau_open_tau_wrt_tau_rec :
 forall tau1 tau2 n1,
   size_tau tau1 <= size_tau (open_tau_wrt_tau_rec n1 tau2 tau1).
 Proof.
-pose proof size_tau_open_tau_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof size_tau_open_tau_wrt_tau_rec_size_tyrcd_open_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve size_tau_open_tau_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_tyrcd_open_tyrcd_wrt_tau_rec :
+forall tyrcd1 tau1 n1,
+  size_tyrcd tyrcd1 <= size_tyrcd (open_tyrcd_wrt_tau_rec n1 tau1 tyrcd1).
+Proof.
+pose proof size_tau_open_tau_wrt_tau_rec_size_tyrcd_open_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve size_tyrcd_open_tyrcd_wrt_tau_rec : lngen.
 
 (* end hide *)
 
@@ -2278,11 +2391,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma size_t_open_t_wrt_t_rec_mutual :
+Lemma size_t_open_t_wrt_t_rec_size_tmrcd_open_tmrcd_wrt_t_rec_mutual :
 (forall t1 t2 n1,
-  size_t t1 <= size_t (open_t_wrt_t_rec n1 t2 t1)).
+  size_t t1 <= size_t (open_t_wrt_t_rec n1 t2 t1)) /\
+(forall tmrcd1 t1 n1,
+  size_tmrcd tmrcd1 <= size_tmrcd (open_tmrcd_wrt_t_rec n1 t1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -2294,7 +2409,7 @@ Lemma size_t_open_t_wrt_t_rec :
 forall t1 t2 n1,
   size_t t1 <= size_t (open_t_wrt_t_rec n1 t2 t1).
 Proof.
-pose proof size_t_open_t_wrt_t_rec_mutual as H; intuition eauto.
+pose proof size_t_open_t_wrt_t_rec_size_tmrcd_open_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve size_t_open_t_wrt_t_rec : lngen.
@@ -2303,11 +2418,26 @@ Qed.
 
 (* begin hide *)
 
-Lemma size_t_open_t_wrt_tau_rec_mutual :
-(forall t1 tau1 n1,
-  size_t t1 <= size_t (open_t_wrt_tau_rec n1 tau1 t1)).
+Lemma size_tmrcd_open_tmrcd_wrt_t_rec :
+forall tmrcd1 t1 n1,
+  size_tmrcd tmrcd1 <= size_tmrcd (open_tmrcd_wrt_t_rec n1 t1 tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+pose proof size_t_open_t_wrt_t_rec_size_tmrcd_open_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve size_tmrcd_open_tmrcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_t_open_t_wrt_tau_rec_size_tmrcd_open_tmrcd_wrt_tau_rec_mutual :
+(forall t1 tau1 n1,
+  size_t t1 <= size_t (open_t_wrt_tau_rec n1 tau1 t1)) /\
+(forall tmrcd1 tau1 n1,
+  size_tmrcd tmrcd1 <= size_tmrcd (open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1)).
+Proof.
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -2319,7 +2449,7 @@ Lemma size_t_open_t_wrt_tau_rec :
 forall t1 tau1 n1,
   size_t t1 <= size_t (open_t_wrt_tau_rec n1 tau1 t1).
 Proof.
-pose proof size_t_open_t_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof size_t_open_t_wrt_tau_rec_size_tmrcd_open_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve size_t_open_t_wrt_tau_rec : lngen.
@@ -2328,51 +2458,14 @@ Qed.
 
 (* begin hide *)
 
-Lemma size_v_open_v_wrt_t_rec_mutual :
-(forall v1 t1 n1,
-  size_v v1 <= size_v (open_v_wrt_t_rec n1 t1 v1)).
+Lemma size_tmrcd_open_tmrcd_wrt_tau_rec :
+forall tmrcd1 tau1 n1,
+  size_tmrcd tmrcd1 <= size_tmrcd (open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1).
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof size_t_open_t_wrt_tau_rec_size_tmrcd_open_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma size_v_open_v_wrt_t_rec :
-forall v1 t1 n1,
-  size_v v1 <= size_v (open_v_wrt_t_rec n1 t1 v1).
-Proof.
-pose proof size_v_open_v_wrt_t_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve size_v_open_v_wrt_t_rec : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma size_v_open_v_wrt_tau_rec_mutual :
-(forall v1 tau1 n1,
-  size_v v1 <= size_v (open_v_wrt_tau_rec n1 tau1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma size_v_open_v_wrt_tau_rec :
-forall v1 tau1 n1,
-  size_v v1 <= size_v (open_v_wrt_tau_rec n1 tau1 v1).
-Proof.
-pose proof size_v_open_v_wrt_tau_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve size_v_open_v_wrt_tau_rec : lngen.
+#[export] Hint Resolve size_tmrcd_open_tmrcd_wrt_tau_rec : lngen.
 
 (* end hide *)
 
@@ -2423,6 +2516,56 @@ pose proof size_K_open_K_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve size_K_open_K_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_Krcd_open_Krcd_wrt_t_rec_mutual :
+(forall Krcd1 t1 n1,
+  size_Krcd Krcd1 <= size_Krcd (open_Krcd_wrt_t_rec n1 t1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_Krcd_open_Krcd_wrt_t_rec :
+forall Krcd1 t1 n1,
+  size_Krcd Krcd1 <= size_Krcd (open_Krcd_wrt_t_rec n1 t1 Krcd1).
+Proof.
+pose proof size_Krcd_open_Krcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve size_Krcd_open_Krcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_Krcd_open_Krcd_wrt_tau_rec_mutual :
+(forall Krcd1 tau1 n1,
+  size_Krcd Krcd1 <= size_Krcd (open_Krcd_wrt_tau_rec n1 tau1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_Krcd_open_Krcd_wrt_tau_rec :
+forall Krcd1 tau1 n1,
+  size_Krcd Krcd1 <= size_Krcd (open_Krcd_wrt_tau_rec n1 tau1 Krcd1).
+Proof.
+pose proof size_Krcd_open_Krcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve size_Krcd_open_Krcd_wrt_tau_rec : lngen.
 
 (* end hide *)
 
@@ -2485,6 +2628,15 @@ Qed.
 
 #[export] Hint Resolve size_tau_open_tau_wrt_tau : lngen.
 
+Lemma size_tyrcd_open_tyrcd_wrt_tau :
+forall tyrcd1 tau1,
+  size_tyrcd tyrcd1 <= size_tyrcd (open_tyrcd_wrt_tau tyrcd1 tau1).
+Proof.
+unfold open_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve size_tyrcd_open_tyrcd_wrt_tau : lngen.
+
 Lemma size_D_open_D_wrt_tau :
 forall D1 tau1,
   size_D D1 <= size_D (open_D_wrt_tau D1 tau1).
@@ -2530,6 +2682,15 @@ Qed.
 
 #[export] Hint Resolve size_t_open_t_wrt_t : lngen.
 
+Lemma size_tmrcd_open_tmrcd_wrt_t :
+forall tmrcd1 t1,
+  size_tmrcd tmrcd1 <= size_tmrcd (open_tmrcd_wrt_t tmrcd1 t1).
+Proof.
+unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve size_tmrcd_open_tmrcd_wrt_t : lngen.
+
 Lemma size_t_open_t_wrt_tau :
 forall t1 tau1,
   size_t t1 <= size_t (open_t_wrt_tau t1 tau1).
@@ -2539,23 +2700,14 @@ Qed.
 
 #[export] Hint Resolve size_t_open_t_wrt_tau : lngen.
 
-Lemma size_v_open_v_wrt_t :
-forall v1 t1,
-  size_v v1 <= size_v (open_v_wrt_t v1 t1).
+Lemma size_tmrcd_open_tmrcd_wrt_tau :
+forall tmrcd1 tau1,
+  size_tmrcd tmrcd1 <= size_tmrcd (open_tmrcd_wrt_tau tmrcd1 tau1).
 Proof.
-unfold open_v_wrt_t; default_simp.
+unfold open_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve size_v_open_v_wrt_t : lngen.
-
-Lemma size_v_open_v_wrt_tau :
-forall v1 tau1,
-  size_v v1 <= size_v (open_v_wrt_tau v1 tau1).
-Proof.
-unfold open_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve size_v_open_v_wrt_tau : lngen.
+#[export] Hint Resolve size_tmrcd_open_tmrcd_wrt_tau : lngen.
 
 Lemma size_K_open_K_wrt_t :
 forall K1 t1,
@@ -2574,6 +2726,24 @@ unfold open_K_wrt_tau; default_simp.
 Qed.
 
 #[export] Hint Resolve size_K_open_K_wrt_tau : lngen.
+
+Lemma size_Krcd_open_Krcd_wrt_t :
+forall Krcd1 t1,
+  size_Krcd Krcd1 <= size_Krcd (open_Krcd_wrt_t Krcd1 t1).
+Proof.
+unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve size_Krcd_open_Krcd_wrt_t : lngen.
+
+Lemma size_Krcd_open_Krcd_wrt_tau :
+forall Krcd1 tau1,
+  size_Krcd Krcd1 <= size_Krcd (open_Krcd_wrt_tau Krcd1 tau1).
+Proof.
+unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve size_Krcd_open_Krcd_wrt_tau : lngen.
 
 Lemma size_Tau_open_Tau_wrt_tau :
 forall Tau1 tau1,
@@ -2595,11 +2765,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma size_tau_open_tau_wrt_tau_rec_var_mutual :
+Lemma size_tau_open_tau_wrt_tau_rec_var_size_tyrcd_open_tyrcd_wrt_tau_rec_var_mutual :
 (forall tau1 alpha1 n1,
-  size_tau (open_tau_wrt_tau_rec n1 (tau_var_f alpha1) tau1) = size_tau tau1).
+  size_tau (open_tau_wrt_tau_rec n1 (tau_var_f alpha1) tau1) = size_tau tau1) /\
+(forall tyrcd1 alpha1 n1,
+  size_tyrcd (open_tyrcd_wrt_tau_rec n1 (tau_var_f alpha1) tyrcd1) = size_tyrcd tyrcd1).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -2611,11 +2783,25 @@ Lemma size_tau_open_tau_wrt_tau_rec_var :
 forall tau1 alpha1 n1,
   size_tau (open_tau_wrt_tau_rec n1 (tau_var_f alpha1) tau1) = size_tau tau1.
 Proof.
-pose proof size_tau_open_tau_wrt_tau_rec_var_mutual as H; intuition eauto.
+pose proof size_tau_open_tau_wrt_tau_rec_var_size_tyrcd_open_tyrcd_wrt_tau_rec_var_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve size_tau_open_tau_wrt_tau_rec_var : lngen.
 #[export] Hint Rewrite size_tau_open_tau_wrt_tau_rec_var using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_tyrcd_open_tyrcd_wrt_tau_rec_var :
+forall tyrcd1 alpha1 n1,
+  size_tyrcd (open_tyrcd_wrt_tau_rec n1 (tau_var_f alpha1) tyrcd1) = size_tyrcd tyrcd1.
+Proof.
+pose proof size_tau_open_tau_wrt_tau_rec_var_size_tyrcd_open_tyrcd_wrt_tau_rec_var_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve size_tyrcd_open_tyrcd_wrt_tau_rec_var : lngen.
+#[export] Hint Rewrite size_tyrcd_open_tyrcd_wrt_tau_rec_var using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -2725,11 +2911,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma size_t_open_t_wrt_t_rec_var_mutual :
+Lemma size_t_open_t_wrt_t_rec_var_size_tmrcd_open_tmrcd_wrt_t_rec_var_mutual :
 (forall t1 x1 n1,
-  size_t (open_t_wrt_t_rec n1 (t_var_f x1) t1) = size_t t1).
+  size_t (open_t_wrt_t_rec n1 (t_var_f x1) t1) = size_t t1) /\
+(forall tmrcd1 x1 n1,
+  size_tmrcd (open_tmrcd_wrt_t_rec n1 (t_var_f x1) tmrcd1) = size_tmrcd tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -2741,7 +2929,7 @@ Lemma size_t_open_t_wrt_t_rec_var :
 forall t1 x1 n1,
   size_t (open_t_wrt_t_rec n1 (t_var_f x1) t1) = size_t t1.
 Proof.
-pose proof size_t_open_t_wrt_t_rec_var_mutual as H; intuition eauto.
+pose proof size_t_open_t_wrt_t_rec_var_size_tmrcd_open_tmrcd_wrt_t_rec_var_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve size_t_open_t_wrt_t_rec_var : lngen.
@@ -2751,11 +2939,27 @@ Qed.
 
 (* begin hide *)
 
-Lemma size_t_open_t_wrt_tau_rec_var_mutual :
-(forall t1 alpha1 n1,
-  size_t (open_t_wrt_tau_rec n1 (tau_var_f alpha1) t1) = size_t t1).
+Lemma size_tmrcd_open_tmrcd_wrt_t_rec_var :
+forall tmrcd1 x1 n1,
+  size_tmrcd (open_tmrcd_wrt_t_rec n1 (t_var_f x1) tmrcd1) = size_tmrcd tmrcd1.
 Proof.
-apply_mutual_ind t_mutind;
+pose proof size_t_open_t_wrt_t_rec_var_size_tmrcd_open_tmrcd_wrt_t_rec_var_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve size_tmrcd_open_tmrcd_wrt_t_rec_var : lngen.
+#[export] Hint Rewrite size_tmrcd_open_tmrcd_wrt_t_rec_var using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_t_open_t_wrt_tau_rec_var_size_tmrcd_open_tmrcd_wrt_tau_rec_var_mutual :
+(forall t1 alpha1 n1,
+  size_t (open_t_wrt_tau_rec n1 (tau_var_f alpha1) t1) = size_t t1) /\
+(forall tmrcd1 alpha1 n1,
+  size_tmrcd (open_tmrcd_wrt_tau_rec n1 (tau_var_f alpha1) tmrcd1) = size_tmrcd tmrcd1).
+Proof.
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -2767,7 +2971,7 @@ Lemma size_t_open_t_wrt_tau_rec_var :
 forall t1 alpha1 n1,
   size_t (open_t_wrt_tau_rec n1 (tau_var_f alpha1) t1) = size_t t1.
 Proof.
-pose proof size_t_open_t_wrt_tau_rec_var_mutual as H; intuition eauto.
+pose proof size_t_open_t_wrt_tau_rec_var_size_tmrcd_open_tmrcd_wrt_tau_rec_var_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve size_t_open_t_wrt_tau_rec_var : lngen.
@@ -2777,53 +2981,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma size_v_open_v_wrt_t_rec_var_mutual :
-(forall v1 x1 n1,
-  size_v (open_v_wrt_t_rec n1 (t_var_f x1) v1) = size_v v1).
+Lemma size_tmrcd_open_tmrcd_wrt_tau_rec_var :
+forall tmrcd1 alpha1 n1,
+  size_tmrcd (open_tmrcd_wrt_tau_rec n1 (tau_var_f alpha1) tmrcd1) = size_tmrcd tmrcd1.
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof size_t_open_t_wrt_tau_rec_var_size_tmrcd_open_tmrcd_wrt_tau_rec_var_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma size_v_open_v_wrt_t_rec_var :
-forall v1 x1 n1,
-  size_v (open_v_wrt_t_rec n1 (t_var_f x1) v1) = size_v v1.
-Proof.
-pose proof size_v_open_v_wrt_t_rec_var_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve size_v_open_v_wrt_t_rec_var : lngen.
-#[export] Hint Rewrite size_v_open_v_wrt_t_rec_var using solve [auto] : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma size_v_open_v_wrt_tau_rec_var_mutual :
-(forall v1 alpha1 n1,
-  size_v (open_v_wrt_tau_rec n1 (tau_var_f alpha1) v1) = size_v v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma size_v_open_v_wrt_tau_rec_var :
-forall v1 alpha1 n1,
-  size_v (open_v_wrt_tau_rec n1 (tau_var_f alpha1) v1) = size_v v1.
-Proof.
-pose proof size_v_open_v_wrt_tau_rec_var_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve size_v_open_v_wrt_tau_rec_var : lngen.
-#[export] Hint Rewrite size_v_open_v_wrt_tau_rec_var using solve [auto] : lngen.
+#[export] Hint Resolve size_tmrcd_open_tmrcd_wrt_tau_rec_var : lngen.
+#[export] Hint Rewrite size_tmrcd_open_tmrcd_wrt_tau_rec_var using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -2876,6 +3042,58 @@ Qed.
 
 #[export] Hint Resolve size_K_open_K_wrt_tau_rec_var : lngen.
 #[export] Hint Rewrite size_K_open_K_wrt_tau_rec_var using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_Krcd_open_Krcd_wrt_t_rec_var_mutual :
+(forall Krcd1 x1 n1,
+  size_Krcd (open_Krcd_wrt_t_rec n1 (t_var_f x1) Krcd1) = size_Krcd Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_Krcd_open_Krcd_wrt_t_rec_var :
+forall Krcd1 x1 n1,
+  size_Krcd (open_Krcd_wrt_t_rec n1 (t_var_f x1) Krcd1) = size_Krcd Krcd1.
+Proof.
+pose proof size_Krcd_open_Krcd_wrt_t_rec_var_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve size_Krcd_open_Krcd_wrt_t_rec_var : lngen.
+#[export] Hint Rewrite size_Krcd_open_Krcd_wrt_t_rec_var using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_Krcd_open_Krcd_wrt_tau_rec_var_mutual :
+(forall Krcd1 alpha1 n1,
+  size_Krcd (open_Krcd_wrt_tau_rec n1 (tau_var_f alpha1) Krcd1) = size_Krcd Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma size_Krcd_open_Krcd_wrt_tau_rec_var :
+forall Krcd1 alpha1 n1,
+  size_Krcd (open_Krcd_wrt_tau_rec n1 (tau_var_f alpha1) Krcd1) = size_Krcd Krcd1.
+Proof.
+pose proof size_Krcd_open_Krcd_wrt_tau_rec_var_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve size_Krcd_open_Krcd_wrt_tau_rec_var : lngen.
+#[export] Hint Rewrite size_Krcd_open_Krcd_wrt_tau_rec_var using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -2941,6 +3159,16 @@ Qed.
 #[export] Hint Resolve size_tau_open_tau_wrt_tau_var : lngen.
 #[export] Hint Rewrite size_tau_open_tau_wrt_tau_var using solve [auto] : lngen.
 
+Lemma size_tyrcd_open_tyrcd_wrt_tau_var :
+forall tyrcd1 alpha1,
+  size_tyrcd (open_tyrcd_wrt_tau tyrcd1 (tau_var_f alpha1)) = size_tyrcd tyrcd1.
+Proof.
+unfold open_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve size_tyrcd_open_tyrcd_wrt_tau_var : lngen.
+#[export] Hint Rewrite size_tyrcd_open_tyrcd_wrt_tau_var using solve [auto] : lngen.
+
 Lemma size_D_open_D_wrt_tau_var :
 forall D1 alpha1,
   size_D (open_D_wrt_tau D1 (tau_var_f alpha1)) = size_D D1.
@@ -2991,6 +3219,16 @@ Qed.
 #[export] Hint Resolve size_t_open_t_wrt_t_var : lngen.
 #[export] Hint Rewrite size_t_open_t_wrt_t_var using solve [auto] : lngen.
 
+Lemma size_tmrcd_open_tmrcd_wrt_t_var :
+forall tmrcd1 x1,
+  size_tmrcd (open_tmrcd_wrt_t tmrcd1 (t_var_f x1)) = size_tmrcd tmrcd1.
+Proof.
+unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve size_tmrcd_open_tmrcd_wrt_t_var : lngen.
+#[export] Hint Rewrite size_tmrcd_open_tmrcd_wrt_t_var using solve [auto] : lngen.
+
 Lemma size_t_open_t_wrt_tau_var :
 forall t1 alpha1,
   size_t (open_t_wrt_tau t1 (tau_var_f alpha1)) = size_t t1.
@@ -3001,25 +3239,15 @@ Qed.
 #[export] Hint Resolve size_t_open_t_wrt_tau_var : lngen.
 #[export] Hint Rewrite size_t_open_t_wrt_tau_var using solve [auto] : lngen.
 
-Lemma size_v_open_v_wrt_t_var :
-forall v1 x1,
-  size_v (open_v_wrt_t v1 (t_var_f x1)) = size_v v1.
+Lemma size_tmrcd_open_tmrcd_wrt_tau_var :
+forall tmrcd1 alpha1,
+  size_tmrcd (open_tmrcd_wrt_tau tmrcd1 (tau_var_f alpha1)) = size_tmrcd tmrcd1.
 Proof.
-unfold open_v_wrt_t; default_simp.
+unfold open_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve size_v_open_v_wrt_t_var : lngen.
-#[export] Hint Rewrite size_v_open_v_wrt_t_var using solve [auto] : lngen.
-
-Lemma size_v_open_v_wrt_tau_var :
-forall v1 alpha1,
-  size_v (open_v_wrt_tau v1 (tau_var_f alpha1)) = size_v v1.
-Proof.
-unfold open_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve size_v_open_v_wrt_tau_var : lngen.
-#[export] Hint Rewrite size_v_open_v_wrt_tau_var using solve [auto] : lngen.
+#[export] Hint Resolve size_tmrcd_open_tmrcd_wrt_tau_var : lngen.
+#[export] Hint Rewrite size_tmrcd_open_tmrcd_wrt_tau_var using solve [auto] : lngen.
 
 Lemma size_K_open_K_wrt_t_var :
 forall K1 x1,
@@ -3041,6 +3269,26 @@ Qed.
 #[export] Hint Resolve size_K_open_K_wrt_tau_var : lngen.
 #[export] Hint Rewrite size_K_open_K_wrt_tau_var using solve [auto] : lngen.
 
+Lemma size_Krcd_open_Krcd_wrt_t_var :
+forall Krcd1 x1,
+  size_Krcd (open_Krcd_wrt_t Krcd1 (t_var_f x1)) = size_Krcd Krcd1.
+Proof.
+unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve size_Krcd_open_Krcd_wrt_t_var : lngen.
+#[export] Hint Rewrite size_Krcd_open_Krcd_wrt_t_var using solve [auto] : lngen.
+
+Lemma size_Krcd_open_Krcd_wrt_tau_var :
+forall Krcd1 alpha1,
+  size_Krcd (open_Krcd_wrt_tau Krcd1 (tau_var_f alpha1)) = size_Krcd Krcd1.
+Proof.
+unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve size_Krcd_open_Krcd_wrt_tau_var : lngen.
+#[export] Hint Rewrite size_Krcd_open_Krcd_wrt_tau_var using solve [auto] : lngen.
+
 Lemma size_Tau_open_Tau_wrt_tau_var :
 forall Tau1 alpha1,
   size_Tau (open_Tau_wrt_tau Tau1 (tau_var_f alpha1)) = size_Tau Tau1.
@@ -3061,7 +3309,6 @@ Qed.
 #[export] Hint Resolve size_PI_open_PI_wrt_tau_var : lngen.
 #[export] Hint Rewrite size_PI_open_PI_wrt_tau_var using solve [auto] : lngen.
 
-
 (* *********************************************************************** *)
 (** * Theorems about [degree] *)
 
@@ -3070,12 +3317,15 @@ Ltac default_autorewrite ::= fail.
 
 (* begin hide *)
 
-Lemma degree_tau_wrt_tau_S_mutual :
+Lemma degree_tau_wrt_tau_S_degree_tyrcd_wrt_tau_S_mutual :
 (forall n1 tau1,
   degree_tau_wrt_tau n1 tau1 ->
-  degree_tau_wrt_tau (S n1) tau1).
+  degree_tau_wrt_tau (S n1) tau1) /\
+(forall n1 tyrcd1,
+  degree_tyrcd_wrt_tau n1 tyrcd1 ->
+  degree_tyrcd_wrt_tau (S n1) tyrcd1).
 Proof.
-apply_mutual_ind degree_tau_wrt_tau_mutind;
+apply_mutual_ind degree_tau_wrt_tau_degree_tyrcd_wrt_tau_mutind;
 default_simp.
 Qed.
 
@@ -3086,10 +3336,20 @@ forall n1 tau1,
   degree_tau_wrt_tau n1 tau1 ->
   degree_tau_wrt_tau (S n1) tau1.
 Proof.
-pose proof degree_tau_wrt_tau_S_mutual as H; intuition eauto.
+pose proof degree_tau_wrt_tau_S_degree_tyrcd_wrt_tau_S_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_tau_wrt_tau_S : lngen.
+
+Lemma degree_tyrcd_wrt_tau_S :
+forall n1 tyrcd1,
+  degree_tyrcd_wrt_tau n1 tyrcd1 ->
+  degree_tyrcd_wrt_tau (S n1) tyrcd1.
+Proof.
+pose proof degree_tau_wrt_tau_S_degree_tyrcd_wrt_tau_S_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_tyrcd_wrt_tau_S : lngen.
 
 (* begin hide *)
 
@@ -3185,12 +3445,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_t_S_mutual :
+Lemma degree_t_wrt_t_S_degree_tmrcd_wrt_t_S_mutual :
 (forall n1 t1,
   degree_t_wrt_t n1 t1 ->
-  degree_t_wrt_t (S n1) t1).
+  degree_t_wrt_t (S n1) t1) /\
+(forall n1 tmrcd1,
+  degree_tmrcd_wrt_t n1 tmrcd1 ->
+  degree_tmrcd_wrt_t (S n1) tmrcd1).
 Proof.
-apply_mutual_ind degree_t_wrt_t_mutind;
+apply_mutual_ind degree_t_wrt_t_degree_tmrcd_wrt_t_mutind;
 default_simp.
 Qed.
 
@@ -3201,19 +3464,32 @@ forall n1 t1,
   degree_t_wrt_t n1 t1 ->
   degree_t_wrt_t (S n1) t1.
 Proof.
-pose proof degree_t_wrt_t_S_mutual as H; intuition eauto.
+pose proof degree_t_wrt_t_S_degree_tmrcd_wrt_t_S_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_t_wrt_t_S : lngen.
 
+Lemma degree_tmrcd_wrt_t_S :
+forall n1 tmrcd1,
+  degree_tmrcd_wrt_t n1 tmrcd1 ->
+  degree_tmrcd_wrt_t (S n1) tmrcd1.
+Proof.
+pose proof degree_t_wrt_t_S_degree_tmrcd_wrt_t_S_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_tmrcd_wrt_t_S : lngen.
+
 (* begin hide *)
 
-Lemma degree_t_wrt_tau_S_mutual :
+Lemma degree_t_wrt_tau_S_degree_tmrcd_wrt_tau_S_mutual :
 (forall n1 t1,
   degree_t_wrt_tau n1 t1 ->
-  degree_t_wrt_tau (S n1) t1).
+  degree_t_wrt_tau (S n1) t1) /\
+(forall n1 tmrcd1,
+  degree_tmrcd_wrt_tau n1 tmrcd1 ->
+  degree_tmrcd_wrt_tau (S n1) tmrcd1).
 Proof.
-apply_mutual_ind degree_t_wrt_tau_mutind;
+apply_mutual_ind degree_t_wrt_tau_degree_tmrcd_wrt_tau_mutind;
 default_simp.
 Qed.
 
@@ -3224,56 +3500,20 @@ forall n1 t1,
   degree_t_wrt_tau n1 t1 ->
   degree_t_wrt_tau (S n1) t1.
 Proof.
-pose proof degree_t_wrt_tau_S_mutual as H; intuition eauto.
+pose proof degree_t_wrt_tau_S_degree_tmrcd_wrt_tau_S_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_t_wrt_tau_S : lngen.
 
-(* begin hide *)
-
-Lemma degree_v_wrt_t_S_mutual :
-(forall n1 v1,
-  degree_v_wrt_t n1 v1 ->
-  degree_v_wrt_t (S n1) v1).
+Lemma degree_tmrcd_wrt_tau_S :
+forall n1 tmrcd1,
+  degree_tmrcd_wrt_tau n1 tmrcd1 ->
+  degree_tmrcd_wrt_tau (S n1) tmrcd1.
 Proof.
-apply_mutual_ind degree_v_wrt_t_mutind;
-default_simp.
+pose proof degree_t_wrt_tau_S_degree_tmrcd_wrt_tau_S_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-Lemma degree_v_wrt_t_S :
-forall n1 v1,
-  degree_v_wrt_t n1 v1 ->
-  degree_v_wrt_t (S n1) v1.
-Proof.
-pose proof degree_v_wrt_t_S_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_t_S : lngen.
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_S_mutual :
-(forall n1 v1,
-  degree_v_wrt_tau n1 v1 ->
-  degree_v_wrt_tau (S n1) v1).
-Proof.
-apply_mutual_ind degree_v_wrt_tau_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma degree_v_wrt_tau_S :
-forall n1 v1,
-  degree_v_wrt_tau n1 v1 ->
-  degree_v_wrt_tau (S n1) v1.
-Proof.
-pose proof degree_v_wrt_tau_S_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_tau_S : lngen.
+#[export] Hint Resolve degree_tmrcd_wrt_tau_S : lngen.
 
 (* begin hide *)
 
@@ -3320,6 +3560,52 @@ pose proof degree_K_wrt_tau_S_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_K_wrt_tau_S : lngen.
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_t_S_mutual :
+(forall n1 Krcd1,
+  degree_Krcd_wrt_t n1 Krcd1 ->
+  degree_Krcd_wrt_t (S n1) Krcd1).
+Proof.
+apply_mutual_ind degree_Krcd_wrt_t_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma degree_Krcd_wrt_t_S :
+forall n1 Krcd1,
+  degree_Krcd_wrt_t n1 Krcd1 ->
+  degree_Krcd_wrt_t (S n1) Krcd1.
+Proof.
+pose proof degree_Krcd_wrt_t_S_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_t_S : lngen.
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_S_mutual :
+(forall n1 Krcd1,
+  degree_Krcd_wrt_tau n1 Krcd1 ->
+  degree_Krcd_wrt_tau (S n1) Krcd1).
+Proof.
+apply_mutual_ind degree_Krcd_wrt_tau_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma degree_Krcd_wrt_tau_S :
+forall n1 Krcd1,
+  degree_Krcd_wrt_tau n1 Krcd1 ->
+  degree_Krcd_wrt_tau (S n1) Krcd1.
+Proof.
+pose proof degree_Krcd_wrt_tau_S_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_tau_S : lngen.
 
 (* begin hide *)
 
@@ -3377,6 +3663,16 @@ Qed.
 
 #[export] Hint Resolve degree_tau_wrt_tau_O : lngen.
 
+Lemma degree_tyrcd_wrt_tau_O :
+forall n1 tyrcd1,
+  degree_tyrcd_wrt_tau O tyrcd1 ->
+  degree_tyrcd_wrt_tau n1 tyrcd1.
+Proof.
+induction n1; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_tyrcd_wrt_tau_O : lngen.
+
 Lemma degree_D_wrt_tau_O :
 forall n1 D1,
   degree_D_wrt_tau O D1 ->
@@ -3427,6 +3723,16 @@ Qed.
 
 #[export] Hint Resolve degree_t_wrt_t_O : lngen.
 
+Lemma degree_tmrcd_wrt_t_O :
+forall n1 tmrcd1,
+  degree_tmrcd_wrt_t O tmrcd1 ->
+  degree_tmrcd_wrt_t n1 tmrcd1.
+Proof.
+induction n1; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_tmrcd_wrt_t_O : lngen.
+
 Lemma degree_t_wrt_tau_O :
 forall n1 t1,
   degree_t_wrt_tau O t1 ->
@@ -3437,25 +3743,15 @@ Qed.
 
 #[export] Hint Resolve degree_t_wrt_tau_O : lngen.
 
-Lemma degree_v_wrt_t_O :
-forall n1 v1,
-  degree_v_wrt_t O v1 ->
-  degree_v_wrt_t n1 v1.
+Lemma degree_tmrcd_wrt_tau_O :
+forall n1 tmrcd1,
+  degree_tmrcd_wrt_tau O tmrcd1 ->
+  degree_tmrcd_wrt_tau n1 tmrcd1.
 Proof.
 induction n1; default_simp.
 Qed.
 
-#[export] Hint Resolve degree_v_wrt_t_O : lngen.
-
-Lemma degree_v_wrt_tau_O :
-forall n1 v1,
-  degree_v_wrt_tau O v1 ->
-  degree_v_wrt_tau n1 v1.
-Proof.
-induction n1; default_simp.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_tau_O : lngen.
+#[export] Hint Resolve degree_tmrcd_wrt_tau_O : lngen.
 
 Lemma degree_K_wrt_t_O :
 forall n1 K1,
@@ -3476,6 +3772,26 @@ induction n1; default_simp.
 Qed.
 
 #[export] Hint Resolve degree_K_wrt_tau_O : lngen.
+
+Lemma degree_Krcd_wrt_t_O :
+forall n1 Krcd1,
+  degree_Krcd_wrt_t O Krcd1 ->
+  degree_Krcd_wrt_t n1 Krcd1.
+Proof.
+induction n1; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_t_O : lngen.
+
+Lemma degree_Krcd_wrt_tau_O :
+forall n1 Krcd1,
+  degree_Krcd_wrt_tau O Krcd1 ->
+  degree_Krcd_wrt_tau n1 Krcd1.
+Proof.
+induction n1; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_tau_O : lngen.
 
 Lemma degree_Tau_wrt_tau_O :
 forall n1 Tau1,
@@ -3499,12 +3815,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_tau_wrt_tau_close_tau_wrt_tau_rec_mutual :
+Lemma degree_tau_wrt_tau_close_tau_wrt_tau_rec_degree_tyrcd_wrt_tau_close_tyrcd_wrt_tau_rec_mutual :
 (forall tau1 alpha1 n1,
   degree_tau_wrt_tau n1 tau1 ->
-  degree_tau_wrt_tau (S n1) (close_tau_wrt_tau_rec n1 alpha1 tau1)).
+  degree_tau_wrt_tau (S n1) (close_tau_wrt_tau_rec n1 alpha1 tau1)) /\
+(forall tyrcd1 alpha1 n1,
+  degree_tyrcd_wrt_tau n1 tyrcd1 ->
+  degree_tyrcd_wrt_tau (S n1) (close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1)).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -3517,10 +3836,24 @@ forall tau1 alpha1 n1,
   degree_tau_wrt_tau n1 tau1 ->
   degree_tau_wrt_tau (S n1) (close_tau_wrt_tau_rec n1 alpha1 tau1).
 Proof.
-pose proof degree_tau_wrt_tau_close_tau_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof degree_tau_wrt_tau_close_tau_wrt_tau_rec_degree_tyrcd_wrt_tau_close_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_tau_wrt_tau_close_tau_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_tyrcd_wrt_tau_close_tyrcd_wrt_tau_rec :
+forall tyrcd1 alpha1 n1,
+  degree_tyrcd_wrt_tau n1 tyrcd1 ->
+  degree_tyrcd_wrt_tau (S n1) (close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1).
+Proof.
+pose proof degree_tau_wrt_tau_close_tau_wrt_tau_rec_degree_tyrcd_wrt_tau_close_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_tyrcd_wrt_tau_close_tyrcd_wrt_tau_rec : lngen.
 
 (* end hide *)
 
@@ -3634,12 +3967,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_t_close_t_wrt_t_rec_mutual :
+Lemma degree_t_wrt_t_close_t_wrt_t_rec_degree_tmrcd_wrt_t_close_tmrcd_wrt_t_rec_mutual :
 (forall t1 x1 n1,
   degree_t_wrt_t n1 t1 ->
-  degree_t_wrt_t (S n1) (close_t_wrt_t_rec n1 x1 t1)).
+  degree_t_wrt_t (S n1) (close_t_wrt_t_rec n1 x1 t1)) /\
+(forall tmrcd1 x1 n1,
+  degree_tmrcd_wrt_t n1 tmrcd1 ->
+  degree_tmrcd_wrt_t (S n1) (close_tmrcd_wrt_t_rec n1 x1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -3652,7 +3988,7 @@ forall t1 x1 n1,
   degree_t_wrt_t n1 t1 ->
   degree_t_wrt_t (S n1) (close_t_wrt_t_rec n1 x1 t1).
 Proof.
-pose proof degree_t_wrt_t_close_t_wrt_t_rec_mutual as H; intuition eauto.
+pose proof degree_t_wrt_t_close_t_wrt_t_rec_degree_tmrcd_wrt_t_close_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_t_wrt_t_close_t_wrt_t_rec : lngen.
@@ -3661,12 +3997,29 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_t_close_t_wrt_tau_rec_mutual :
+Lemma degree_tmrcd_wrt_t_close_tmrcd_wrt_t_rec :
+forall tmrcd1 x1 n1,
+  degree_tmrcd_wrt_t n1 tmrcd1 ->
+  degree_tmrcd_wrt_t (S n1) (close_tmrcd_wrt_t_rec n1 x1 tmrcd1).
+Proof.
+pose proof degree_t_wrt_t_close_t_wrt_t_rec_degree_tmrcd_wrt_t_close_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_tmrcd_wrt_t_close_tmrcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_t_wrt_t_close_t_wrt_tau_rec_degree_tmrcd_wrt_t_close_tmrcd_wrt_tau_rec_mutual :
 (forall t1 alpha1 n1 n2,
   degree_t_wrt_t n2 t1 ->
-  degree_t_wrt_t n2 (close_t_wrt_tau_rec n1 alpha1 t1)).
+  degree_t_wrt_t n2 (close_t_wrt_tau_rec n1 alpha1 t1)) /\
+(forall tmrcd1 alpha1 n1 n2,
+  degree_tmrcd_wrt_t n2 tmrcd1 ->
+  degree_tmrcd_wrt_t n2 (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -3679,7 +4032,7 @@ forall t1 alpha1 n1 n2,
   degree_t_wrt_t n2 t1 ->
   degree_t_wrt_t n2 (close_t_wrt_tau_rec n1 alpha1 t1).
 Proof.
-pose proof degree_t_wrt_t_close_t_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof degree_t_wrt_t_close_t_wrt_tau_rec_degree_tmrcd_wrt_t_close_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_t_wrt_t_close_t_wrt_tau_rec : lngen.
@@ -3688,12 +4041,29 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_tau_close_t_wrt_t_rec_mutual :
+Lemma degree_tmrcd_wrt_t_close_tmrcd_wrt_tau_rec :
+forall tmrcd1 alpha1 n1 n2,
+  degree_tmrcd_wrt_t n2 tmrcd1 ->
+  degree_tmrcd_wrt_t n2 (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1).
+Proof.
+pose proof degree_t_wrt_t_close_t_wrt_tau_rec_degree_tmrcd_wrt_t_close_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_tmrcd_wrt_t_close_tmrcd_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_t_wrt_tau_close_t_wrt_t_rec_degree_tmrcd_wrt_tau_close_tmrcd_wrt_t_rec_mutual :
 (forall t1 x1 n1 n2,
   degree_t_wrt_tau n2 t1 ->
-  degree_t_wrt_tau n2 (close_t_wrt_t_rec n1 x1 t1)).
+  degree_t_wrt_tau n2 (close_t_wrt_t_rec n1 x1 t1)) /\
+(forall tmrcd1 x1 n1 n2,
+  degree_tmrcd_wrt_tau n2 tmrcd1 ->
+  degree_tmrcd_wrt_tau n2 (close_tmrcd_wrt_t_rec n1 x1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -3706,7 +4076,7 @@ forall t1 x1 n1 n2,
   degree_t_wrt_tau n2 t1 ->
   degree_t_wrt_tau n2 (close_t_wrt_t_rec n1 x1 t1).
 Proof.
-pose proof degree_t_wrt_tau_close_t_wrt_t_rec_mutual as H; intuition eauto.
+pose proof degree_t_wrt_tau_close_t_wrt_t_rec_degree_tmrcd_wrt_tau_close_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_t_wrt_tau_close_t_wrt_t_rec : lngen.
@@ -3715,12 +4085,29 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_tau_close_t_wrt_tau_rec_mutual :
+Lemma degree_tmrcd_wrt_tau_close_tmrcd_wrt_t_rec :
+forall tmrcd1 x1 n1 n2,
+  degree_tmrcd_wrt_tau n2 tmrcd1 ->
+  degree_tmrcd_wrt_tau n2 (close_tmrcd_wrt_t_rec n1 x1 tmrcd1).
+Proof.
+pose proof degree_t_wrt_tau_close_t_wrt_t_rec_degree_tmrcd_wrt_tau_close_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_tmrcd_wrt_tau_close_tmrcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_t_wrt_tau_close_t_wrt_tau_rec_degree_tmrcd_wrt_tau_close_tmrcd_wrt_tau_rec_mutual :
 (forall t1 alpha1 n1,
   degree_t_wrt_tau n1 t1 ->
-  degree_t_wrt_tau (S n1) (close_t_wrt_tau_rec n1 alpha1 t1)).
+  degree_t_wrt_tau (S n1) (close_t_wrt_tau_rec n1 alpha1 t1)) /\
+(forall tmrcd1 alpha1 n1,
+  degree_tmrcd_wrt_tau n1 tmrcd1 ->
+  degree_tmrcd_wrt_tau (S n1) (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -3733,7 +4120,7 @@ forall t1 alpha1 n1,
   degree_t_wrt_tau n1 t1 ->
   degree_t_wrt_tau (S n1) (close_t_wrt_tau_rec n1 alpha1 t1).
 Proof.
-pose proof degree_t_wrt_tau_close_t_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof degree_t_wrt_tau_close_t_wrt_tau_rec_degree_tmrcd_wrt_tau_close_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_t_wrt_tau_close_t_wrt_tau_rec : lngen.
@@ -3742,109 +4129,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_v_wrt_t_close_v_wrt_t_rec_mutual :
-(forall v1 x1 n1,
-  degree_v_wrt_t n1 v1 ->
-  degree_v_wrt_t (S n1) (close_v_wrt_t_rec n1 x1 v1)).
+Lemma degree_tmrcd_wrt_tau_close_tmrcd_wrt_tau_rec :
+forall tmrcd1 alpha1 n1,
+  degree_tmrcd_wrt_tau n1 tmrcd1 ->
+  degree_tmrcd_wrt_tau (S n1) (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1).
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof degree_t_wrt_tau_close_t_wrt_tau_rec_degree_tmrcd_wrt_tau_close_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_t_close_v_wrt_t_rec :
-forall v1 x1 n1,
-  degree_v_wrt_t n1 v1 ->
-  degree_v_wrt_t (S n1) (close_v_wrt_t_rec n1 x1 v1).
-Proof.
-pose proof degree_v_wrt_t_close_v_wrt_t_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_t_close_v_wrt_t_rec : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_t_close_v_wrt_tau_rec_mutual :
-(forall v1 alpha1 n1 n2,
-  degree_v_wrt_t n2 v1 ->
-  degree_v_wrt_t n2 (close_v_wrt_tau_rec n1 alpha1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_t_close_v_wrt_tau_rec :
-forall v1 alpha1 n1 n2,
-  degree_v_wrt_t n2 v1 ->
-  degree_v_wrt_t n2 (close_v_wrt_tau_rec n1 alpha1 v1).
-Proof.
-pose proof degree_v_wrt_t_close_v_wrt_tau_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_t_close_v_wrt_tau_rec : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_close_v_wrt_t_rec_mutual :
-(forall v1 x1 n1 n2,
-  degree_v_wrt_tau n2 v1 ->
-  degree_v_wrt_tau n2 (close_v_wrt_t_rec n1 x1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_close_v_wrt_t_rec :
-forall v1 x1 n1 n2,
-  degree_v_wrt_tau n2 v1 ->
-  degree_v_wrt_tau n2 (close_v_wrt_t_rec n1 x1 v1).
-Proof.
-pose proof degree_v_wrt_tau_close_v_wrt_t_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_tau_close_v_wrt_t_rec : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_close_v_wrt_tau_rec_mutual :
-(forall v1 alpha1 n1,
-  degree_v_wrt_tau n1 v1 ->
-  degree_v_wrt_tau (S n1) (close_v_wrt_tau_rec n1 alpha1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_close_v_wrt_tau_rec :
-forall v1 alpha1 n1,
-  degree_v_wrt_tau n1 v1 ->
-  degree_v_wrt_tau (S n1) (close_v_wrt_tau_rec n1 alpha1 v1).
-Proof.
-pose proof degree_v_wrt_tau_close_v_wrt_tau_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_tau_close_v_wrt_tau_rec : lngen.
+#[export] Hint Resolve degree_tmrcd_wrt_tau_close_tmrcd_wrt_tau_rec : lngen.
 
 (* end hide *)
 
@@ -3958,6 +4251,114 @@ Qed.
 
 (* begin hide *)
 
+Lemma degree_Krcd_wrt_t_close_Krcd_wrt_t_rec_mutual :
+(forall Krcd1 x1 n1,
+  degree_Krcd_wrt_t n1 Krcd1 ->
+  degree_Krcd_wrt_t (S n1) (close_Krcd_wrt_t_rec n1 x1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_t_close_Krcd_wrt_t_rec :
+forall Krcd1 x1 n1,
+  degree_Krcd_wrt_t n1 Krcd1 ->
+  degree_Krcd_wrt_t (S n1) (close_Krcd_wrt_t_rec n1 x1 Krcd1).
+Proof.
+pose proof degree_Krcd_wrt_t_close_Krcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_t_close_Krcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_t_close_Krcd_wrt_tau_rec_mutual :
+(forall Krcd1 alpha1 n1 n2,
+  degree_Krcd_wrt_t n2 Krcd1 ->
+  degree_Krcd_wrt_t n2 (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_t_close_Krcd_wrt_tau_rec :
+forall Krcd1 alpha1 n1 n2,
+  degree_Krcd_wrt_t n2 Krcd1 ->
+  degree_Krcd_wrt_t n2 (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1).
+Proof.
+pose proof degree_Krcd_wrt_t_close_Krcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_t_close_Krcd_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_close_Krcd_wrt_t_rec_mutual :
+(forall Krcd1 x1 n1 n2,
+  degree_Krcd_wrt_tau n2 Krcd1 ->
+  degree_Krcd_wrt_tau n2 (close_Krcd_wrt_t_rec n1 x1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_close_Krcd_wrt_t_rec :
+forall Krcd1 x1 n1 n2,
+  degree_Krcd_wrt_tau n2 Krcd1 ->
+  degree_Krcd_wrt_tau n2 (close_Krcd_wrt_t_rec n1 x1 Krcd1).
+Proof.
+pose proof degree_Krcd_wrt_tau_close_Krcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_tau_close_Krcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_close_Krcd_wrt_tau_rec_mutual :
+(forall Krcd1 alpha1 n1,
+  degree_Krcd_wrt_tau n1 Krcd1 ->
+  degree_Krcd_wrt_tau (S n1) (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_close_Krcd_wrt_tau_rec :
+forall Krcd1 alpha1 n1,
+  degree_Krcd_wrt_tau n1 Krcd1 ->
+  degree_Krcd_wrt_tau (S n1) (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1).
+Proof.
+pose proof degree_Krcd_wrt_tau_close_Krcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_tau_close_Krcd_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
 Lemma degree_Tau_wrt_tau_close_Tau_wrt_tau_rec_mutual :
 (forall Tau1 alpha1 n1,
   degree_Tau_wrt_tau n1 Tau1 ->
@@ -4020,6 +4421,16 @@ Qed.
 
 #[export] Hint Resolve degree_tau_wrt_tau_close_tau_wrt_tau : lngen.
 
+Lemma degree_tyrcd_wrt_tau_close_tyrcd_wrt_tau :
+forall tyrcd1 alpha1,
+  degree_tyrcd_wrt_tau 0 tyrcd1 ->
+  degree_tyrcd_wrt_tau 1 (close_tyrcd_wrt_tau alpha1 tyrcd1).
+Proof.
+unfold close_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_tyrcd_wrt_tau_close_tyrcd_wrt_tau : lngen.
+
 Lemma degree_D_wrt_tau_close_D_wrt_tau :
 forall D1 alpha1,
   degree_D_wrt_tau 0 D1 ->
@@ -4070,6 +4481,16 @@ Qed.
 
 #[export] Hint Resolve degree_t_wrt_t_close_t_wrt_t : lngen.
 
+Lemma degree_tmrcd_wrt_t_close_tmrcd_wrt_t :
+forall tmrcd1 x1,
+  degree_tmrcd_wrt_t 0 tmrcd1 ->
+  degree_tmrcd_wrt_t 1 (close_tmrcd_wrt_t x1 tmrcd1).
+Proof.
+unfold close_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_tmrcd_wrt_t_close_tmrcd_wrt_t : lngen.
+
 Lemma degree_t_wrt_t_close_t_wrt_tau :
 forall t1 alpha1 n1,
   degree_t_wrt_t n1 t1 ->
@@ -4079,6 +4500,16 @@ unfold close_t_wrt_tau; default_simp.
 Qed.
 
 #[export] Hint Resolve degree_t_wrt_t_close_t_wrt_tau : lngen.
+
+Lemma degree_tmrcd_wrt_t_close_tmrcd_wrt_tau :
+forall tmrcd1 alpha1 n1,
+  degree_tmrcd_wrt_t n1 tmrcd1 ->
+  degree_tmrcd_wrt_t n1 (close_tmrcd_wrt_tau alpha1 tmrcd1).
+Proof.
+unfold close_tmrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_tmrcd_wrt_t_close_tmrcd_wrt_tau : lngen.
 
 Lemma degree_t_wrt_tau_close_t_wrt_t :
 forall t1 x1 n1,
@@ -4090,6 +4521,16 @@ Qed.
 
 #[export] Hint Resolve degree_t_wrt_tau_close_t_wrt_t : lngen.
 
+Lemma degree_tmrcd_wrt_tau_close_tmrcd_wrt_t :
+forall tmrcd1 x1 n1,
+  degree_tmrcd_wrt_tau n1 tmrcd1 ->
+  degree_tmrcd_wrt_tau n1 (close_tmrcd_wrt_t x1 tmrcd1).
+Proof.
+unfold close_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_tmrcd_wrt_tau_close_tmrcd_wrt_t : lngen.
+
 Lemma degree_t_wrt_tau_close_t_wrt_tau :
 forall t1 alpha1,
   degree_t_wrt_tau 0 t1 ->
@@ -4100,45 +4541,15 @@ Qed.
 
 #[export] Hint Resolve degree_t_wrt_tau_close_t_wrt_tau : lngen.
 
-Lemma degree_v_wrt_t_close_v_wrt_t :
-forall v1 x1,
-  degree_v_wrt_t 0 v1 ->
-  degree_v_wrt_t 1 (close_v_wrt_t x1 v1).
+Lemma degree_tmrcd_wrt_tau_close_tmrcd_wrt_tau :
+forall tmrcd1 alpha1,
+  degree_tmrcd_wrt_tau 0 tmrcd1 ->
+  degree_tmrcd_wrt_tau 1 (close_tmrcd_wrt_tau alpha1 tmrcd1).
 Proof.
-unfold close_v_wrt_t; default_simp.
+unfold close_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve degree_v_wrt_t_close_v_wrt_t : lngen.
-
-Lemma degree_v_wrt_t_close_v_wrt_tau :
-forall v1 alpha1 n1,
-  degree_v_wrt_t n1 v1 ->
-  degree_v_wrt_t n1 (close_v_wrt_tau alpha1 v1).
-Proof.
-unfold close_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_t_close_v_wrt_tau : lngen.
-
-Lemma degree_v_wrt_tau_close_v_wrt_t :
-forall v1 x1 n1,
-  degree_v_wrt_tau n1 v1 ->
-  degree_v_wrt_tau n1 (close_v_wrt_t x1 v1).
-Proof.
-unfold close_v_wrt_t; default_simp.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_tau_close_v_wrt_t : lngen.
-
-Lemma degree_v_wrt_tau_close_v_wrt_tau :
-forall v1 alpha1,
-  degree_v_wrt_tau 0 v1 ->
-  degree_v_wrt_tau 1 (close_v_wrt_tau alpha1 v1).
-Proof.
-unfold close_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_tau_close_v_wrt_tau : lngen.
+#[export] Hint Resolve degree_tmrcd_wrt_tau_close_tmrcd_wrt_tau : lngen.
 
 Lemma degree_K_wrt_t_close_K_wrt_t :
 forall K1 x1,
@@ -4180,6 +4591,46 @@ Qed.
 
 #[export] Hint Resolve degree_K_wrt_tau_close_K_wrt_tau : lngen.
 
+Lemma degree_Krcd_wrt_t_close_Krcd_wrt_t :
+forall Krcd1 x1,
+  degree_Krcd_wrt_t 0 Krcd1 ->
+  degree_Krcd_wrt_t 1 (close_Krcd_wrt_t x1 Krcd1).
+Proof.
+unfold close_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_t_close_Krcd_wrt_t : lngen.
+
+Lemma degree_Krcd_wrt_t_close_Krcd_wrt_tau :
+forall Krcd1 alpha1 n1,
+  degree_Krcd_wrt_t n1 Krcd1 ->
+  degree_Krcd_wrt_t n1 (close_Krcd_wrt_tau alpha1 Krcd1).
+Proof.
+unfold close_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_t_close_Krcd_wrt_tau : lngen.
+
+Lemma degree_Krcd_wrt_tau_close_Krcd_wrt_t :
+forall Krcd1 x1 n1,
+  degree_Krcd_wrt_tau n1 Krcd1 ->
+  degree_Krcd_wrt_tau n1 (close_Krcd_wrt_t x1 Krcd1).
+Proof.
+unfold close_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_tau_close_Krcd_wrt_t : lngen.
+
+Lemma degree_Krcd_wrt_tau_close_Krcd_wrt_tau :
+forall Krcd1 alpha1,
+  degree_Krcd_wrt_tau 0 Krcd1 ->
+  degree_Krcd_wrt_tau 1 (close_Krcd_wrt_tau alpha1 Krcd1).
+Proof.
+unfold close_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_tau_close_Krcd_wrt_tau : lngen.
+
 Lemma degree_Tau_wrt_tau_close_Tau_wrt_tau :
 forall Tau1 alpha1,
   degree_Tau_wrt_tau 0 Tau1 ->
@@ -4202,12 +4653,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_tau_wrt_tau_close_tau_wrt_tau_rec_inv_mutual :
+Lemma degree_tau_wrt_tau_close_tau_wrt_tau_rec_inv_degree_tyrcd_wrt_tau_close_tyrcd_wrt_tau_rec_inv_mutual :
 (forall tau1 alpha1 n1,
   degree_tau_wrt_tau (S n1) (close_tau_wrt_tau_rec n1 alpha1 tau1) ->
-  degree_tau_wrt_tau n1 tau1).
+  degree_tau_wrt_tau n1 tau1) /\
+(forall tyrcd1 alpha1 n1,
+  degree_tyrcd_wrt_tau (S n1) (close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1) ->
+  degree_tyrcd_wrt_tau n1 tyrcd1).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp; eauto with lngen.
 Qed.
 
@@ -4220,10 +4674,24 @@ forall tau1 alpha1 n1,
   degree_tau_wrt_tau (S n1) (close_tau_wrt_tau_rec n1 alpha1 tau1) ->
   degree_tau_wrt_tau n1 tau1.
 Proof.
-pose proof degree_tau_wrt_tau_close_tau_wrt_tau_rec_inv_mutual as H; intuition eauto.
+pose proof degree_tau_wrt_tau_close_tau_wrt_tau_rec_inv_degree_tyrcd_wrt_tau_close_tyrcd_wrt_tau_rec_inv_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate degree_tau_wrt_tau_close_tau_wrt_tau_rec_inv : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_tyrcd_wrt_tau_close_tyrcd_wrt_tau_rec_inv :
+forall tyrcd1 alpha1 n1,
+  degree_tyrcd_wrt_tau (S n1) (close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1) ->
+  degree_tyrcd_wrt_tau n1 tyrcd1.
+Proof.
+pose proof degree_tau_wrt_tau_close_tau_wrt_tau_rec_inv_degree_tyrcd_wrt_tau_close_tyrcd_wrt_tau_rec_inv_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate degree_tyrcd_wrt_tau_close_tyrcd_wrt_tau_rec_inv : lngen.
 
 (* end hide *)
 
@@ -4337,12 +4805,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_t_close_t_wrt_t_rec_inv_mutual :
+Lemma degree_t_wrt_t_close_t_wrt_t_rec_inv_degree_tmrcd_wrt_t_close_tmrcd_wrt_t_rec_inv_mutual :
 (forall t1 x1 n1,
   degree_t_wrt_t (S n1) (close_t_wrt_t_rec n1 x1 t1) ->
-  degree_t_wrt_t n1 t1).
+  degree_t_wrt_t n1 t1) /\
+(forall tmrcd1 x1 n1,
+  degree_tmrcd_wrt_t (S n1) (close_tmrcd_wrt_t_rec n1 x1 tmrcd1) ->
+  degree_tmrcd_wrt_t n1 tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; eauto with lngen.
 Qed.
 
@@ -4355,7 +4826,7 @@ forall t1 x1 n1,
   degree_t_wrt_t (S n1) (close_t_wrt_t_rec n1 x1 t1) ->
   degree_t_wrt_t n1 t1.
 Proof.
-pose proof degree_t_wrt_t_close_t_wrt_t_rec_inv_mutual as H; intuition eauto.
+pose proof degree_t_wrt_t_close_t_wrt_t_rec_inv_degree_tmrcd_wrt_t_close_tmrcd_wrt_t_rec_inv_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate degree_t_wrt_t_close_t_wrt_t_rec_inv : lngen.
@@ -4364,12 +4835,29 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_t_close_t_wrt_tau_rec_inv_mutual :
+Lemma degree_tmrcd_wrt_t_close_tmrcd_wrt_t_rec_inv :
+forall tmrcd1 x1 n1,
+  degree_tmrcd_wrt_t (S n1) (close_tmrcd_wrt_t_rec n1 x1 tmrcd1) ->
+  degree_tmrcd_wrt_t n1 tmrcd1.
+Proof.
+pose proof degree_t_wrt_t_close_t_wrt_t_rec_inv_degree_tmrcd_wrt_t_close_tmrcd_wrt_t_rec_inv_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate degree_tmrcd_wrt_t_close_tmrcd_wrt_t_rec_inv : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_t_wrt_t_close_t_wrt_tau_rec_inv_degree_tmrcd_wrt_t_close_tmrcd_wrt_tau_rec_inv_mutual :
 (forall t1 alpha1 n1 n2,
   degree_t_wrt_t n2 (close_t_wrt_tau_rec n1 alpha1 t1) ->
-  degree_t_wrt_t n2 t1).
+  degree_t_wrt_t n2 t1) /\
+(forall tmrcd1 alpha1 n1 n2,
+  degree_tmrcd_wrt_t n2 (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1) ->
+  degree_tmrcd_wrt_t n2 tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; eauto with lngen.
 Qed.
 
@@ -4382,7 +4870,7 @@ forall t1 alpha1 n1 n2,
   degree_t_wrt_t n2 (close_t_wrt_tau_rec n1 alpha1 t1) ->
   degree_t_wrt_t n2 t1.
 Proof.
-pose proof degree_t_wrt_t_close_t_wrt_tau_rec_inv_mutual as H; intuition eauto.
+pose proof degree_t_wrt_t_close_t_wrt_tau_rec_inv_degree_tmrcd_wrt_t_close_tmrcd_wrt_tau_rec_inv_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate degree_t_wrt_t_close_t_wrt_tau_rec_inv : lngen.
@@ -4391,12 +4879,29 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_tau_close_t_wrt_t_rec_inv_mutual :
+Lemma degree_tmrcd_wrt_t_close_tmrcd_wrt_tau_rec_inv :
+forall tmrcd1 alpha1 n1 n2,
+  degree_tmrcd_wrt_t n2 (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1) ->
+  degree_tmrcd_wrt_t n2 tmrcd1.
+Proof.
+pose proof degree_t_wrt_t_close_t_wrt_tau_rec_inv_degree_tmrcd_wrt_t_close_tmrcd_wrt_tau_rec_inv_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate degree_tmrcd_wrt_t_close_tmrcd_wrt_tau_rec_inv : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_t_wrt_tau_close_t_wrt_t_rec_inv_degree_tmrcd_wrt_tau_close_tmrcd_wrt_t_rec_inv_mutual :
 (forall t1 x1 n1 n2,
   degree_t_wrt_tau n2 (close_t_wrt_t_rec n1 x1 t1) ->
-  degree_t_wrt_tau n2 t1).
+  degree_t_wrt_tau n2 t1) /\
+(forall tmrcd1 x1 n1 n2,
+  degree_tmrcd_wrt_tau n2 (close_tmrcd_wrt_t_rec n1 x1 tmrcd1) ->
+  degree_tmrcd_wrt_tau n2 tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; eauto with lngen.
 Qed.
 
@@ -4409,7 +4914,7 @@ forall t1 x1 n1 n2,
   degree_t_wrt_tau n2 (close_t_wrt_t_rec n1 x1 t1) ->
   degree_t_wrt_tau n2 t1.
 Proof.
-pose proof degree_t_wrt_tau_close_t_wrt_t_rec_inv_mutual as H; intuition eauto.
+pose proof degree_t_wrt_tau_close_t_wrt_t_rec_inv_degree_tmrcd_wrt_tau_close_tmrcd_wrt_t_rec_inv_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate degree_t_wrt_tau_close_t_wrt_t_rec_inv : lngen.
@@ -4418,12 +4923,29 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_tau_close_t_wrt_tau_rec_inv_mutual :
+Lemma degree_tmrcd_wrt_tau_close_tmrcd_wrt_t_rec_inv :
+forall tmrcd1 x1 n1 n2,
+  degree_tmrcd_wrt_tau n2 (close_tmrcd_wrt_t_rec n1 x1 tmrcd1) ->
+  degree_tmrcd_wrt_tau n2 tmrcd1.
+Proof.
+pose proof degree_t_wrt_tau_close_t_wrt_t_rec_inv_degree_tmrcd_wrt_tau_close_tmrcd_wrt_t_rec_inv_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate degree_tmrcd_wrt_tau_close_tmrcd_wrt_t_rec_inv : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_t_wrt_tau_close_t_wrt_tau_rec_inv_degree_tmrcd_wrt_tau_close_tmrcd_wrt_tau_rec_inv_mutual :
 (forall t1 alpha1 n1,
   degree_t_wrt_tau (S n1) (close_t_wrt_tau_rec n1 alpha1 t1) ->
-  degree_t_wrt_tau n1 t1).
+  degree_t_wrt_tau n1 t1) /\
+(forall tmrcd1 alpha1 n1,
+  degree_tmrcd_wrt_tau (S n1) (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1) ->
+  degree_tmrcd_wrt_tau n1 tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; eauto with lngen.
 Qed.
 
@@ -4436,7 +4958,7 @@ forall t1 alpha1 n1,
   degree_t_wrt_tau (S n1) (close_t_wrt_tau_rec n1 alpha1 t1) ->
   degree_t_wrt_tau n1 t1.
 Proof.
-pose proof degree_t_wrt_tau_close_t_wrt_tau_rec_inv_mutual as H; intuition eauto.
+pose proof degree_t_wrt_tau_close_t_wrt_tau_rec_inv_degree_tmrcd_wrt_tau_close_tmrcd_wrt_tau_rec_inv_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate degree_t_wrt_tau_close_t_wrt_tau_rec_inv : lngen.
@@ -4445,109 +4967,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_v_wrt_t_close_v_wrt_t_rec_inv_mutual :
-(forall v1 x1 n1,
-  degree_v_wrt_t (S n1) (close_v_wrt_t_rec n1 x1 v1) ->
-  degree_v_wrt_t n1 v1).
+Lemma degree_tmrcd_wrt_tau_close_tmrcd_wrt_tau_rec_inv :
+forall tmrcd1 alpha1 n1,
+  degree_tmrcd_wrt_tau (S n1) (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1) ->
+  degree_tmrcd_wrt_tau n1 tmrcd1.
 Proof.
-apply_mutual_ind v_mutind;
-default_simp; eauto with lngen.
+pose proof degree_t_wrt_tau_close_t_wrt_tau_rec_inv_degree_tmrcd_wrt_tau_close_tmrcd_wrt_tau_rec_inv_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_t_close_v_wrt_t_rec_inv :
-forall v1 x1 n1,
-  degree_v_wrt_t (S n1) (close_v_wrt_t_rec n1 x1 v1) ->
-  degree_v_wrt_t n1 v1.
-Proof.
-pose proof degree_v_wrt_t_close_v_wrt_t_rec_inv_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Immediate degree_v_wrt_t_close_v_wrt_t_rec_inv : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_t_close_v_wrt_tau_rec_inv_mutual :
-(forall v1 alpha1 n1 n2,
-  degree_v_wrt_t n2 (close_v_wrt_tau_rec n1 alpha1 v1) ->
-  degree_v_wrt_t n2 v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; eauto with lngen.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_t_close_v_wrt_tau_rec_inv :
-forall v1 alpha1 n1 n2,
-  degree_v_wrt_t n2 (close_v_wrt_tau_rec n1 alpha1 v1) ->
-  degree_v_wrt_t n2 v1.
-Proof.
-pose proof degree_v_wrt_t_close_v_wrt_tau_rec_inv_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Immediate degree_v_wrt_t_close_v_wrt_tau_rec_inv : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_close_v_wrt_t_rec_inv_mutual :
-(forall v1 x1 n1 n2,
-  degree_v_wrt_tau n2 (close_v_wrt_t_rec n1 x1 v1) ->
-  degree_v_wrt_tau n2 v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; eauto with lngen.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_close_v_wrt_t_rec_inv :
-forall v1 x1 n1 n2,
-  degree_v_wrt_tau n2 (close_v_wrt_t_rec n1 x1 v1) ->
-  degree_v_wrt_tau n2 v1.
-Proof.
-pose proof degree_v_wrt_tau_close_v_wrt_t_rec_inv_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Immediate degree_v_wrt_tau_close_v_wrt_t_rec_inv : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_close_v_wrt_tau_rec_inv_mutual :
-(forall v1 alpha1 n1,
-  degree_v_wrt_tau (S n1) (close_v_wrt_tau_rec n1 alpha1 v1) ->
-  degree_v_wrt_tau n1 v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; eauto with lngen.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_close_v_wrt_tau_rec_inv :
-forall v1 alpha1 n1,
-  degree_v_wrt_tau (S n1) (close_v_wrt_tau_rec n1 alpha1 v1) ->
-  degree_v_wrt_tau n1 v1.
-Proof.
-pose proof degree_v_wrt_tau_close_v_wrt_tau_rec_inv_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Immediate degree_v_wrt_tau_close_v_wrt_tau_rec_inv : lngen.
+#[export] Hint Immediate degree_tmrcd_wrt_tau_close_tmrcd_wrt_tau_rec_inv : lngen.
 
 (* end hide *)
 
@@ -4661,6 +5089,114 @@ Qed.
 
 (* begin hide *)
 
+Lemma degree_Krcd_wrt_t_close_Krcd_wrt_t_rec_inv_mutual :
+(forall Krcd1 x1 n1,
+  degree_Krcd_wrt_t (S n1) (close_Krcd_wrt_t_rec n1 x1 Krcd1) ->
+  degree_Krcd_wrt_t n1 Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; eauto with lngen.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_t_close_Krcd_wrt_t_rec_inv :
+forall Krcd1 x1 n1,
+  degree_Krcd_wrt_t (S n1) (close_Krcd_wrt_t_rec n1 x1 Krcd1) ->
+  degree_Krcd_wrt_t n1 Krcd1.
+Proof.
+pose proof degree_Krcd_wrt_t_close_Krcd_wrt_t_rec_inv_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate degree_Krcd_wrt_t_close_Krcd_wrt_t_rec_inv : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_t_close_Krcd_wrt_tau_rec_inv_mutual :
+(forall Krcd1 alpha1 n1 n2,
+  degree_Krcd_wrt_t n2 (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1) ->
+  degree_Krcd_wrt_t n2 Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; eauto with lngen.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_t_close_Krcd_wrt_tau_rec_inv :
+forall Krcd1 alpha1 n1 n2,
+  degree_Krcd_wrt_t n2 (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1) ->
+  degree_Krcd_wrt_t n2 Krcd1.
+Proof.
+pose proof degree_Krcd_wrt_t_close_Krcd_wrt_tau_rec_inv_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate degree_Krcd_wrt_t_close_Krcd_wrt_tau_rec_inv : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_close_Krcd_wrt_t_rec_inv_mutual :
+(forall Krcd1 x1 n1 n2,
+  degree_Krcd_wrt_tau n2 (close_Krcd_wrt_t_rec n1 x1 Krcd1) ->
+  degree_Krcd_wrt_tau n2 Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; eauto with lngen.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_close_Krcd_wrt_t_rec_inv :
+forall Krcd1 x1 n1 n2,
+  degree_Krcd_wrt_tau n2 (close_Krcd_wrt_t_rec n1 x1 Krcd1) ->
+  degree_Krcd_wrt_tau n2 Krcd1.
+Proof.
+pose proof degree_Krcd_wrt_tau_close_Krcd_wrt_t_rec_inv_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate degree_Krcd_wrt_tau_close_Krcd_wrt_t_rec_inv : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_close_Krcd_wrt_tau_rec_inv_mutual :
+(forall Krcd1 alpha1 n1,
+  degree_Krcd_wrt_tau (S n1) (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1) ->
+  degree_Krcd_wrt_tau n1 Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; eauto with lngen.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_close_Krcd_wrt_tau_rec_inv :
+forall Krcd1 alpha1 n1,
+  degree_Krcd_wrt_tau (S n1) (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1) ->
+  degree_Krcd_wrt_tau n1 Krcd1.
+Proof.
+pose proof degree_Krcd_wrt_tau_close_Krcd_wrt_tau_rec_inv_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate degree_Krcd_wrt_tau_close_Krcd_wrt_tau_rec_inv : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
 Lemma degree_Tau_wrt_tau_close_Tau_wrt_tau_rec_inv_mutual :
 (forall Tau1 alpha1 n1,
   degree_Tau_wrt_tau (S n1) (close_Tau_wrt_tau_rec n1 alpha1 Tau1) ->
@@ -4723,6 +5259,16 @@ Qed.
 
 #[export] Hint Immediate degree_tau_wrt_tau_close_tau_wrt_tau_inv : lngen.
 
+Lemma degree_tyrcd_wrt_tau_close_tyrcd_wrt_tau_inv :
+forall tyrcd1 alpha1,
+  degree_tyrcd_wrt_tau 1 (close_tyrcd_wrt_tau alpha1 tyrcd1) ->
+  degree_tyrcd_wrt_tau 0 tyrcd1.
+Proof.
+unfold close_tyrcd_wrt_tau; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate degree_tyrcd_wrt_tau_close_tyrcd_wrt_tau_inv : lngen.
+
 Lemma degree_D_wrt_tau_close_D_wrt_tau_inv :
 forall D1 alpha1,
   degree_D_wrt_tau 1 (close_D_wrt_tau alpha1 D1) ->
@@ -4773,6 +5319,16 @@ Qed.
 
 #[export] Hint Immediate degree_t_wrt_t_close_t_wrt_t_inv : lngen.
 
+Lemma degree_tmrcd_wrt_t_close_tmrcd_wrt_t_inv :
+forall tmrcd1 x1,
+  degree_tmrcd_wrt_t 1 (close_tmrcd_wrt_t x1 tmrcd1) ->
+  degree_tmrcd_wrt_t 0 tmrcd1.
+Proof.
+unfold close_tmrcd_wrt_t; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate degree_tmrcd_wrt_t_close_tmrcd_wrt_t_inv : lngen.
+
 Lemma degree_t_wrt_t_close_t_wrt_tau_inv :
 forall t1 alpha1 n1,
   degree_t_wrt_t n1 (close_t_wrt_tau alpha1 t1) ->
@@ -4782,6 +5338,16 @@ unfold close_t_wrt_tau; eauto with lngen.
 Qed.
 
 #[export] Hint Immediate degree_t_wrt_t_close_t_wrt_tau_inv : lngen.
+
+Lemma degree_tmrcd_wrt_t_close_tmrcd_wrt_tau_inv :
+forall tmrcd1 alpha1 n1,
+  degree_tmrcd_wrt_t n1 (close_tmrcd_wrt_tau alpha1 tmrcd1) ->
+  degree_tmrcd_wrt_t n1 tmrcd1.
+Proof.
+unfold close_tmrcd_wrt_tau; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate degree_tmrcd_wrt_t_close_tmrcd_wrt_tau_inv : lngen.
 
 Lemma degree_t_wrt_tau_close_t_wrt_t_inv :
 forall t1 x1 n1,
@@ -4793,6 +5359,16 @@ Qed.
 
 #[export] Hint Immediate degree_t_wrt_tau_close_t_wrt_t_inv : lngen.
 
+Lemma degree_tmrcd_wrt_tau_close_tmrcd_wrt_t_inv :
+forall tmrcd1 x1 n1,
+  degree_tmrcd_wrt_tau n1 (close_tmrcd_wrt_t x1 tmrcd1) ->
+  degree_tmrcd_wrt_tau n1 tmrcd1.
+Proof.
+unfold close_tmrcd_wrt_t; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate degree_tmrcd_wrt_tau_close_tmrcd_wrt_t_inv : lngen.
+
 Lemma degree_t_wrt_tau_close_t_wrt_tau_inv :
 forall t1 alpha1,
   degree_t_wrt_tau 1 (close_t_wrt_tau alpha1 t1) ->
@@ -4803,45 +5379,15 @@ Qed.
 
 #[export] Hint Immediate degree_t_wrt_tau_close_t_wrt_tau_inv : lngen.
 
-Lemma degree_v_wrt_t_close_v_wrt_t_inv :
-forall v1 x1,
-  degree_v_wrt_t 1 (close_v_wrt_t x1 v1) ->
-  degree_v_wrt_t 0 v1.
+Lemma degree_tmrcd_wrt_tau_close_tmrcd_wrt_tau_inv :
+forall tmrcd1 alpha1,
+  degree_tmrcd_wrt_tau 1 (close_tmrcd_wrt_tau alpha1 tmrcd1) ->
+  degree_tmrcd_wrt_tau 0 tmrcd1.
 Proof.
-unfold close_v_wrt_t; eauto with lngen.
+unfold close_tmrcd_wrt_tau; eauto with lngen.
 Qed.
 
-#[export] Hint Immediate degree_v_wrt_t_close_v_wrt_t_inv : lngen.
-
-Lemma degree_v_wrt_t_close_v_wrt_tau_inv :
-forall v1 alpha1 n1,
-  degree_v_wrt_t n1 (close_v_wrt_tau alpha1 v1) ->
-  degree_v_wrt_t n1 v1.
-Proof.
-unfold close_v_wrt_tau; eauto with lngen.
-Qed.
-
-#[export] Hint Immediate degree_v_wrt_t_close_v_wrt_tau_inv : lngen.
-
-Lemma degree_v_wrt_tau_close_v_wrt_t_inv :
-forall v1 x1 n1,
-  degree_v_wrt_tau n1 (close_v_wrt_t x1 v1) ->
-  degree_v_wrt_tau n1 v1.
-Proof.
-unfold close_v_wrt_t; eauto with lngen.
-Qed.
-
-#[export] Hint Immediate degree_v_wrt_tau_close_v_wrt_t_inv : lngen.
-
-Lemma degree_v_wrt_tau_close_v_wrt_tau_inv :
-forall v1 alpha1,
-  degree_v_wrt_tau 1 (close_v_wrt_tau alpha1 v1) ->
-  degree_v_wrt_tau 0 v1.
-Proof.
-unfold close_v_wrt_tau; eauto with lngen.
-Qed.
-
-#[export] Hint Immediate degree_v_wrt_tau_close_v_wrt_tau_inv : lngen.
+#[export] Hint Immediate degree_tmrcd_wrt_tau_close_tmrcd_wrt_tau_inv : lngen.
 
 Lemma degree_K_wrt_t_close_K_wrt_t_inv :
 forall K1 x1,
@@ -4883,6 +5429,46 @@ Qed.
 
 #[export] Hint Immediate degree_K_wrt_tau_close_K_wrt_tau_inv : lngen.
 
+Lemma degree_Krcd_wrt_t_close_Krcd_wrt_t_inv :
+forall Krcd1 x1,
+  degree_Krcd_wrt_t 1 (close_Krcd_wrt_t x1 Krcd1) ->
+  degree_Krcd_wrt_t 0 Krcd1.
+Proof.
+unfold close_Krcd_wrt_t; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate degree_Krcd_wrt_t_close_Krcd_wrt_t_inv : lngen.
+
+Lemma degree_Krcd_wrt_t_close_Krcd_wrt_tau_inv :
+forall Krcd1 alpha1 n1,
+  degree_Krcd_wrt_t n1 (close_Krcd_wrt_tau alpha1 Krcd1) ->
+  degree_Krcd_wrt_t n1 Krcd1.
+Proof.
+unfold close_Krcd_wrt_tau; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate degree_Krcd_wrt_t_close_Krcd_wrt_tau_inv : lngen.
+
+Lemma degree_Krcd_wrt_tau_close_Krcd_wrt_t_inv :
+forall Krcd1 x1 n1,
+  degree_Krcd_wrt_tau n1 (close_Krcd_wrt_t x1 Krcd1) ->
+  degree_Krcd_wrt_tau n1 Krcd1.
+Proof.
+unfold close_Krcd_wrt_t; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate degree_Krcd_wrt_tau_close_Krcd_wrt_t_inv : lngen.
+
+Lemma degree_Krcd_wrt_tau_close_Krcd_wrt_tau_inv :
+forall Krcd1 alpha1,
+  degree_Krcd_wrt_tau 1 (close_Krcd_wrt_tau alpha1 Krcd1) ->
+  degree_Krcd_wrt_tau 0 Krcd1.
+Proof.
+unfold close_Krcd_wrt_tau; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate degree_Krcd_wrt_tau_close_Krcd_wrt_tau_inv : lngen.
+
 Lemma degree_Tau_wrt_tau_close_Tau_wrt_tau_inv :
 forall Tau1 alpha1,
   degree_Tau_wrt_tau 1 (close_Tau_wrt_tau alpha1 Tau1) ->
@@ -4905,13 +5491,17 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_tau_wrt_tau_open_tau_wrt_tau_rec_mutual :
+Lemma degree_tau_wrt_tau_open_tau_wrt_tau_rec_degree_tyrcd_wrt_tau_open_tyrcd_wrt_tau_rec_mutual :
 (forall tau1 tau2 n1,
   degree_tau_wrt_tau (S n1) tau1 ->
   degree_tau_wrt_tau n1 tau2 ->
-  degree_tau_wrt_tau n1 (open_tau_wrt_tau_rec n1 tau2 tau1)).
+  degree_tau_wrt_tau n1 (open_tau_wrt_tau_rec n1 tau2 tau1)) /\
+(forall tyrcd1 tau1 n1,
+  degree_tyrcd_wrt_tau (S n1) tyrcd1 ->
+  degree_tau_wrt_tau n1 tau1 ->
+  degree_tyrcd_wrt_tau n1 (open_tyrcd_wrt_tau_rec n1 tau1 tyrcd1)).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -4925,10 +5515,25 @@ forall tau1 tau2 n1,
   degree_tau_wrt_tau n1 tau2 ->
   degree_tau_wrt_tau n1 (open_tau_wrt_tau_rec n1 tau2 tau1).
 Proof.
-pose proof degree_tau_wrt_tau_open_tau_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof degree_tau_wrt_tau_open_tau_wrt_tau_rec_degree_tyrcd_wrt_tau_open_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_tau_wrt_tau_open_tau_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_tyrcd_wrt_tau_open_tyrcd_wrt_tau_rec :
+forall tyrcd1 tau1 n1,
+  degree_tyrcd_wrt_tau (S n1) tyrcd1 ->
+  degree_tau_wrt_tau n1 tau1 ->
+  degree_tyrcd_wrt_tau n1 (open_tyrcd_wrt_tau_rec n1 tau1 tyrcd1).
+Proof.
+pose proof degree_tau_wrt_tau_open_tau_wrt_tau_rec_degree_tyrcd_wrt_tau_open_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_tyrcd_wrt_tau_open_tyrcd_wrt_tau_rec : lngen.
 
 (* end hide *)
 
@@ -5050,13 +5655,17 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_t_open_t_wrt_t_rec_mutual :
+Lemma degree_t_wrt_t_open_t_wrt_t_rec_degree_tmrcd_wrt_t_open_tmrcd_wrt_t_rec_mutual :
 (forall t1 t2 n1,
   degree_t_wrt_t (S n1) t1 ->
   degree_t_wrt_t n1 t2 ->
-  degree_t_wrt_t n1 (open_t_wrt_t_rec n1 t2 t1)).
+  degree_t_wrt_t n1 (open_t_wrt_t_rec n1 t2 t1)) /\
+(forall tmrcd1 t1 n1,
+  degree_tmrcd_wrt_t (S n1) tmrcd1 ->
+  degree_t_wrt_t n1 t1 ->
+  degree_tmrcd_wrt_t n1 (open_tmrcd_wrt_t_rec n1 t1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -5070,7 +5679,7 @@ forall t1 t2 n1,
   degree_t_wrt_t n1 t2 ->
   degree_t_wrt_t n1 (open_t_wrt_t_rec n1 t2 t1).
 Proof.
-pose proof degree_t_wrt_t_open_t_wrt_t_rec_mutual as H; intuition eauto.
+pose proof degree_t_wrt_t_open_t_wrt_t_rec_degree_tmrcd_wrt_t_open_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_t_wrt_t_open_t_wrt_t_rec : lngen.
@@ -5079,12 +5688,30 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_t_open_t_wrt_tau_rec_mutual :
+Lemma degree_tmrcd_wrt_t_open_tmrcd_wrt_t_rec :
+forall tmrcd1 t1 n1,
+  degree_tmrcd_wrt_t (S n1) tmrcd1 ->
+  degree_t_wrt_t n1 t1 ->
+  degree_tmrcd_wrt_t n1 (open_tmrcd_wrt_t_rec n1 t1 tmrcd1).
+Proof.
+pose proof degree_t_wrt_t_open_t_wrt_t_rec_degree_tmrcd_wrt_t_open_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_tmrcd_wrt_t_open_tmrcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_t_wrt_t_open_t_wrt_tau_rec_degree_tmrcd_wrt_t_open_tmrcd_wrt_tau_rec_mutual :
 (forall t1 tau1 n1 n2,
   degree_t_wrt_t n1 t1 ->
-  degree_t_wrt_t n1 (open_t_wrt_tau_rec n2 tau1 t1)).
+  degree_t_wrt_t n1 (open_t_wrt_tau_rec n2 tau1 t1)) /\
+(forall tmrcd1 tau1 n1 n2,
+  degree_tmrcd_wrt_t n1 tmrcd1 ->
+  degree_tmrcd_wrt_t n1 (open_tmrcd_wrt_tau_rec n2 tau1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -5097,7 +5724,7 @@ forall t1 tau1 n1 n2,
   degree_t_wrt_t n1 t1 ->
   degree_t_wrt_t n1 (open_t_wrt_tau_rec n2 tau1 t1).
 Proof.
-pose proof degree_t_wrt_t_open_t_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof degree_t_wrt_t_open_t_wrt_tau_rec_degree_tmrcd_wrt_t_open_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_t_wrt_t_open_t_wrt_tau_rec : lngen.
@@ -5106,13 +5733,31 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_tau_open_t_wrt_t_rec_mutual :
+Lemma degree_tmrcd_wrt_t_open_tmrcd_wrt_tau_rec :
+forall tmrcd1 tau1 n1 n2,
+  degree_tmrcd_wrt_t n1 tmrcd1 ->
+  degree_tmrcd_wrt_t n1 (open_tmrcd_wrt_tau_rec n2 tau1 tmrcd1).
+Proof.
+pose proof degree_t_wrt_t_open_t_wrt_tau_rec_degree_tmrcd_wrt_t_open_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_tmrcd_wrt_t_open_tmrcd_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_t_wrt_tau_open_t_wrt_t_rec_degree_tmrcd_wrt_tau_open_tmrcd_wrt_t_rec_mutual :
 (forall t1 t2 n1 n2,
   degree_t_wrt_tau n1 t1 ->
   degree_t_wrt_tau n1 t2 ->
-  degree_t_wrt_tau n1 (open_t_wrt_t_rec n2 t2 t1)).
+  degree_t_wrt_tau n1 (open_t_wrt_t_rec n2 t2 t1)) /\
+(forall tmrcd1 t1 n1 n2,
+  degree_tmrcd_wrt_tau n1 tmrcd1 ->
+  degree_t_wrt_tau n1 t1 ->
+  degree_tmrcd_wrt_tau n1 (open_tmrcd_wrt_t_rec n2 t1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -5126,7 +5771,7 @@ forall t1 t2 n1 n2,
   degree_t_wrt_tau n1 t2 ->
   degree_t_wrt_tau n1 (open_t_wrt_t_rec n2 t2 t1).
 Proof.
-pose proof degree_t_wrt_tau_open_t_wrt_t_rec_mutual as H; intuition eauto.
+pose proof degree_t_wrt_tau_open_t_wrt_t_rec_degree_tmrcd_wrt_tau_open_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_t_wrt_tau_open_t_wrt_t_rec : lngen.
@@ -5135,13 +5780,32 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_tau_open_t_wrt_tau_rec_mutual :
+Lemma degree_tmrcd_wrt_tau_open_tmrcd_wrt_t_rec :
+forall tmrcd1 t1 n1 n2,
+  degree_tmrcd_wrt_tau n1 tmrcd1 ->
+  degree_t_wrt_tau n1 t1 ->
+  degree_tmrcd_wrt_tau n1 (open_tmrcd_wrt_t_rec n2 t1 tmrcd1).
+Proof.
+pose proof degree_t_wrt_tau_open_t_wrt_t_rec_degree_tmrcd_wrt_tau_open_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_tmrcd_wrt_tau_open_tmrcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_t_wrt_tau_open_t_wrt_tau_rec_degree_tmrcd_wrt_tau_open_tmrcd_wrt_tau_rec_mutual :
 (forall t1 tau1 n1,
   degree_t_wrt_tau (S n1) t1 ->
   degree_tau_wrt_tau n1 tau1 ->
-  degree_t_wrt_tau n1 (open_t_wrt_tau_rec n1 tau1 t1)).
+  degree_t_wrt_tau n1 (open_t_wrt_tau_rec n1 tau1 t1)) /\
+(forall tmrcd1 tau1 n1,
+  degree_tmrcd_wrt_tau (S n1) tmrcd1 ->
+  degree_tau_wrt_tau n1 tau1 ->
+  degree_tmrcd_wrt_tau n1 (open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -5155,7 +5819,7 @@ forall t1 tau1 n1,
   degree_tau_wrt_tau n1 tau1 ->
   degree_t_wrt_tau n1 (open_t_wrt_tau_rec n1 tau1 t1).
 Proof.
-pose proof degree_t_wrt_tau_open_t_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof degree_t_wrt_tau_open_t_wrt_tau_rec_degree_tmrcd_wrt_tau_open_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_t_wrt_tau_open_t_wrt_tau_rec : lngen.
@@ -5164,115 +5828,16 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_v_wrt_t_open_v_wrt_t_rec_mutual :
-(forall v1 t1 n1,
-  degree_v_wrt_t (S n1) v1 ->
-  degree_t_wrt_t n1 t1 ->
-  degree_v_wrt_t n1 (open_v_wrt_t_rec n1 t1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_t_open_v_wrt_t_rec :
-forall v1 t1 n1,
-  degree_v_wrt_t (S n1) v1 ->
-  degree_t_wrt_t n1 t1 ->
-  degree_v_wrt_t n1 (open_v_wrt_t_rec n1 t1 v1).
-Proof.
-pose proof degree_v_wrt_t_open_v_wrt_t_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_t_open_v_wrt_t_rec : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_t_open_v_wrt_tau_rec_mutual :
-(forall v1 tau1 n1 n2,
-  degree_v_wrt_t n1 v1 ->
-  degree_v_wrt_t n1 (open_v_wrt_tau_rec n2 tau1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_t_open_v_wrt_tau_rec :
-forall v1 tau1 n1 n2,
-  degree_v_wrt_t n1 v1 ->
-  degree_v_wrt_t n1 (open_v_wrt_tau_rec n2 tau1 v1).
-Proof.
-pose proof degree_v_wrt_t_open_v_wrt_tau_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_t_open_v_wrt_tau_rec : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_open_v_wrt_t_rec_mutual :
-(forall v1 t1 n1 n2,
-  degree_v_wrt_tau n1 v1 ->
-  degree_t_wrt_tau n1 t1 ->
-  degree_v_wrt_tau n1 (open_v_wrt_t_rec n2 t1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_open_v_wrt_t_rec :
-forall v1 t1 n1 n2,
-  degree_v_wrt_tau n1 v1 ->
-  degree_t_wrt_tau n1 t1 ->
-  degree_v_wrt_tau n1 (open_v_wrt_t_rec n2 t1 v1).
-Proof.
-pose proof degree_v_wrt_tau_open_v_wrt_t_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_tau_open_v_wrt_t_rec : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_open_v_wrt_tau_rec_mutual :
-(forall v1 tau1 n1,
-  degree_v_wrt_tau (S n1) v1 ->
+Lemma degree_tmrcd_wrt_tau_open_tmrcd_wrt_tau_rec :
+forall tmrcd1 tau1 n1,
+  degree_tmrcd_wrt_tau (S n1) tmrcd1 ->
   degree_tau_wrt_tau n1 tau1 ->
-  degree_v_wrt_tau n1 (open_v_wrt_tau_rec n1 tau1 v1)).
+  degree_tmrcd_wrt_tau n1 (open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1).
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof degree_t_wrt_tau_open_t_wrt_tau_rec_degree_tmrcd_wrt_tau_open_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_open_v_wrt_tau_rec :
-forall v1 tau1 n1,
-  degree_v_wrt_tau (S n1) v1 ->
-  degree_tau_wrt_tau n1 tau1 ->
-  degree_v_wrt_tau n1 (open_v_wrt_tau_rec n1 tau1 v1).
-Proof.
-pose proof degree_v_wrt_tau_open_v_wrt_tau_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_tau_open_v_wrt_tau_rec : lngen.
+#[export] Hint Resolve degree_tmrcd_wrt_tau_open_tmrcd_wrt_tau_rec : lngen.
 
 (* end hide *)
 
@@ -5392,6 +5957,120 @@ Qed.
 
 (* begin hide *)
 
+Lemma degree_Krcd_wrt_t_open_Krcd_wrt_t_rec_mutual :
+(forall Krcd1 t1 n1,
+  degree_Krcd_wrt_t (S n1) Krcd1 ->
+  degree_t_wrt_t n1 t1 ->
+  degree_Krcd_wrt_t n1 (open_Krcd_wrt_t_rec n1 t1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_t_open_Krcd_wrt_t_rec :
+forall Krcd1 t1 n1,
+  degree_Krcd_wrt_t (S n1) Krcd1 ->
+  degree_t_wrt_t n1 t1 ->
+  degree_Krcd_wrt_t n1 (open_Krcd_wrt_t_rec n1 t1 Krcd1).
+Proof.
+pose proof degree_Krcd_wrt_t_open_Krcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_t_open_Krcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_t_open_Krcd_wrt_tau_rec_mutual :
+(forall Krcd1 tau1 n1 n2,
+  degree_Krcd_wrt_t n1 Krcd1 ->
+  degree_Krcd_wrt_t n1 (open_Krcd_wrt_tau_rec n2 tau1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_t_open_Krcd_wrt_tau_rec :
+forall Krcd1 tau1 n1 n2,
+  degree_Krcd_wrt_t n1 Krcd1 ->
+  degree_Krcd_wrt_t n1 (open_Krcd_wrt_tau_rec n2 tau1 Krcd1).
+Proof.
+pose proof degree_Krcd_wrt_t_open_Krcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_t_open_Krcd_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_open_Krcd_wrt_t_rec_mutual :
+(forall Krcd1 t1 n1 n2,
+  degree_Krcd_wrt_tau n1 Krcd1 ->
+  degree_t_wrt_tau n1 t1 ->
+  degree_Krcd_wrt_tau n1 (open_Krcd_wrt_t_rec n2 t1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_open_Krcd_wrt_t_rec :
+forall Krcd1 t1 n1 n2,
+  degree_Krcd_wrt_tau n1 Krcd1 ->
+  degree_t_wrt_tau n1 t1 ->
+  degree_Krcd_wrt_tau n1 (open_Krcd_wrt_t_rec n2 t1 Krcd1).
+Proof.
+pose proof degree_Krcd_wrt_tau_open_Krcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_tau_open_Krcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_open_Krcd_wrt_tau_rec_mutual :
+(forall Krcd1 tau1 n1,
+  degree_Krcd_wrt_tau (S n1) Krcd1 ->
+  degree_tau_wrt_tau n1 tau1 ->
+  degree_Krcd_wrt_tau n1 (open_Krcd_wrt_tau_rec n1 tau1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_open_Krcd_wrt_tau_rec :
+forall Krcd1 tau1 n1,
+  degree_Krcd_wrt_tau (S n1) Krcd1 ->
+  degree_tau_wrt_tau n1 tau1 ->
+  degree_Krcd_wrt_tau n1 (open_Krcd_wrt_tau_rec n1 tau1 Krcd1).
+Proof.
+pose proof degree_Krcd_wrt_tau_open_Krcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_tau_open_Krcd_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
 Lemma degree_Tau_wrt_tau_open_Tau_wrt_tau_rec_mutual :
 (forall Tau1 tau1 n1,
   degree_Tau_wrt_tau (S n1) Tau1 ->
@@ -5459,6 +6138,17 @@ Qed.
 
 #[export] Hint Resolve degree_tau_wrt_tau_open_tau_wrt_tau : lngen.
 
+Lemma degree_tyrcd_wrt_tau_open_tyrcd_wrt_tau :
+forall tyrcd1 tau1,
+  degree_tyrcd_wrt_tau 1 tyrcd1 ->
+  degree_tau_wrt_tau 0 tau1 ->
+  degree_tyrcd_wrt_tau 0 (open_tyrcd_wrt_tau tyrcd1 tau1).
+Proof.
+unfold open_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_tyrcd_wrt_tau_open_tyrcd_wrt_tau : lngen.
+
 Lemma degree_D_wrt_tau_open_D_wrt_tau :
 forall D1 tau1,
   degree_D_wrt_tau 1 D1 ->
@@ -5514,6 +6204,17 @@ Qed.
 
 #[export] Hint Resolve degree_t_wrt_t_open_t_wrt_t : lngen.
 
+Lemma degree_tmrcd_wrt_t_open_tmrcd_wrt_t :
+forall tmrcd1 t1,
+  degree_tmrcd_wrt_t 1 tmrcd1 ->
+  degree_t_wrt_t 0 t1 ->
+  degree_tmrcd_wrt_t 0 (open_tmrcd_wrt_t tmrcd1 t1).
+Proof.
+unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_tmrcd_wrt_t_open_tmrcd_wrt_t : lngen.
+
 Lemma degree_t_wrt_t_open_t_wrt_tau :
 forall t1 tau1 n1,
   degree_t_wrt_t n1 t1 ->
@@ -5523,6 +6224,16 @@ unfold open_t_wrt_tau; default_simp.
 Qed.
 
 #[export] Hint Resolve degree_t_wrt_t_open_t_wrt_tau : lngen.
+
+Lemma degree_tmrcd_wrt_t_open_tmrcd_wrt_tau :
+forall tmrcd1 tau1 n1,
+  degree_tmrcd_wrt_t n1 tmrcd1 ->
+  degree_tmrcd_wrt_t n1 (open_tmrcd_wrt_tau tmrcd1 tau1).
+Proof.
+unfold open_tmrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_tmrcd_wrt_t_open_tmrcd_wrt_tau : lngen.
 
 Lemma degree_t_wrt_tau_open_t_wrt_t :
 forall t1 t2 n1,
@@ -5535,6 +6246,17 @@ Qed.
 
 #[export] Hint Resolve degree_t_wrt_tau_open_t_wrt_t : lngen.
 
+Lemma degree_tmrcd_wrt_tau_open_tmrcd_wrt_t :
+forall tmrcd1 t1 n1,
+  degree_tmrcd_wrt_tau n1 tmrcd1 ->
+  degree_t_wrt_tau n1 t1 ->
+  degree_tmrcd_wrt_tau n1 (open_tmrcd_wrt_t tmrcd1 t1).
+Proof.
+unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_tmrcd_wrt_tau_open_tmrcd_wrt_t : lngen.
+
 Lemma degree_t_wrt_tau_open_t_wrt_tau :
 forall t1 tau1,
   degree_t_wrt_tau 1 t1 ->
@@ -5546,48 +6268,16 @@ Qed.
 
 #[export] Hint Resolve degree_t_wrt_tau_open_t_wrt_tau : lngen.
 
-Lemma degree_v_wrt_t_open_v_wrt_t :
-forall v1 t1,
-  degree_v_wrt_t 1 v1 ->
-  degree_t_wrt_t 0 t1 ->
-  degree_v_wrt_t 0 (open_v_wrt_t v1 t1).
-Proof.
-unfold open_v_wrt_t; default_simp.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_t_open_v_wrt_t : lngen.
-
-Lemma degree_v_wrt_t_open_v_wrt_tau :
-forall v1 tau1 n1,
-  degree_v_wrt_t n1 v1 ->
-  degree_v_wrt_t n1 (open_v_wrt_tau v1 tau1).
-Proof.
-unfold open_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_t_open_v_wrt_tau : lngen.
-
-Lemma degree_v_wrt_tau_open_v_wrt_t :
-forall v1 t1 n1,
-  degree_v_wrt_tau n1 v1 ->
-  degree_t_wrt_tau n1 t1 ->
-  degree_v_wrt_tau n1 (open_v_wrt_t v1 t1).
-Proof.
-unfold open_v_wrt_t; default_simp.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_tau_open_v_wrt_t : lngen.
-
-Lemma degree_v_wrt_tau_open_v_wrt_tau :
-forall v1 tau1,
-  degree_v_wrt_tau 1 v1 ->
+Lemma degree_tmrcd_wrt_tau_open_tmrcd_wrt_tau :
+forall tmrcd1 tau1,
+  degree_tmrcd_wrt_tau 1 tmrcd1 ->
   degree_tau_wrt_tau 0 tau1 ->
-  degree_v_wrt_tau 0 (open_v_wrt_tau v1 tau1).
+  degree_tmrcd_wrt_tau 0 (open_tmrcd_wrt_tau tmrcd1 tau1).
 Proof.
-unfold open_v_wrt_tau; default_simp.
+unfold open_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve degree_v_wrt_tau_open_v_wrt_tau : lngen.
+#[export] Hint Resolve degree_tmrcd_wrt_tau_open_tmrcd_wrt_tau : lngen.
 
 Lemma degree_K_wrt_t_open_K_wrt_t :
 forall K1 t1,
@@ -5632,6 +6322,49 @@ Qed.
 
 #[export] Hint Resolve degree_K_wrt_tau_open_K_wrt_tau : lngen.
 
+Lemma degree_Krcd_wrt_t_open_Krcd_wrt_t :
+forall Krcd1 t1,
+  degree_Krcd_wrt_t 1 Krcd1 ->
+  degree_t_wrt_t 0 t1 ->
+  degree_Krcd_wrt_t 0 (open_Krcd_wrt_t Krcd1 t1).
+Proof.
+unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_t_open_Krcd_wrt_t : lngen.
+
+Lemma degree_Krcd_wrt_t_open_Krcd_wrt_tau :
+forall Krcd1 tau1 n1,
+  degree_Krcd_wrt_t n1 Krcd1 ->
+  degree_Krcd_wrt_t n1 (open_Krcd_wrt_tau Krcd1 tau1).
+Proof.
+unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_t_open_Krcd_wrt_tau : lngen.
+
+Lemma degree_Krcd_wrt_tau_open_Krcd_wrt_t :
+forall Krcd1 t1 n1,
+  degree_Krcd_wrt_tau n1 Krcd1 ->
+  degree_t_wrt_tau n1 t1 ->
+  degree_Krcd_wrt_tau n1 (open_Krcd_wrt_t Krcd1 t1).
+Proof.
+unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_tau_open_Krcd_wrt_t : lngen.
+
+Lemma degree_Krcd_wrt_tau_open_Krcd_wrt_tau :
+forall Krcd1 tau1,
+  degree_Krcd_wrt_tau 1 Krcd1 ->
+  degree_tau_wrt_tau 0 tau1 ->
+  degree_Krcd_wrt_tau 0 (open_Krcd_wrt_tau Krcd1 tau1).
+Proof.
+unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_tau_open_Krcd_wrt_tau : lngen.
+
 Lemma degree_Tau_wrt_tau_open_Tau_wrt_tau :
 forall Tau1 tau1,
   degree_Tau_wrt_tau 1 Tau1 ->
@@ -5656,12 +6389,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_tau_wrt_tau_open_tau_wrt_tau_rec_inv_mutual :
+Lemma degree_tau_wrt_tau_open_tau_wrt_tau_rec_inv_degree_tyrcd_wrt_tau_open_tyrcd_wrt_tau_rec_inv_mutual :
 (forall tau1 tau2 n1,
   degree_tau_wrt_tau n1 (open_tau_wrt_tau_rec n1 tau2 tau1) ->
-  degree_tau_wrt_tau (S n1) tau1).
+  degree_tau_wrt_tau (S n1) tau1) /\
+(forall tyrcd1 tau1 n1,
+  degree_tyrcd_wrt_tau n1 (open_tyrcd_wrt_tau_rec n1 tau1 tyrcd1) ->
+  degree_tyrcd_wrt_tau (S n1) tyrcd1).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp; eauto with lngen.
 Qed.
 
@@ -5674,10 +6410,24 @@ forall tau1 tau2 n1,
   degree_tau_wrt_tau n1 (open_tau_wrt_tau_rec n1 tau2 tau1) ->
   degree_tau_wrt_tau (S n1) tau1.
 Proof.
-pose proof degree_tau_wrt_tau_open_tau_wrt_tau_rec_inv_mutual as H; intuition eauto.
+pose proof degree_tau_wrt_tau_open_tau_wrt_tau_rec_inv_degree_tyrcd_wrt_tau_open_tyrcd_wrt_tau_rec_inv_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate degree_tau_wrt_tau_open_tau_wrt_tau_rec_inv : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_tyrcd_wrt_tau_open_tyrcd_wrt_tau_rec_inv :
+forall tyrcd1 tau1 n1,
+  degree_tyrcd_wrt_tau n1 (open_tyrcd_wrt_tau_rec n1 tau1 tyrcd1) ->
+  degree_tyrcd_wrt_tau (S n1) tyrcd1.
+Proof.
+pose proof degree_tau_wrt_tau_open_tau_wrt_tau_rec_inv_degree_tyrcd_wrt_tau_open_tyrcd_wrt_tau_rec_inv_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate degree_tyrcd_wrt_tau_open_tyrcd_wrt_tau_rec_inv : lngen.
 
 (* end hide *)
 
@@ -5791,12 +6541,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_t_open_t_wrt_t_rec_inv_mutual :
+Lemma degree_t_wrt_t_open_t_wrt_t_rec_inv_degree_tmrcd_wrt_t_open_tmrcd_wrt_t_rec_inv_mutual :
 (forall t1 t2 n1,
   degree_t_wrt_t n1 (open_t_wrt_t_rec n1 t2 t1) ->
-  degree_t_wrt_t (S n1) t1).
+  degree_t_wrt_t (S n1) t1) /\
+(forall tmrcd1 t1 n1,
+  degree_tmrcd_wrt_t n1 (open_tmrcd_wrt_t_rec n1 t1 tmrcd1) ->
+  degree_tmrcd_wrt_t (S n1) tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; eauto with lngen.
 Qed.
 
@@ -5809,7 +6562,7 @@ forall t1 t2 n1,
   degree_t_wrt_t n1 (open_t_wrt_t_rec n1 t2 t1) ->
   degree_t_wrt_t (S n1) t1.
 Proof.
-pose proof degree_t_wrt_t_open_t_wrt_t_rec_inv_mutual as H; intuition eauto.
+pose proof degree_t_wrt_t_open_t_wrt_t_rec_inv_degree_tmrcd_wrt_t_open_tmrcd_wrt_t_rec_inv_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate degree_t_wrt_t_open_t_wrt_t_rec_inv : lngen.
@@ -5818,12 +6571,29 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_t_open_t_wrt_tau_rec_inv_mutual :
+Lemma degree_tmrcd_wrt_t_open_tmrcd_wrt_t_rec_inv :
+forall tmrcd1 t1 n1,
+  degree_tmrcd_wrt_t n1 (open_tmrcd_wrt_t_rec n1 t1 tmrcd1) ->
+  degree_tmrcd_wrt_t (S n1) tmrcd1.
+Proof.
+pose proof degree_t_wrt_t_open_t_wrt_t_rec_inv_degree_tmrcd_wrt_t_open_tmrcd_wrt_t_rec_inv_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate degree_tmrcd_wrt_t_open_tmrcd_wrt_t_rec_inv : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_t_wrt_t_open_t_wrt_tau_rec_inv_degree_tmrcd_wrt_t_open_tmrcd_wrt_tau_rec_inv_mutual :
 (forall t1 tau1 n1 n2,
   degree_t_wrt_t n1 (open_t_wrt_tau_rec n2 tau1 t1) ->
-  degree_t_wrt_t n1 t1).
+  degree_t_wrt_t n1 t1) /\
+(forall tmrcd1 tau1 n1 n2,
+  degree_tmrcd_wrt_t n1 (open_tmrcd_wrt_tau_rec n2 tau1 tmrcd1) ->
+  degree_tmrcd_wrt_t n1 tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; eauto with lngen.
 Qed.
 
@@ -5836,7 +6606,7 @@ forall t1 tau1 n1 n2,
   degree_t_wrt_t n1 (open_t_wrt_tau_rec n2 tau1 t1) ->
   degree_t_wrt_t n1 t1.
 Proof.
-pose proof degree_t_wrt_t_open_t_wrt_tau_rec_inv_mutual as H; intuition eauto.
+pose proof degree_t_wrt_t_open_t_wrt_tau_rec_inv_degree_tmrcd_wrt_t_open_tmrcd_wrt_tau_rec_inv_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate degree_t_wrt_t_open_t_wrt_tau_rec_inv : lngen.
@@ -5845,12 +6615,29 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_tau_open_t_wrt_t_rec_inv_mutual :
+Lemma degree_tmrcd_wrt_t_open_tmrcd_wrt_tau_rec_inv :
+forall tmrcd1 tau1 n1 n2,
+  degree_tmrcd_wrt_t n1 (open_tmrcd_wrt_tau_rec n2 tau1 tmrcd1) ->
+  degree_tmrcd_wrt_t n1 tmrcd1.
+Proof.
+pose proof degree_t_wrt_t_open_t_wrt_tau_rec_inv_degree_tmrcd_wrt_t_open_tmrcd_wrt_tau_rec_inv_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate degree_tmrcd_wrt_t_open_tmrcd_wrt_tau_rec_inv : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_t_wrt_tau_open_t_wrt_t_rec_inv_degree_tmrcd_wrt_tau_open_tmrcd_wrt_t_rec_inv_mutual :
 (forall t1 t2 n1 n2,
   degree_t_wrt_tau n1 (open_t_wrt_t_rec n2 t2 t1) ->
-  degree_t_wrt_tau n1 t1).
+  degree_t_wrt_tau n1 t1) /\
+(forall tmrcd1 t1 n1 n2,
+  degree_tmrcd_wrt_tau n1 (open_tmrcd_wrt_t_rec n2 t1 tmrcd1) ->
+  degree_tmrcd_wrt_tau n1 tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; eauto with lngen.
 Qed.
 
@@ -5863,7 +6650,7 @@ forall t1 t2 n1 n2,
   degree_t_wrt_tau n1 (open_t_wrt_t_rec n2 t2 t1) ->
   degree_t_wrt_tau n1 t1.
 Proof.
-pose proof degree_t_wrt_tau_open_t_wrt_t_rec_inv_mutual as H; intuition eauto.
+pose proof degree_t_wrt_tau_open_t_wrt_t_rec_inv_degree_tmrcd_wrt_tau_open_tmrcd_wrt_t_rec_inv_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate degree_t_wrt_tau_open_t_wrt_t_rec_inv : lngen.
@@ -5872,12 +6659,29 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_tau_open_t_wrt_tau_rec_inv_mutual :
+Lemma degree_tmrcd_wrt_tau_open_tmrcd_wrt_t_rec_inv :
+forall tmrcd1 t1 n1 n2,
+  degree_tmrcd_wrt_tau n1 (open_tmrcd_wrt_t_rec n2 t1 tmrcd1) ->
+  degree_tmrcd_wrt_tau n1 tmrcd1.
+Proof.
+pose proof degree_t_wrt_tau_open_t_wrt_t_rec_inv_degree_tmrcd_wrt_tau_open_tmrcd_wrt_t_rec_inv_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate degree_tmrcd_wrt_tau_open_tmrcd_wrt_t_rec_inv : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_t_wrt_tau_open_t_wrt_tau_rec_inv_degree_tmrcd_wrt_tau_open_tmrcd_wrt_tau_rec_inv_mutual :
 (forall t1 tau1 n1,
   degree_t_wrt_tau n1 (open_t_wrt_tau_rec n1 tau1 t1) ->
-  degree_t_wrt_tau (S n1) t1).
+  degree_t_wrt_tau (S n1) t1) /\
+(forall tmrcd1 tau1 n1,
+  degree_tmrcd_wrt_tau n1 (open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1) ->
+  degree_tmrcd_wrt_tau (S n1) tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; eauto with lngen.
 Qed.
 
@@ -5890,7 +6694,7 @@ forall t1 tau1 n1,
   degree_t_wrt_tau n1 (open_t_wrt_tau_rec n1 tau1 t1) ->
   degree_t_wrt_tau (S n1) t1.
 Proof.
-pose proof degree_t_wrt_tau_open_t_wrt_tau_rec_inv_mutual as H; intuition eauto.
+pose proof degree_t_wrt_tau_open_t_wrt_tau_rec_inv_degree_tmrcd_wrt_tau_open_tmrcd_wrt_tau_rec_inv_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate degree_t_wrt_tau_open_t_wrt_tau_rec_inv : lngen.
@@ -5899,109 +6703,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_v_wrt_t_open_v_wrt_t_rec_inv_mutual :
-(forall v1 t1 n1,
-  degree_v_wrt_t n1 (open_v_wrt_t_rec n1 t1 v1) ->
-  degree_v_wrt_t (S n1) v1).
+Lemma degree_tmrcd_wrt_tau_open_tmrcd_wrt_tau_rec_inv :
+forall tmrcd1 tau1 n1,
+  degree_tmrcd_wrt_tau n1 (open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1) ->
+  degree_tmrcd_wrt_tau (S n1) tmrcd1.
 Proof.
-apply_mutual_ind v_mutind;
-default_simp; eauto with lngen.
+pose proof degree_t_wrt_tau_open_t_wrt_tau_rec_inv_degree_tmrcd_wrt_tau_open_tmrcd_wrt_tau_rec_inv_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_t_open_v_wrt_t_rec_inv :
-forall v1 t1 n1,
-  degree_v_wrt_t n1 (open_v_wrt_t_rec n1 t1 v1) ->
-  degree_v_wrt_t (S n1) v1.
-Proof.
-pose proof degree_v_wrt_t_open_v_wrt_t_rec_inv_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Immediate degree_v_wrt_t_open_v_wrt_t_rec_inv : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_t_open_v_wrt_tau_rec_inv_mutual :
-(forall v1 tau1 n1 n2,
-  degree_v_wrt_t n1 (open_v_wrt_tau_rec n2 tau1 v1) ->
-  degree_v_wrt_t n1 v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; eauto with lngen.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_t_open_v_wrt_tau_rec_inv :
-forall v1 tau1 n1 n2,
-  degree_v_wrt_t n1 (open_v_wrt_tau_rec n2 tau1 v1) ->
-  degree_v_wrt_t n1 v1.
-Proof.
-pose proof degree_v_wrt_t_open_v_wrt_tau_rec_inv_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Immediate degree_v_wrt_t_open_v_wrt_tau_rec_inv : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_open_v_wrt_t_rec_inv_mutual :
-(forall v1 t1 n1 n2,
-  degree_v_wrt_tau n1 (open_v_wrt_t_rec n2 t1 v1) ->
-  degree_v_wrt_tau n1 v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; eauto with lngen.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_open_v_wrt_t_rec_inv :
-forall v1 t1 n1 n2,
-  degree_v_wrt_tau n1 (open_v_wrt_t_rec n2 t1 v1) ->
-  degree_v_wrt_tau n1 v1.
-Proof.
-pose proof degree_v_wrt_tau_open_v_wrt_t_rec_inv_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Immediate degree_v_wrt_tau_open_v_wrt_t_rec_inv : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_open_v_wrt_tau_rec_inv_mutual :
-(forall v1 tau1 n1,
-  degree_v_wrt_tau n1 (open_v_wrt_tau_rec n1 tau1 v1) ->
-  degree_v_wrt_tau (S n1) v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; eauto with lngen.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_open_v_wrt_tau_rec_inv :
-forall v1 tau1 n1,
-  degree_v_wrt_tau n1 (open_v_wrt_tau_rec n1 tau1 v1) ->
-  degree_v_wrt_tau (S n1) v1.
-Proof.
-pose proof degree_v_wrt_tau_open_v_wrt_tau_rec_inv_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Immediate degree_v_wrt_tau_open_v_wrt_tau_rec_inv : lngen.
+#[export] Hint Immediate degree_tmrcd_wrt_tau_open_tmrcd_wrt_tau_rec_inv : lngen.
 
 (* end hide *)
 
@@ -6115,6 +6825,114 @@ Qed.
 
 (* begin hide *)
 
+Lemma degree_Krcd_wrt_t_open_Krcd_wrt_t_rec_inv_mutual :
+(forall Krcd1 t1 n1,
+  degree_Krcd_wrt_t n1 (open_Krcd_wrt_t_rec n1 t1 Krcd1) ->
+  degree_Krcd_wrt_t (S n1) Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; eauto with lngen.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_t_open_Krcd_wrt_t_rec_inv :
+forall Krcd1 t1 n1,
+  degree_Krcd_wrt_t n1 (open_Krcd_wrt_t_rec n1 t1 Krcd1) ->
+  degree_Krcd_wrt_t (S n1) Krcd1.
+Proof.
+pose proof degree_Krcd_wrt_t_open_Krcd_wrt_t_rec_inv_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate degree_Krcd_wrt_t_open_Krcd_wrt_t_rec_inv : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_t_open_Krcd_wrt_tau_rec_inv_mutual :
+(forall Krcd1 tau1 n1 n2,
+  degree_Krcd_wrt_t n1 (open_Krcd_wrt_tau_rec n2 tau1 Krcd1) ->
+  degree_Krcd_wrt_t n1 Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; eauto with lngen.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_t_open_Krcd_wrt_tau_rec_inv :
+forall Krcd1 tau1 n1 n2,
+  degree_Krcd_wrt_t n1 (open_Krcd_wrt_tau_rec n2 tau1 Krcd1) ->
+  degree_Krcd_wrt_t n1 Krcd1.
+Proof.
+pose proof degree_Krcd_wrt_t_open_Krcd_wrt_tau_rec_inv_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate degree_Krcd_wrt_t_open_Krcd_wrt_tau_rec_inv : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_open_Krcd_wrt_t_rec_inv_mutual :
+(forall Krcd1 t1 n1 n2,
+  degree_Krcd_wrt_tau n1 (open_Krcd_wrt_t_rec n2 t1 Krcd1) ->
+  degree_Krcd_wrt_tau n1 Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; eauto with lngen.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_open_Krcd_wrt_t_rec_inv :
+forall Krcd1 t1 n1 n2,
+  degree_Krcd_wrt_tau n1 (open_Krcd_wrt_t_rec n2 t1 Krcd1) ->
+  degree_Krcd_wrt_tau n1 Krcd1.
+Proof.
+pose proof degree_Krcd_wrt_tau_open_Krcd_wrt_t_rec_inv_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate degree_Krcd_wrt_tau_open_Krcd_wrt_t_rec_inv : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_open_Krcd_wrt_tau_rec_inv_mutual :
+(forall Krcd1 tau1 n1,
+  degree_Krcd_wrt_tau n1 (open_Krcd_wrt_tau_rec n1 tau1 Krcd1) ->
+  degree_Krcd_wrt_tau (S n1) Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; eauto with lngen.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_open_Krcd_wrt_tau_rec_inv :
+forall Krcd1 tau1 n1,
+  degree_Krcd_wrt_tau n1 (open_Krcd_wrt_tau_rec n1 tau1 Krcd1) ->
+  degree_Krcd_wrt_tau (S n1) Krcd1.
+Proof.
+pose proof degree_Krcd_wrt_tau_open_Krcd_wrt_tau_rec_inv_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate degree_Krcd_wrt_tau_open_Krcd_wrt_tau_rec_inv : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
 Lemma degree_Tau_wrt_tau_open_Tau_wrt_tau_rec_inv_mutual :
 (forall Tau1 tau1 n1,
   degree_Tau_wrt_tau n1 (open_Tau_wrt_tau_rec n1 tau1 Tau1) ->
@@ -6177,6 +6995,16 @@ Qed.
 
 #[export] Hint Immediate degree_tau_wrt_tau_open_tau_wrt_tau_inv : lngen.
 
+Lemma degree_tyrcd_wrt_tau_open_tyrcd_wrt_tau_inv :
+forall tyrcd1 tau1,
+  degree_tyrcd_wrt_tau 0 (open_tyrcd_wrt_tau tyrcd1 tau1) ->
+  degree_tyrcd_wrt_tau 1 tyrcd1.
+Proof.
+unfold open_tyrcd_wrt_tau; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate degree_tyrcd_wrt_tau_open_tyrcd_wrt_tau_inv : lngen.
+
 Lemma degree_D_wrt_tau_open_D_wrt_tau_inv :
 forall D1 tau1,
   degree_D_wrt_tau 0 (open_D_wrt_tau D1 tau1) ->
@@ -6227,6 +7055,16 @@ Qed.
 
 #[export] Hint Immediate degree_t_wrt_t_open_t_wrt_t_inv : lngen.
 
+Lemma degree_tmrcd_wrt_t_open_tmrcd_wrt_t_inv :
+forall tmrcd1 t1,
+  degree_tmrcd_wrt_t 0 (open_tmrcd_wrt_t tmrcd1 t1) ->
+  degree_tmrcd_wrt_t 1 tmrcd1.
+Proof.
+unfold open_tmrcd_wrt_t; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate degree_tmrcd_wrt_t_open_tmrcd_wrt_t_inv : lngen.
+
 Lemma degree_t_wrt_t_open_t_wrt_tau_inv :
 forall t1 tau1 n1,
   degree_t_wrt_t n1 (open_t_wrt_tau t1 tau1) ->
@@ -6236,6 +7074,16 @@ unfold open_t_wrt_tau; eauto with lngen.
 Qed.
 
 #[export] Hint Immediate degree_t_wrt_t_open_t_wrt_tau_inv : lngen.
+
+Lemma degree_tmrcd_wrt_t_open_tmrcd_wrt_tau_inv :
+forall tmrcd1 tau1 n1,
+  degree_tmrcd_wrt_t n1 (open_tmrcd_wrt_tau tmrcd1 tau1) ->
+  degree_tmrcd_wrt_t n1 tmrcd1.
+Proof.
+unfold open_tmrcd_wrt_tau; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate degree_tmrcd_wrt_t_open_tmrcd_wrt_tau_inv : lngen.
 
 Lemma degree_t_wrt_tau_open_t_wrt_t_inv :
 forall t1 t2 n1,
@@ -6247,6 +7095,16 @@ Qed.
 
 #[export] Hint Immediate degree_t_wrt_tau_open_t_wrt_t_inv : lngen.
 
+Lemma degree_tmrcd_wrt_tau_open_tmrcd_wrt_t_inv :
+forall tmrcd1 t1 n1,
+  degree_tmrcd_wrt_tau n1 (open_tmrcd_wrt_t tmrcd1 t1) ->
+  degree_tmrcd_wrt_tau n1 tmrcd1.
+Proof.
+unfold open_tmrcd_wrt_t; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate degree_tmrcd_wrt_tau_open_tmrcd_wrt_t_inv : lngen.
+
 Lemma degree_t_wrt_tau_open_t_wrt_tau_inv :
 forall t1 tau1,
   degree_t_wrt_tau 0 (open_t_wrt_tau t1 tau1) ->
@@ -6257,45 +7115,15 @@ Qed.
 
 #[export] Hint Immediate degree_t_wrt_tau_open_t_wrt_tau_inv : lngen.
 
-Lemma degree_v_wrt_t_open_v_wrt_t_inv :
-forall v1 t1,
-  degree_v_wrt_t 0 (open_v_wrt_t v1 t1) ->
-  degree_v_wrt_t 1 v1.
+Lemma degree_tmrcd_wrt_tau_open_tmrcd_wrt_tau_inv :
+forall tmrcd1 tau1,
+  degree_tmrcd_wrt_tau 0 (open_tmrcd_wrt_tau tmrcd1 tau1) ->
+  degree_tmrcd_wrt_tau 1 tmrcd1.
 Proof.
-unfold open_v_wrt_t; eauto with lngen.
+unfold open_tmrcd_wrt_tau; eauto with lngen.
 Qed.
 
-#[export] Hint Immediate degree_v_wrt_t_open_v_wrt_t_inv : lngen.
-
-Lemma degree_v_wrt_t_open_v_wrt_tau_inv :
-forall v1 tau1 n1,
-  degree_v_wrt_t n1 (open_v_wrt_tau v1 tau1) ->
-  degree_v_wrt_t n1 v1.
-Proof.
-unfold open_v_wrt_tau; eauto with lngen.
-Qed.
-
-#[export] Hint Immediate degree_v_wrt_t_open_v_wrt_tau_inv : lngen.
-
-Lemma degree_v_wrt_tau_open_v_wrt_t_inv :
-forall v1 t1 n1,
-  degree_v_wrt_tau n1 (open_v_wrt_t v1 t1) ->
-  degree_v_wrt_tau n1 v1.
-Proof.
-unfold open_v_wrt_t; eauto with lngen.
-Qed.
-
-#[export] Hint Immediate degree_v_wrt_tau_open_v_wrt_t_inv : lngen.
-
-Lemma degree_v_wrt_tau_open_v_wrt_tau_inv :
-forall v1 tau1,
-  degree_v_wrt_tau 0 (open_v_wrt_tau v1 tau1) ->
-  degree_v_wrt_tau 1 v1.
-Proof.
-unfold open_v_wrt_tau; eauto with lngen.
-Qed.
-
-#[export] Hint Immediate degree_v_wrt_tau_open_v_wrt_tau_inv : lngen.
+#[export] Hint Immediate degree_tmrcd_wrt_tau_open_tmrcd_wrt_tau_inv : lngen.
 
 Lemma degree_K_wrt_t_open_K_wrt_t_inv :
 forall K1 t1,
@@ -6337,6 +7165,46 @@ Qed.
 
 #[export] Hint Immediate degree_K_wrt_tau_open_K_wrt_tau_inv : lngen.
 
+Lemma degree_Krcd_wrt_t_open_Krcd_wrt_t_inv :
+forall Krcd1 t1,
+  degree_Krcd_wrt_t 0 (open_Krcd_wrt_t Krcd1 t1) ->
+  degree_Krcd_wrt_t 1 Krcd1.
+Proof.
+unfold open_Krcd_wrt_t; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate degree_Krcd_wrt_t_open_Krcd_wrt_t_inv : lngen.
+
+Lemma degree_Krcd_wrt_t_open_Krcd_wrt_tau_inv :
+forall Krcd1 tau1 n1,
+  degree_Krcd_wrt_t n1 (open_Krcd_wrt_tau Krcd1 tau1) ->
+  degree_Krcd_wrt_t n1 Krcd1.
+Proof.
+unfold open_Krcd_wrt_tau; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate degree_Krcd_wrt_t_open_Krcd_wrt_tau_inv : lngen.
+
+Lemma degree_Krcd_wrt_tau_open_Krcd_wrt_t_inv :
+forall Krcd1 t1 n1,
+  degree_Krcd_wrt_tau n1 (open_Krcd_wrt_t Krcd1 t1) ->
+  degree_Krcd_wrt_tau n1 Krcd1.
+Proof.
+unfold open_Krcd_wrt_t; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate degree_Krcd_wrt_tau_open_Krcd_wrt_t_inv : lngen.
+
+Lemma degree_Krcd_wrt_tau_open_Krcd_wrt_tau_inv :
+forall Krcd1 tau1,
+  degree_Krcd_wrt_tau 0 (open_Krcd_wrt_tau Krcd1 tau1) ->
+  degree_Krcd_wrt_tau 1 Krcd1.
+Proof.
+unfold open_Krcd_wrt_tau; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate degree_Krcd_wrt_tau_open_Krcd_wrt_tau_inv : lngen.
+
 Lemma degree_Tau_wrt_tau_open_Tau_wrt_tau_inv :
 forall Tau1 tau1,
   degree_Tau_wrt_tau 0 (open_Tau_wrt_tau Tau1 tau1) ->
@@ -6357,7 +7225,6 @@ Qed.
 
 #[export] Hint Immediate degree_PI_wrt_tau_open_PI_wrt_tau_inv : lngen.
 
-
 (* *********************************************************************** *)
 (** * Theorems about [open] and [close] *)
 
@@ -6366,12 +7233,15 @@ Ltac default_autorewrite ::= fail.
 
 (* begin hide *)
 
-Lemma close_tau_wrt_tau_rec_inj_mutual :
+Lemma close_tau_wrt_tau_rec_inj_close_tyrcd_wrt_tau_rec_inj_mutual :
 (forall tau1 tau2 alpha1 n1,
   close_tau_wrt_tau_rec n1 alpha1 tau1 = close_tau_wrt_tau_rec n1 alpha1 tau2 ->
-  tau1 = tau2).
+  tau1 = tau2) /\
+(forall tyrcd1 tyrcd2 alpha1 n1,
+  close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1 = close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd2 ->
+  tyrcd1 = tyrcd2).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 intros; match goal with
           | |- _ = ?term => destruct term
         end;
@@ -6387,10 +7257,24 @@ forall tau1 tau2 alpha1 n1,
   close_tau_wrt_tau_rec n1 alpha1 tau1 = close_tau_wrt_tau_rec n1 alpha1 tau2 ->
   tau1 = tau2.
 Proof.
-pose proof close_tau_wrt_tau_rec_inj_mutual as H; intuition eauto.
+pose proof close_tau_wrt_tau_rec_inj_close_tyrcd_wrt_tau_rec_inj_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate close_tau_wrt_tau_rec_inj : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_tyrcd_wrt_tau_rec_inj :
+forall tyrcd1 tyrcd2 alpha1 n1,
+  close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1 = close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd2 ->
+  tyrcd1 = tyrcd2.
+Proof.
+pose proof close_tau_wrt_tau_rec_inj_close_tyrcd_wrt_tau_rec_inj_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate close_tyrcd_wrt_tau_rec_inj : lngen.
 
 (* end hide *)
 
@@ -6516,12 +7400,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma close_t_wrt_t_rec_inj_mutual :
+Lemma close_t_wrt_t_rec_inj_close_tmrcd_wrt_t_rec_inj_mutual :
 (forall t1 t2 x1 n1,
   close_t_wrt_t_rec n1 x1 t1 = close_t_wrt_t_rec n1 x1 t2 ->
-  t1 = t2).
+  t1 = t2) /\
+(forall tmrcd1 tmrcd2 x1 n1,
+  close_tmrcd_wrt_t_rec n1 x1 tmrcd1 = close_tmrcd_wrt_t_rec n1 x1 tmrcd2 ->
+  tmrcd1 = tmrcd2).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 intros; match goal with
           | |- _ = ?term => destruct term
         end;
@@ -6537,7 +7424,7 @@ forall t1 t2 x1 n1,
   close_t_wrt_t_rec n1 x1 t1 = close_t_wrt_t_rec n1 x1 t2 ->
   t1 = t2.
 Proof.
-pose proof close_t_wrt_t_rec_inj_mutual as H; intuition eauto.
+pose proof close_t_wrt_t_rec_inj_close_tmrcd_wrt_t_rec_inj_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate close_t_wrt_t_rec_inj : lngen.
@@ -6546,12 +7433,29 @@ Qed.
 
 (* begin hide *)
 
-Lemma close_t_wrt_tau_rec_inj_mutual :
+Lemma close_tmrcd_wrt_t_rec_inj :
+forall tmrcd1 tmrcd2 x1 n1,
+  close_tmrcd_wrt_t_rec n1 x1 tmrcd1 = close_tmrcd_wrt_t_rec n1 x1 tmrcd2 ->
+  tmrcd1 = tmrcd2.
+Proof.
+pose proof close_t_wrt_t_rec_inj_close_tmrcd_wrt_t_rec_inj_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate close_tmrcd_wrt_t_rec_inj : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_t_wrt_tau_rec_inj_close_tmrcd_wrt_tau_rec_inj_mutual :
 (forall t1 t2 alpha1 n1,
   close_t_wrt_tau_rec n1 alpha1 t1 = close_t_wrt_tau_rec n1 alpha1 t2 ->
-  t1 = t2).
+  t1 = t2) /\
+(forall tmrcd1 tmrcd2 alpha1 n1,
+  close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1 = close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd2 ->
+  tmrcd1 = tmrcd2).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 intros; match goal with
           | |- _ = ?term => destruct term
         end;
@@ -6567,7 +7471,7 @@ forall t1 t2 alpha1 n1,
   close_t_wrt_tau_rec n1 alpha1 t1 = close_t_wrt_tau_rec n1 alpha1 t2 ->
   t1 = t2.
 Proof.
-pose proof close_t_wrt_tau_rec_inj_mutual as H; intuition eauto.
+pose proof close_t_wrt_tau_rec_inj_close_tmrcd_wrt_tau_rec_inj_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate close_t_wrt_tau_rec_inj : lngen.
@@ -6576,61 +7480,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma close_v_wrt_t_rec_inj_mutual :
-(forall v1 v2 x1 n1,
-  close_v_wrt_t_rec n1 x1 v1 = close_v_wrt_t_rec n1 x1 v2 ->
-  v1 = v2).
+Lemma close_tmrcd_wrt_tau_rec_inj :
+forall tmrcd1 tmrcd2 alpha1 n1,
+  close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1 = close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd2 ->
+  tmrcd1 = tmrcd2.
 Proof.
-apply_mutual_ind v_mutind;
-intros; match goal with
-          | |- _ = ?term => destruct term
-        end;
-default_simp; eauto with lngen.
+pose proof close_t_wrt_tau_rec_inj_close_tmrcd_wrt_tau_rec_inj_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma close_v_wrt_t_rec_inj :
-forall v1 v2 x1 n1,
-  close_v_wrt_t_rec n1 x1 v1 = close_v_wrt_t_rec n1 x1 v2 ->
-  v1 = v2.
-Proof.
-pose proof close_v_wrt_t_rec_inj_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Immediate close_v_wrt_t_rec_inj : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma close_v_wrt_tau_rec_inj_mutual :
-(forall v1 v2 alpha1 n1,
-  close_v_wrt_tau_rec n1 alpha1 v1 = close_v_wrt_tau_rec n1 alpha1 v2 ->
-  v1 = v2).
-Proof.
-apply_mutual_ind v_mutind;
-intros; match goal with
-          | |- _ = ?term => destruct term
-        end;
-default_simp; eauto with lngen.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma close_v_wrt_tau_rec_inj :
-forall v1 v2 alpha1 n1,
-  close_v_wrt_tau_rec n1 alpha1 v1 = close_v_wrt_tau_rec n1 alpha1 v2 ->
-  v1 = v2.
-Proof.
-pose proof close_v_wrt_tau_rec_inj_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Immediate close_v_wrt_tau_rec_inj : lngen.
+#[export] Hint Immediate close_tmrcd_wrt_tau_rec_inj : lngen.
 
 (* end hide *)
 
@@ -6691,6 +7549,66 @@ pose proof close_K_wrt_tau_rec_inj_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate close_K_wrt_tau_rec_inj : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_Krcd_wrt_t_rec_inj_mutual :
+(forall Krcd1 Krcd2 x1 n1,
+  close_Krcd_wrt_t_rec n1 x1 Krcd1 = close_Krcd_wrt_t_rec n1 x1 Krcd2 ->
+  Krcd1 = Krcd2).
+Proof.
+apply_mutual_ind Krcd_mutind;
+intros; match goal with
+          | |- _ = ?term => destruct term
+        end;
+default_simp; eauto with lngen.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_Krcd_wrt_t_rec_inj :
+forall Krcd1 Krcd2 x1 n1,
+  close_Krcd_wrt_t_rec n1 x1 Krcd1 = close_Krcd_wrt_t_rec n1 x1 Krcd2 ->
+  Krcd1 = Krcd2.
+Proof.
+pose proof close_Krcd_wrt_t_rec_inj_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate close_Krcd_wrt_t_rec_inj : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_Krcd_wrt_tau_rec_inj_mutual :
+(forall Krcd1 Krcd2 alpha1 n1,
+  close_Krcd_wrt_tau_rec n1 alpha1 Krcd1 = close_Krcd_wrt_tau_rec n1 alpha1 Krcd2 ->
+  Krcd1 = Krcd2).
+Proof.
+apply_mutual_ind Krcd_mutind;
+intros; match goal with
+          | |- _ = ?term => destruct term
+        end;
+default_simp; eauto with lngen.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_Krcd_wrt_tau_rec_inj :
+forall Krcd1 Krcd2 alpha1 n1,
+  close_Krcd_wrt_tau_rec n1 alpha1 Krcd1 = close_Krcd_wrt_tau_rec n1 alpha1 Krcd2 ->
+  Krcd1 = Krcd2.
+Proof.
+pose proof close_Krcd_wrt_tau_rec_inj_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate close_Krcd_wrt_tau_rec_inj : lngen.
 
 (* end hide *)
 
@@ -6764,6 +7682,16 @@ Qed.
 
 #[export] Hint Immediate close_tau_wrt_tau_inj : lngen.
 
+Lemma close_tyrcd_wrt_tau_inj :
+forall tyrcd1 tyrcd2 alpha1,
+  close_tyrcd_wrt_tau alpha1 tyrcd1 = close_tyrcd_wrt_tau alpha1 tyrcd2 ->
+  tyrcd1 = tyrcd2.
+Proof.
+unfold close_tyrcd_wrt_tau; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate close_tyrcd_wrt_tau_inj : lngen.
+
 Lemma close_D_wrt_tau_inj :
 forall D1 D2 alpha1,
   close_D_wrt_tau alpha1 D1 = close_D_wrt_tau alpha1 D2 ->
@@ -6814,6 +7742,16 @@ Qed.
 
 #[export] Hint Immediate close_t_wrt_t_inj : lngen.
 
+Lemma close_tmrcd_wrt_t_inj :
+forall tmrcd1 tmrcd2 x1,
+  close_tmrcd_wrt_t x1 tmrcd1 = close_tmrcd_wrt_t x1 tmrcd2 ->
+  tmrcd1 = tmrcd2.
+Proof.
+unfold close_tmrcd_wrt_t; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate close_tmrcd_wrt_t_inj : lngen.
+
 Lemma close_t_wrt_tau_inj :
 forall t1 t2 alpha1,
   close_t_wrt_tau alpha1 t1 = close_t_wrt_tau alpha1 t2 ->
@@ -6824,25 +7762,15 @@ Qed.
 
 #[export] Hint Immediate close_t_wrt_tau_inj : lngen.
 
-Lemma close_v_wrt_t_inj :
-forall v1 v2 x1,
-  close_v_wrt_t x1 v1 = close_v_wrt_t x1 v2 ->
-  v1 = v2.
+Lemma close_tmrcd_wrt_tau_inj :
+forall tmrcd1 tmrcd2 alpha1,
+  close_tmrcd_wrt_tau alpha1 tmrcd1 = close_tmrcd_wrt_tau alpha1 tmrcd2 ->
+  tmrcd1 = tmrcd2.
 Proof.
-unfold close_v_wrt_t; eauto with lngen.
+unfold close_tmrcd_wrt_tau; eauto with lngen.
 Qed.
 
-#[export] Hint Immediate close_v_wrt_t_inj : lngen.
-
-Lemma close_v_wrt_tau_inj :
-forall v1 v2 alpha1,
-  close_v_wrt_tau alpha1 v1 = close_v_wrt_tau alpha1 v2 ->
-  v1 = v2.
-Proof.
-unfold close_v_wrt_tau; eauto with lngen.
-Qed.
-
-#[export] Hint Immediate close_v_wrt_tau_inj : lngen.
+#[export] Hint Immediate close_tmrcd_wrt_tau_inj : lngen.
 
 Lemma close_K_wrt_t_inj :
 forall K1 K2 x1,
@@ -6863,6 +7791,26 @@ unfold close_K_wrt_tau; eauto with lngen.
 Qed.
 
 #[export] Hint Immediate close_K_wrt_tau_inj : lngen.
+
+Lemma close_Krcd_wrt_t_inj :
+forall Krcd1 Krcd2 x1,
+  close_Krcd_wrt_t x1 Krcd1 = close_Krcd_wrt_t x1 Krcd2 ->
+  Krcd1 = Krcd2.
+Proof.
+unfold close_Krcd_wrt_t; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate close_Krcd_wrt_t_inj : lngen.
+
+Lemma close_Krcd_wrt_tau_inj :
+forall Krcd1 Krcd2 alpha1,
+  close_Krcd_wrt_tau alpha1 Krcd1 = close_Krcd_wrt_tau alpha1 Krcd2 ->
+  Krcd1 = Krcd2.
+Proof.
+unfold close_Krcd_wrt_tau; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate close_Krcd_wrt_tau_inj : lngen.
 
 Lemma close_Tau_wrt_tau_inj :
 forall Tau1 Tau2 alpha1,
@@ -6886,12 +7834,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma close_tau_wrt_tau_rec_open_tau_wrt_tau_rec_mutual :
+Lemma close_tau_wrt_tau_rec_open_tau_wrt_tau_rec_close_tyrcd_wrt_tau_rec_open_tyrcd_wrt_tau_rec_mutual :
 (forall tau1 alpha1 n1,
   alpha1 `notin` ftv_tau tau1 ->
-  close_tau_wrt_tau_rec n1 alpha1 (open_tau_wrt_tau_rec n1 (tau_var_f alpha1) tau1) = tau1).
+  close_tau_wrt_tau_rec n1 alpha1 (open_tau_wrt_tau_rec n1 (tau_var_f alpha1) tau1) = tau1) /\
+(forall tyrcd1 alpha1 n1,
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  close_tyrcd_wrt_tau_rec n1 alpha1 (open_tyrcd_wrt_tau_rec n1 (tau_var_f alpha1) tyrcd1) = tyrcd1).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -6904,11 +7855,26 @@ forall tau1 alpha1 n1,
   alpha1 `notin` ftv_tau tau1 ->
   close_tau_wrt_tau_rec n1 alpha1 (open_tau_wrt_tau_rec n1 (tau_var_f alpha1) tau1) = tau1.
 Proof.
-pose proof close_tau_wrt_tau_rec_open_tau_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof close_tau_wrt_tau_rec_open_tau_wrt_tau_rec_close_tyrcd_wrt_tau_rec_open_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve close_tau_wrt_tau_rec_open_tau_wrt_tau_rec : lngen.
 #[export] Hint Rewrite close_tau_wrt_tau_rec_open_tau_wrt_tau_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_tyrcd_wrt_tau_rec_open_tyrcd_wrt_tau_rec :
+forall tyrcd1 alpha1 n1,
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  close_tyrcd_wrt_tau_rec n1 alpha1 (open_tyrcd_wrt_tau_rec n1 (tau_var_f alpha1) tyrcd1) = tyrcd1.
+Proof.
+pose proof close_tau_wrt_tau_rec_open_tau_wrt_tau_rec_close_tyrcd_wrt_tau_rec_open_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve close_tyrcd_wrt_tau_rec_open_tyrcd_wrt_tau_rec : lngen.
+#[export] Hint Rewrite close_tyrcd_wrt_tau_rec_open_tyrcd_wrt_tau_rec using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -7026,12 +7992,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma close_t_wrt_t_rec_open_t_wrt_t_rec_mutual :
+Lemma close_t_wrt_t_rec_open_t_wrt_t_rec_close_tmrcd_wrt_t_rec_open_tmrcd_wrt_t_rec_mutual :
 (forall t1 x1 n1,
   x1 `notin` fv_t t1 ->
-  close_t_wrt_t_rec n1 x1 (open_t_wrt_t_rec n1 (t_var_f x1) t1) = t1).
+  close_t_wrt_t_rec n1 x1 (open_t_wrt_t_rec n1 (t_var_f x1) t1) = t1) /\
+(forall tmrcd1 x1 n1,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  close_tmrcd_wrt_t_rec n1 x1 (open_tmrcd_wrt_t_rec n1 (t_var_f x1) tmrcd1) = tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -7044,7 +8013,7 @@ forall t1 x1 n1,
   x1 `notin` fv_t t1 ->
   close_t_wrt_t_rec n1 x1 (open_t_wrt_t_rec n1 (t_var_f x1) t1) = t1.
 Proof.
-pose proof close_t_wrt_t_rec_open_t_wrt_t_rec_mutual as H; intuition eauto.
+pose proof close_t_wrt_t_rec_open_t_wrt_t_rec_close_tmrcd_wrt_t_rec_open_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve close_t_wrt_t_rec_open_t_wrt_t_rec : lngen.
@@ -7054,12 +8023,30 @@ Qed.
 
 (* begin hide *)
 
-Lemma close_t_wrt_tau_rec_open_t_wrt_tau_rec_mutual :
+Lemma close_tmrcd_wrt_t_rec_open_tmrcd_wrt_t_rec :
+forall tmrcd1 x1 n1,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  close_tmrcd_wrt_t_rec n1 x1 (open_tmrcd_wrt_t_rec n1 (t_var_f x1) tmrcd1) = tmrcd1.
+Proof.
+pose proof close_t_wrt_t_rec_open_t_wrt_t_rec_close_tmrcd_wrt_t_rec_open_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve close_tmrcd_wrt_t_rec_open_tmrcd_wrt_t_rec : lngen.
+#[export] Hint Rewrite close_tmrcd_wrt_t_rec_open_tmrcd_wrt_t_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_t_wrt_tau_rec_open_t_wrt_tau_rec_close_tmrcd_wrt_tau_rec_open_tmrcd_wrt_tau_rec_mutual :
 (forall t1 alpha1 n1,
   alpha1 `notin` ftv_t t1 ->
-  close_t_wrt_tau_rec n1 alpha1 (open_t_wrt_tau_rec n1 (tau_var_f alpha1) t1) = t1).
+  close_t_wrt_tau_rec n1 alpha1 (open_t_wrt_tau_rec n1 (tau_var_f alpha1) t1) = t1) /\
+(forall tmrcd1 alpha1 n1,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  close_tmrcd_wrt_tau_rec n1 alpha1 (open_tmrcd_wrt_tau_rec n1 (tau_var_f alpha1) tmrcd1) = tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -7072,7 +8059,7 @@ forall t1 alpha1 n1,
   alpha1 `notin` ftv_t t1 ->
   close_t_wrt_tau_rec n1 alpha1 (open_t_wrt_tau_rec n1 (tau_var_f alpha1) t1) = t1.
 Proof.
-pose proof close_t_wrt_tau_rec_open_t_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof close_t_wrt_tau_rec_open_t_wrt_tau_rec_close_tmrcd_wrt_tau_rec_open_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve close_t_wrt_tau_rec_open_t_wrt_tau_rec : lngen.
@@ -7082,57 +8069,16 @@ Qed.
 
 (* begin hide *)
 
-Lemma close_v_wrt_t_rec_open_v_wrt_t_rec_mutual :
-(forall v1 x1 n1,
-  x1 `notin` fv_v v1 ->
-  close_v_wrt_t_rec n1 x1 (open_v_wrt_t_rec n1 (t_var_f x1) v1) = v1).
+Lemma close_tmrcd_wrt_tau_rec_open_tmrcd_wrt_tau_rec :
+forall tmrcd1 alpha1 n1,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  close_tmrcd_wrt_tau_rec n1 alpha1 (open_tmrcd_wrt_tau_rec n1 (tau_var_f alpha1) tmrcd1) = tmrcd1.
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof close_t_wrt_tau_rec_open_t_wrt_tau_rec_close_tmrcd_wrt_tau_rec_open_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma close_v_wrt_t_rec_open_v_wrt_t_rec :
-forall v1 x1 n1,
-  x1 `notin` fv_v v1 ->
-  close_v_wrt_t_rec n1 x1 (open_v_wrt_t_rec n1 (t_var_f x1) v1) = v1.
-Proof.
-pose proof close_v_wrt_t_rec_open_v_wrt_t_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve close_v_wrt_t_rec_open_v_wrt_t_rec : lngen.
-#[export] Hint Rewrite close_v_wrt_t_rec_open_v_wrt_t_rec using solve [auto] : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma close_v_wrt_tau_rec_open_v_wrt_tau_rec_mutual :
-(forall v1 alpha1 n1,
-  alpha1 `notin` ftv_v v1 ->
-  close_v_wrt_tau_rec n1 alpha1 (open_v_wrt_tau_rec n1 (tau_var_f alpha1) v1) = v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma close_v_wrt_tau_rec_open_v_wrt_tau_rec :
-forall v1 alpha1 n1,
-  alpha1 `notin` ftv_v v1 ->
-  close_v_wrt_tau_rec n1 alpha1 (open_v_wrt_tau_rec n1 (tau_var_f alpha1) v1) = v1.
-Proof.
-pose proof close_v_wrt_tau_rec_open_v_wrt_tau_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve close_v_wrt_tau_rec_open_v_wrt_tau_rec : lngen.
-#[export] Hint Rewrite close_v_wrt_tau_rec_open_v_wrt_tau_rec using solve [auto] : lngen.
+#[export] Hint Resolve close_tmrcd_wrt_tau_rec_open_tmrcd_wrt_tau_rec : lngen.
+#[export] Hint Rewrite close_tmrcd_wrt_tau_rec_open_tmrcd_wrt_tau_rec using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -7189,6 +8135,62 @@ Qed.
 
 #[export] Hint Resolve close_K_wrt_tau_rec_open_K_wrt_tau_rec : lngen.
 #[export] Hint Rewrite close_K_wrt_tau_rec_open_K_wrt_tau_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_Krcd_wrt_t_rec_open_Krcd_wrt_t_rec_mutual :
+(forall Krcd1 x1 n1,
+  x1 `notin` fv_Krcd Krcd1 ->
+  close_Krcd_wrt_t_rec n1 x1 (open_Krcd_wrt_t_rec n1 (t_var_f x1) Krcd1) = Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_Krcd_wrt_t_rec_open_Krcd_wrt_t_rec :
+forall Krcd1 x1 n1,
+  x1 `notin` fv_Krcd Krcd1 ->
+  close_Krcd_wrt_t_rec n1 x1 (open_Krcd_wrt_t_rec n1 (t_var_f x1) Krcd1) = Krcd1.
+Proof.
+pose proof close_Krcd_wrt_t_rec_open_Krcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve close_Krcd_wrt_t_rec_open_Krcd_wrt_t_rec : lngen.
+#[export] Hint Rewrite close_Krcd_wrt_t_rec_open_Krcd_wrt_t_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_Krcd_wrt_tau_rec_open_Krcd_wrt_tau_rec_mutual :
+(forall Krcd1 alpha1 n1,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  close_Krcd_wrt_tau_rec n1 alpha1 (open_Krcd_wrt_tau_rec n1 (tau_var_f alpha1) Krcd1) = Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_Krcd_wrt_tau_rec_open_Krcd_wrt_tau_rec :
+forall Krcd1 alpha1 n1,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  close_Krcd_wrt_tau_rec n1 alpha1 (open_Krcd_wrt_tau_rec n1 (tau_var_f alpha1) Krcd1) = Krcd1.
+Proof.
+pose proof close_Krcd_wrt_tau_rec_open_Krcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve close_Krcd_wrt_tau_rec_open_Krcd_wrt_tau_rec : lngen.
+#[export] Hint Rewrite close_Krcd_wrt_tau_rec_open_Krcd_wrt_tau_rec using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -7259,6 +8261,17 @@ Qed.
 #[export] Hint Resolve close_tau_wrt_tau_open_tau_wrt_tau : lngen.
 #[export] Hint Rewrite close_tau_wrt_tau_open_tau_wrt_tau using solve [auto] : lngen.
 
+Lemma close_tyrcd_wrt_tau_open_tyrcd_wrt_tau :
+forall tyrcd1 alpha1,
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  close_tyrcd_wrt_tau alpha1 (open_tyrcd_wrt_tau tyrcd1 (tau_var_f alpha1)) = tyrcd1.
+Proof.
+unfold close_tyrcd_wrt_tau; unfold open_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve close_tyrcd_wrt_tau_open_tyrcd_wrt_tau : lngen.
+#[export] Hint Rewrite close_tyrcd_wrt_tau_open_tyrcd_wrt_tau using solve [auto] : lngen.
+
 Lemma close_D_wrt_tau_open_D_wrt_tau :
 forall D1 alpha1,
   alpha1 `notin` ftv_D D1 ->
@@ -7314,6 +8327,17 @@ Qed.
 #[export] Hint Resolve close_t_wrt_t_open_t_wrt_t : lngen.
 #[export] Hint Rewrite close_t_wrt_t_open_t_wrt_t using solve [auto] : lngen.
 
+Lemma close_tmrcd_wrt_t_open_tmrcd_wrt_t :
+forall tmrcd1 x1,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  close_tmrcd_wrt_t x1 (open_tmrcd_wrt_t tmrcd1 (t_var_f x1)) = tmrcd1.
+Proof.
+unfold close_tmrcd_wrt_t; unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve close_tmrcd_wrt_t_open_tmrcd_wrt_t : lngen.
+#[export] Hint Rewrite close_tmrcd_wrt_t_open_tmrcd_wrt_t using solve [auto] : lngen.
+
 Lemma close_t_wrt_tau_open_t_wrt_tau :
 forall t1 alpha1,
   alpha1 `notin` ftv_t t1 ->
@@ -7325,27 +8349,16 @@ Qed.
 #[export] Hint Resolve close_t_wrt_tau_open_t_wrt_tau : lngen.
 #[export] Hint Rewrite close_t_wrt_tau_open_t_wrt_tau using solve [auto] : lngen.
 
-Lemma close_v_wrt_t_open_v_wrt_t :
-forall v1 x1,
-  x1 `notin` fv_v v1 ->
-  close_v_wrt_t x1 (open_v_wrt_t v1 (t_var_f x1)) = v1.
+Lemma close_tmrcd_wrt_tau_open_tmrcd_wrt_tau :
+forall tmrcd1 alpha1,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  close_tmrcd_wrt_tau alpha1 (open_tmrcd_wrt_tau tmrcd1 (tau_var_f alpha1)) = tmrcd1.
 Proof.
-unfold close_v_wrt_t; unfold open_v_wrt_t; default_simp.
+unfold close_tmrcd_wrt_tau; unfold open_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve close_v_wrt_t_open_v_wrt_t : lngen.
-#[export] Hint Rewrite close_v_wrt_t_open_v_wrt_t using solve [auto] : lngen.
-
-Lemma close_v_wrt_tau_open_v_wrt_tau :
-forall v1 alpha1,
-  alpha1 `notin` ftv_v v1 ->
-  close_v_wrt_tau alpha1 (open_v_wrt_tau v1 (tau_var_f alpha1)) = v1.
-Proof.
-unfold close_v_wrt_tau; unfold open_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve close_v_wrt_tau_open_v_wrt_tau : lngen.
-#[export] Hint Rewrite close_v_wrt_tau_open_v_wrt_tau using solve [auto] : lngen.
+#[export] Hint Resolve close_tmrcd_wrt_tau_open_tmrcd_wrt_tau : lngen.
+#[export] Hint Rewrite close_tmrcd_wrt_tau_open_tmrcd_wrt_tau using solve [auto] : lngen.
 
 Lemma close_K_wrt_t_open_K_wrt_t :
 forall K1 x1,
@@ -7368,6 +8381,28 @@ Qed.
 
 #[export] Hint Resolve close_K_wrt_tau_open_K_wrt_tau : lngen.
 #[export] Hint Rewrite close_K_wrt_tau_open_K_wrt_tau using solve [auto] : lngen.
+
+Lemma close_Krcd_wrt_t_open_Krcd_wrt_t :
+forall Krcd1 x1,
+  x1 `notin` fv_Krcd Krcd1 ->
+  close_Krcd_wrt_t x1 (open_Krcd_wrt_t Krcd1 (t_var_f x1)) = Krcd1.
+Proof.
+unfold close_Krcd_wrt_t; unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve close_Krcd_wrt_t_open_Krcd_wrt_t : lngen.
+#[export] Hint Rewrite close_Krcd_wrt_t_open_Krcd_wrt_t using solve [auto] : lngen.
+
+Lemma close_Krcd_wrt_tau_open_Krcd_wrt_tau :
+forall Krcd1 alpha1,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  close_Krcd_wrt_tau alpha1 (open_Krcd_wrt_tau Krcd1 (tau_var_f alpha1)) = Krcd1.
+Proof.
+unfold close_Krcd_wrt_tau; unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve close_Krcd_wrt_tau_open_Krcd_wrt_tau : lngen.
+#[export] Hint Rewrite close_Krcd_wrt_tau_open_Krcd_wrt_tau using solve [auto] : lngen.
 
 Lemma close_Tau_wrt_tau_open_Tau_wrt_tau :
 forall Tau1 alpha1,
@@ -7393,11 +8428,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma open_tau_wrt_tau_rec_close_tau_wrt_tau_rec_mutual :
+Lemma open_tau_wrt_tau_rec_close_tau_wrt_tau_rec_open_tyrcd_wrt_tau_rec_close_tyrcd_wrt_tau_rec_mutual :
 (forall tau1 alpha1 n1,
-  open_tau_wrt_tau_rec n1 (tau_var_f alpha1) (close_tau_wrt_tau_rec n1 alpha1 tau1) = tau1).
+  open_tau_wrt_tau_rec n1 (tau_var_f alpha1) (close_tau_wrt_tau_rec n1 alpha1 tau1) = tau1) /\
+(forall tyrcd1 alpha1 n1,
+  open_tyrcd_wrt_tau_rec n1 (tau_var_f alpha1) (close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1) = tyrcd1).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -7409,11 +8446,25 @@ Lemma open_tau_wrt_tau_rec_close_tau_wrt_tau_rec :
 forall tau1 alpha1 n1,
   open_tau_wrt_tau_rec n1 (tau_var_f alpha1) (close_tau_wrt_tau_rec n1 alpha1 tau1) = tau1.
 Proof.
-pose proof open_tau_wrt_tau_rec_close_tau_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof open_tau_wrt_tau_rec_close_tau_wrt_tau_rec_open_tyrcd_wrt_tau_rec_close_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve open_tau_wrt_tau_rec_close_tau_wrt_tau_rec : lngen.
 #[export] Hint Rewrite open_tau_wrt_tau_rec_close_tau_wrt_tau_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_tyrcd_wrt_tau_rec_close_tyrcd_wrt_tau_rec :
+forall tyrcd1 alpha1 n1,
+  open_tyrcd_wrt_tau_rec n1 (tau_var_f alpha1) (close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1) = tyrcd1.
+Proof.
+pose proof open_tau_wrt_tau_rec_close_tau_wrt_tau_rec_open_tyrcd_wrt_tau_rec_close_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve open_tyrcd_wrt_tau_rec_close_tyrcd_wrt_tau_rec : lngen.
+#[export] Hint Rewrite open_tyrcd_wrt_tau_rec_close_tyrcd_wrt_tau_rec using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -7523,11 +8574,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma open_t_wrt_t_rec_close_t_wrt_t_rec_mutual :
+Lemma open_t_wrt_t_rec_close_t_wrt_t_rec_open_tmrcd_wrt_t_rec_close_tmrcd_wrt_t_rec_mutual :
 (forall t1 x1 n1,
-  open_t_wrt_t_rec n1 (t_var_f x1) (close_t_wrt_t_rec n1 x1 t1) = t1).
+  open_t_wrt_t_rec n1 (t_var_f x1) (close_t_wrt_t_rec n1 x1 t1) = t1) /\
+(forall tmrcd1 x1 n1,
+  open_tmrcd_wrt_t_rec n1 (t_var_f x1) (close_tmrcd_wrt_t_rec n1 x1 tmrcd1) = tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -7539,7 +8592,7 @@ Lemma open_t_wrt_t_rec_close_t_wrt_t_rec :
 forall t1 x1 n1,
   open_t_wrt_t_rec n1 (t_var_f x1) (close_t_wrt_t_rec n1 x1 t1) = t1.
 Proof.
-pose proof open_t_wrt_t_rec_close_t_wrt_t_rec_mutual as H; intuition eauto.
+pose proof open_t_wrt_t_rec_close_t_wrt_t_rec_open_tmrcd_wrt_t_rec_close_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve open_t_wrt_t_rec_close_t_wrt_t_rec : lngen.
@@ -7549,11 +8602,27 @@ Qed.
 
 (* begin hide *)
 
-Lemma open_t_wrt_tau_rec_close_t_wrt_tau_rec_mutual :
-(forall t1 alpha1 n1,
-  open_t_wrt_tau_rec n1 (tau_var_f alpha1) (close_t_wrt_tau_rec n1 alpha1 t1) = t1).
+Lemma open_tmrcd_wrt_t_rec_close_tmrcd_wrt_t_rec :
+forall tmrcd1 x1 n1,
+  open_tmrcd_wrt_t_rec n1 (t_var_f x1) (close_tmrcd_wrt_t_rec n1 x1 tmrcd1) = tmrcd1.
 Proof.
-apply_mutual_ind t_mutind;
+pose proof open_t_wrt_t_rec_close_t_wrt_t_rec_open_tmrcd_wrt_t_rec_close_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve open_tmrcd_wrt_t_rec_close_tmrcd_wrt_t_rec : lngen.
+#[export] Hint Rewrite open_tmrcd_wrt_t_rec_close_tmrcd_wrt_t_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_t_wrt_tau_rec_close_t_wrt_tau_rec_open_tmrcd_wrt_tau_rec_close_tmrcd_wrt_tau_rec_mutual :
+(forall t1 alpha1 n1,
+  open_t_wrt_tau_rec n1 (tau_var_f alpha1) (close_t_wrt_tau_rec n1 alpha1 t1) = t1) /\
+(forall tmrcd1 alpha1 n1,
+  open_tmrcd_wrt_tau_rec n1 (tau_var_f alpha1) (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1) = tmrcd1).
+Proof.
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -7565,7 +8634,7 @@ Lemma open_t_wrt_tau_rec_close_t_wrt_tau_rec :
 forall t1 alpha1 n1,
   open_t_wrt_tau_rec n1 (tau_var_f alpha1) (close_t_wrt_tau_rec n1 alpha1 t1) = t1.
 Proof.
-pose proof open_t_wrt_tau_rec_close_t_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof open_t_wrt_tau_rec_close_t_wrt_tau_rec_open_tmrcd_wrt_tau_rec_close_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve open_t_wrt_tau_rec_close_t_wrt_tau_rec : lngen.
@@ -7575,53 +8644,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma open_v_wrt_t_rec_close_v_wrt_t_rec_mutual :
-(forall v1 x1 n1,
-  open_v_wrt_t_rec n1 (t_var_f x1) (close_v_wrt_t_rec n1 x1 v1) = v1).
+Lemma open_tmrcd_wrt_tau_rec_close_tmrcd_wrt_tau_rec :
+forall tmrcd1 alpha1 n1,
+  open_tmrcd_wrt_tau_rec n1 (tau_var_f alpha1) (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1) = tmrcd1.
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof open_t_wrt_tau_rec_close_t_wrt_tau_rec_open_tmrcd_wrt_tau_rec_close_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma open_v_wrt_t_rec_close_v_wrt_t_rec :
-forall v1 x1 n1,
-  open_v_wrt_t_rec n1 (t_var_f x1) (close_v_wrt_t_rec n1 x1 v1) = v1.
-Proof.
-pose proof open_v_wrt_t_rec_close_v_wrt_t_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve open_v_wrt_t_rec_close_v_wrt_t_rec : lngen.
-#[export] Hint Rewrite open_v_wrt_t_rec_close_v_wrt_t_rec using solve [auto] : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma open_v_wrt_tau_rec_close_v_wrt_tau_rec_mutual :
-(forall v1 alpha1 n1,
-  open_v_wrt_tau_rec n1 (tau_var_f alpha1) (close_v_wrt_tau_rec n1 alpha1 v1) = v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma open_v_wrt_tau_rec_close_v_wrt_tau_rec :
-forall v1 alpha1 n1,
-  open_v_wrt_tau_rec n1 (tau_var_f alpha1) (close_v_wrt_tau_rec n1 alpha1 v1) = v1.
-Proof.
-pose proof open_v_wrt_tau_rec_close_v_wrt_tau_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve open_v_wrt_tau_rec_close_v_wrt_tau_rec : lngen.
-#[export] Hint Rewrite open_v_wrt_tau_rec_close_v_wrt_tau_rec using solve [auto] : lngen.
+#[export] Hint Resolve open_tmrcd_wrt_tau_rec_close_tmrcd_wrt_tau_rec : lngen.
+#[export] Hint Rewrite open_tmrcd_wrt_tau_rec_close_tmrcd_wrt_tau_rec using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -7674,6 +8705,58 @@ Qed.
 
 #[export] Hint Resolve open_K_wrt_tau_rec_close_K_wrt_tau_rec : lngen.
 #[export] Hint Rewrite open_K_wrt_tau_rec_close_K_wrt_tau_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_Krcd_wrt_t_rec_close_Krcd_wrt_t_rec_mutual :
+(forall Krcd1 x1 n1,
+  open_Krcd_wrt_t_rec n1 (t_var_f x1) (close_Krcd_wrt_t_rec n1 x1 Krcd1) = Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_Krcd_wrt_t_rec_close_Krcd_wrt_t_rec :
+forall Krcd1 x1 n1,
+  open_Krcd_wrt_t_rec n1 (t_var_f x1) (close_Krcd_wrt_t_rec n1 x1 Krcd1) = Krcd1.
+Proof.
+pose proof open_Krcd_wrt_t_rec_close_Krcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve open_Krcd_wrt_t_rec_close_Krcd_wrt_t_rec : lngen.
+#[export] Hint Rewrite open_Krcd_wrt_t_rec_close_Krcd_wrt_t_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_Krcd_wrt_tau_rec_close_Krcd_wrt_tau_rec_mutual :
+(forall Krcd1 alpha1 n1,
+  open_Krcd_wrt_tau_rec n1 (tau_var_f alpha1) (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1) = Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_Krcd_wrt_tau_rec_close_Krcd_wrt_tau_rec :
+forall Krcd1 alpha1 n1,
+  open_Krcd_wrt_tau_rec n1 (tau_var_f alpha1) (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1) = Krcd1.
+Proof.
+pose proof open_Krcd_wrt_tau_rec_close_Krcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve open_Krcd_wrt_tau_rec_close_Krcd_wrt_tau_rec : lngen.
+#[export] Hint Rewrite open_Krcd_wrt_tau_rec_close_Krcd_wrt_tau_rec using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -7739,6 +8822,16 @@ Qed.
 #[export] Hint Resolve open_tau_wrt_tau_close_tau_wrt_tau : lngen.
 #[export] Hint Rewrite open_tau_wrt_tau_close_tau_wrt_tau using solve [auto] : lngen.
 
+Lemma open_tyrcd_wrt_tau_close_tyrcd_wrt_tau :
+forall tyrcd1 alpha1,
+  open_tyrcd_wrt_tau (close_tyrcd_wrt_tau alpha1 tyrcd1) (tau_var_f alpha1) = tyrcd1.
+Proof.
+unfold close_tyrcd_wrt_tau; unfold open_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve open_tyrcd_wrt_tau_close_tyrcd_wrt_tau : lngen.
+#[export] Hint Rewrite open_tyrcd_wrt_tau_close_tyrcd_wrt_tau using solve [auto] : lngen.
+
 Lemma open_D_wrt_tau_close_D_wrt_tau :
 forall D1 alpha1,
   open_D_wrt_tau (close_D_wrt_tau alpha1 D1) (tau_var_f alpha1) = D1.
@@ -7789,6 +8882,16 @@ Qed.
 #[export] Hint Resolve open_t_wrt_t_close_t_wrt_t : lngen.
 #[export] Hint Rewrite open_t_wrt_t_close_t_wrt_t using solve [auto] : lngen.
 
+Lemma open_tmrcd_wrt_t_close_tmrcd_wrt_t :
+forall tmrcd1 x1,
+  open_tmrcd_wrt_t (close_tmrcd_wrt_t x1 tmrcd1) (t_var_f x1) = tmrcd1.
+Proof.
+unfold close_tmrcd_wrt_t; unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve open_tmrcd_wrt_t_close_tmrcd_wrt_t : lngen.
+#[export] Hint Rewrite open_tmrcd_wrt_t_close_tmrcd_wrt_t using solve [auto] : lngen.
+
 Lemma open_t_wrt_tau_close_t_wrt_tau :
 forall t1 alpha1,
   open_t_wrt_tau (close_t_wrt_tau alpha1 t1) (tau_var_f alpha1) = t1.
@@ -7799,25 +8902,15 @@ Qed.
 #[export] Hint Resolve open_t_wrt_tau_close_t_wrt_tau : lngen.
 #[export] Hint Rewrite open_t_wrt_tau_close_t_wrt_tau using solve [auto] : lngen.
 
-Lemma open_v_wrt_t_close_v_wrt_t :
-forall v1 x1,
-  open_v_wrt_t (close_v_wrt_t x1 v1) (t_var_f x1) = v1.
+Lemma open_tmrcd_wrt_tau_close_tmrcd_wrt_tau :
+forall tmrcd1 alpha1,
+  open_tmrcd_wrt_tau (close_tmrcd_wrt_tau alpha1 tmrcd1) (tau_var_f alpha1) = tmrcd1.
 Proof.
-unfold close_v_wrt_t; unfold open_v_wrt_t; default_simp.
+unfold close_tmrcd_wrt_tau; unfold open_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve open_v_wrt_t_close_v_wrt_t : lngen.
-#[export] Hint Rewrite open_v_wrt_t_close_v_wrt_t using solve [auto] : lngen.
-
-Lemma open_v_wrt_tau_close_v_wrt_tau :
-forall v1 alpha1,
-  open_v_wrt_tau (close_v_wrt_tau alpha1 v1) (tau_var_f alpha1) = v1.
-Proof.
-unfold close_v_wrt_tau; unfold open_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve open_v_wrt_tau_close_v_wrt_tau : lngen.
-#[export] Hint Rewrite open_v_wrt_tau_close_v_wrt_tau using solve [auto] : lngen.
+#[export] Hint Resolve open_tmrcd_wrt_tau_close_tmrcd_wrt_tau : lngen.
+#[export] Hint Rewrite open_tmrcd_wrt_tau_close_tmrcd_wrt_tau using solve [auto] : lngen.
 
 Lemma open_K_wrt_t_close_K_wrt_t :
 forall K1 x1,
@@ -7838,6 +8931,26 @@ Qed.
 
 #[export] Hint Resolve open_K_wrt_tau_close_K_wrt_tau : lngen.
 #[export] Hint Rewrite open_K_wrt_tau_close_K_wrt_tau using solve [auto] : lngen.
+
+Lemma open_Krcd_wrt_t_close_Krcd_wrt_t :
+forall Krcd1 x1,
+  open_Krcd_wrt_t (close_Krcd_wrt_t x1 Krcd1) (t_var_f x1) = Krcd1.
+Proof.
+unfold close_Krcd_wrt_t; unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve open_Krcd_wrt_t_close_Krcd_wrt_t : lngen.
+#[export] Hint Rewrite open_Krcd_wrt_t_close_Krcd_wrt_t using solve [auto] : lngen.
+
+Lemma open_Krcd_wrt_tau_close_Krcd_wrt_tau :
+forall Krcd1 alpha1,
+  open_Krcd_wrt_tau (close_Krcd_wrt_tau alpha1 Krcd1) (tau_var_f alpha1) = Krcd1.
+Proof.
+unfold close_Krcd_wrt_tau; unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve open_Krcd_wrt_tau_close_Krcd_wrt_tau : lngen.
+#[export] Hint Rewrite open_Krcd_wrt_tau_close_Krcd_wrt_tau using solve [auto] : lngen.
 
 Lemma open_Tau_wrt_tau_close_Tau_wrt_tau :
 forall Tau1 alpha1,
@@ -7861,14 +8974,19 @@ Qed.
 
 (* begin hide *)
 
-Lemma open_tau_wrt_tau_rec_inj_mutual :
+Lemma open_tau_wrt_tau_rec_inj_open_tyrcd_wrt_tau_rec_inj_mutual :
 (forall tau2 tau1 alpha1 n1,
   alpha1 `notin` ftv_tau tau2 ->
   alpha1 `notin` ftv_tau tau1 ->
   open_tau_wrt_tau_rec n1 (tau_var_f alpha1) tau2 = open_tau_wrt_tau_rec n1 (tau_var_f alpha1) tau1 ->
-  tau2 = tau1).
+  tau2 = tau1) /\
+(forall tyrcd2 tyrcd1 alpha1 n1,
+  alpha1 `notin` ftv_tyrcd tyrcd2 ->
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  open_tyrcd_wrt_tau_rec n1 (tau_var_f alpha1) tyrcd2 = open_tyrcd_wrt_tau_rec n1 (tau_var_f alpha1) tyrcd1 ->
+  tyrcd2 = tyrcd1).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 intros; match goal with
           | |- _ = ?term => destruct term
         end;
@@ -7886,10 +9004,26 @@ forall tau2 tau1 alpha1 n1,
   open_tau_wrt_tau_rec n1 (tau_var_f alpha1) tau2 = open_tau_wrt_tau_rec n1 (tau_var_f alpha1) tau1 ->
   tau2 = tau1.
 Proof.
-pose proof open_tau_wrt_tau_rec_inj_mutual as H; intuition eauto.
+pose proof open_tau_wrt_tau_rec_inj_open_tyrcd_wrt_tau_rec_inj_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate open_tau_wrt_tau_rec_inj : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_tyrcd_wrt_tau_rec_inj :
+forall tyrcd2 tyrcd1 alpha1 n1,
+  alpha1 `notin` ftv_tyrcd tyrcd2 ->
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  open_tyrcd_wrt_tau_rec n1 (tau_var_f alpha1) tyrcd2 = open_tyrcd_wrt_tau_rec n1 (tau_var_f alpha1) tyrcd1 ->
+  tyrcd2 = tyrcd1.
+Proof.
+pose proof open_tau_wrt_tau_rec_inj_open_tyrcd_wrt_tau_rec_inj_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate open_tyrcd_wrt_tau_rec_inj : lngen.
 
 (* end hide *)
 
@@ -8031,14 +9165,19 @@ Qed.
 
 (* begin hide *)
 
-Lemma open_t_wrt_t_rec_inj_mutual :
+Lemma open_t_wrt_t_rec_inj_open_tmrcd_wrt_t_rec_inj_mutual :
 (forall t2 t1 x1 n1,
   x1 `notin` fv_t t2 ->
   x1 `notin` fv_t t1 ->
   open_t_wrt_t_rec n1 (t_var_f x1) t2 = open_t_wrt_t_rec n1 (t_var_f x1) t1 ->
-  t2 = t1).
+  t2 = t1) /\
+(forall tmrcd2 tmrcd1 x1 n1,
+  x1 `notin` fv_tmrcd tmrcd2 ->
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  open_tmrcd_wrt_t_rec n1 (t_var_f x1) tmrcd2 = open_tmrcd_wrt_t_rec n1 (t_var_f x1) tmrcd1 ->
+  tmrcd2 = tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 intros; match goal with
           | |- _ = ?term => destruct term
         end;
@@ -8056,7 +9195,7 @@ forall t2 t1 x1 n1,
   open_t_wrt_t_rec n1 (t_var_f x1) t2 = open_t_wrt_t_rec n1 (t_var_f x1) t1 ->
   t2 = t1.
 Proof.
-pose proof open_t_wrt_t_rec_inj_mutual as H; intuition eauto.
+pose proof open_t_wrt_t_rec_inj_open_tmrcd_wrt_t_rec_inj_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate open_t_wrt_t_rec_inj : lngen.
@@ -8065,14 +9204,35 @@ Qed.
 
 (* begin hide *)
 
-Lemma open_t_wrt_tau_rec_inj_mutual :
+Lemma open_tmrcd_wrt_t_rec_inj :
+forall tmrcd2 tmrcd1 x1 n1,
+  x1 `notin` fv_tmrcd tmrcd2 ->
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  open_tmrcd_wrt_t_rec n1 (t_var_f x1) tmrcd2 = open_tmrcd_wrt_t_rec n1 (t_var_f x1) tmrcd1 ->
+  tmrcd2 = tmrcd1.
+Proof.
+pose proof open_t_wrt_t_rec_inj_open_tmrcd_wrt_t_rec_inj_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate open_tmrcd_wrt_t_rec_inj : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_t_wrt_tau_rec_inj_open_tmrcd_wrt_tau_rec_inj_mutual :
 (forall t2 t1 alpha1 n1,
   alpha1 `notin` ftv_t t2 ->
   alpha1 `notin` ftv_t t1 ->
   open_t_wrt_tau_rec n1 (tau_var_f alpha1) t2 = open_t_wrt_tau_rec n1 (tau_var_f alpha1) t1 ->
-  t2 = t1).
+  t2 = t1) /\
+(forall tmrcd2 tmrcd1 alpha1 n1,
+  alpha1 `notin` ftv_tmrcd tmrcd2 ->
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  open_tmrcd_wrt_tau_rec n1 (tau_var_f alpha1) tmrcd2 = open_tmrcd_wrt_tau_rec n1 (tau_var_f alpha1) tmrcd1 ->
+  tmrcd2 = tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 intros; match goal with
           | |- _ = ?term => destruct term
         end;
@@ -8090,7 +9250,7 @@ forall t2 t1 alpha1 n1,
   open_t_wrt_tau_rec n1 (tau_var_f alpha1) t2 = open_t_wrt_tau_rec n1 (tau_var_f alpha1) t1 ->
   t2 = t1.
 Proof.
-pose proof open_t_wrt_tau_rec_inj_mutual as H; intuition eauto.
+pose proof open_t_wrt_tau_rec_inj_open_tmrcd_wrt_tau_rec_inj_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate open_t_wrt_tau_rec_inj : lngen.
@@ -8099,69 +9259,17 @@ Qed.
 
 (* begin hide *)
 
-Lemma open_v_wrt_t_rec_inj_mutual :
-(forall v2 v1 x1 n1,
-  x1 `notin` fv_v v2 ->
-  x1 `notin` fv_v v1 ->
-  open_v_wrt_t_rec n1 (t_var_f x1) v2 = open_v_wrt_t_rec n1 (t_var_f x1) v1 ->
-  v2 = v1).
+Lemma open_tmrcd_wrt_tau_rec_inj :
+forall tmrcd2 tmrcd1 alpha1 n1,
+  alpha1 `notin` ftv_tmrcd tmrcd2 ->
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  open_tmrcd_wrt_tau_rec n1 (tau_var_f alpha1) tmrcd2 = open_tmrcd_wrt_tau_rec n1 (tau_var_f alpha1) tmrcd1 ->
+  tmrcd2 = tmrcd1.
 Proof.
-apply_mutual_ind v_mutind;
-intros; match goal with
-          | |- _ = ?term => destruct term
-        end;
-default_simp; eauto with lngen.
+pose proof open_t_wrt_tau_rec_inj_open_tmrcd_wrt_tau_rec_inj_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma open_v_wrt_t_rec_inj :
-forall v2 v1 x1 n1,
-  x1 `notin` fv_v v2 ->
-  x1 `notin` fv_v v1 ->
-  open_v_wrt_t_rec n1 (t_var_f x1) v2 = open_v_wrt_t_rec n1 (t_var_f x1) v1 ->
-  v2 = v1.
-Proof.
-pose proof open_v_wrt_t_rec_inj_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Immediate open_v_wrt_t_rec_inj : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma open_v_wrt_tau_rec_inj_mutual :
-(forall v2 v1 alpha1 n1,
-  alpha1 `notin` ftv_v v2 ->
-  alpha1 `notin` ftv_v v1 ->
-  open_v_wrt_tau_rec n1 (tau_var_f alpha1) v2 = open_v_wrt_tau_rec n1 (tau_var_f alpha1) v1 ->
-  v2 = v1).
-Proof.
-apply_mutual_ind v_mutind;
-intros; match goal with
-          | |- _ = ?term => destruct term
-        end;
-default_simp; eauto with lngen.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma open_v_wrt_tau_rec_inj :
-forall v2 v1 alpha1 n1,
-  alpha1 `notin` ftv_v v2 ->
-  alpha1 `notin` ftv_v v1 ->
-  open_v_wrt_tau_rec n1 (tau_var_f alpha1) v2 = open_v_wrt_tau_rec n1 (tau_var_f alpha1) v1 ->
-  v2 = v1.
-Proof.
-pose proof open_v_wrt_tau_rec_inj_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Immediate open_v_wrt_tau_rec_inj : lngen.
+#[export] Hint Immediate open_tmrcd_wrt_tau_rec_inj : lngen.
 
 (* end hide *)
 
@@ -8230,6 +9338,74 @@ pose proof open_K_wrt_tau_rec_inj_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Immediate open_K_wrt_tau_rec_inj : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_Krcd_wrt_t_rec_inj_mutual :
+(forall Krcd2 Krcd1 x1 n1,
+  x1 `notin` fv_Krcd Krcd2 ->
+  x1 `notin` fv_Krcd Krcd1 ->
+  open_Krcd_wrt_t_rec n1 (t_var_f x1) Krcd2 = open_Krcd_wrt_t_rec n1 (t_var_f x1) Krcd1 ->
+  Krcd2 = Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+intros; match goal with
+          | |- _ = ?term => destruct term
+        end;
+default_simp; eauto with lngen.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_Krcd_wrt_t_rec_inj :
+forall Krcd2 Krcd1 x1 n1,
+  x1 `notin` fv_Krcd Krcd2 ->
+  x1 `notin` fv_Krcd Krcd1 ->
+  open_Krcd_wrt_t_rec n1 (t_var_f x1) Krcd2 = open_Krcd_wrt_t_rec n1 (t_var_f x1) Krcd1 ->
+  Krcd2 = Krcd1.
+Proof.
+pose proof open_Krcd_wrt_t_rec_inj_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate open_Krcd_wrt_t_rec_inj : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_Krcd_wrt_tau_rec_inj_mutual :
+(forall Krcd2 Krcd1 alpha1 n1,
+  alpha1 `notin` ftv_Krcd Krcd2 ->
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  open_Krcd_wrt_tau_rec n1 (tau_var_f alpha1) Krcd2 = open_Krcd_wrt_tau_rec n1 (tau_var_f alpha1) Krcd1 ->
+  Krcd2 = Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+intros; match goal with
+          | |- _ = ?term => destruct term
+        end;
+default_simp; eauto with lngen.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_Krcd_wrt_tau_rec_inj :
+forall Krcd2 Krcd1 alpha1 n1,
+  alpha1 `notin` ftv_Krcd Krcd2 ->
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  open_Krcd_wrt_tau_rec n1 (tau_var_f alpha1) Krcd2 = open_Krcd_wrt_tau_rec n1 (tau_var_f alpha1) Krcd1 ->
+  Krcd2 = Krcd1.
+Proof.
+pose proof open_Krcd_wrt_tau_rec_inj_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Immediate open_Krcd_wrt_tau_rec_inj : lngen.
 
 (* end hide *)
 
@@ -8313,6 +9489,18 @@ Qed.
 
 #[export] Hint Immediate open_tau_wrt_tau_inj : lngen.
 
+Lemma open_tyrcd_wrt_tau_inj :
+forall tyrcd2 tyrcd1 alpha1,
+  alpha1 `notin` ftv_tyrcd tyrcd2 ->
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  open_tyrcd_wrt_tau tyrcd2 (tau_var_f alpha1) = open_tyrcd_wrt_tau tyrcd1 (tau_var_f alpha1) ->
+  tyrcd2 = tyrcd1.
+Proof.
+unfold open_tyrcd_wrt_tau; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate open_tyrcd_wrt_tau_inj : lngen.
+
 Lemma open_D_wrt_tau_inj :
 forall D2 D1 alpha1,
   alpha1 `notin` ftv_D D2 ->
@@ -8373,6 +9561,18 @@ Qed.
 
 #[export] Hint Immediate open_t_wrt_t_inj : lngen.
 
+Lemma open_tmrcd_wrt_t_inj :
+forall tmrcd2 tmrcd1 x1,
+  x1 `notin` fv_tmrcd tmrcd2 ->
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  open_tmrcd_wrt_t tmrcd2 (t_var_f x1) = open_tmrcd_wrt_t tmrcd1 (t_var_f x1) ->
+  tmrcd2 = tmrcd1.
+Proof.
+unfold open_tmrcd_wrt_t; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate open_tmrcd_wrt_t_inj : lngen.
+
 Lemma open_t_wrt_tau_inj :
 forall t2 t1 alpha1,
   alpha1 `notin` ftv_t t2 ->
@@ -8385,29 +9585,17 @@ Qed.
 
 #[export] Hint Immediate open_t_wrt_tau_inj : lngen.
 
-Lemma open_v_wrt_t_inj :
-forall v2 v1 x1,
-  x1 `notin` fv_v v2 ->
-  x1 `notin` fv_v v1 ->
-  open_v_wrt_t v2 (t_var_f x1) = open_v_wrt_t v1 (t_var_f x1) ->
-  v2 = v1.
+Lemma open_tmrcd_wrt_tau_inj :
+forall tmrcd2 tmrcd1 alpha1,
+  alpha1 `notin` ftv_tmrcd tmrcd2 ->
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  open_tmrcd_wrt_tau tmrcd2 (tau_var_f alpha1) = open_tmrcd_wrt_tau tmrcd1 (tau_var_f alpha1) ->
+  tmrcd2 = tmrcd1.
 Proof.
-unfold open_v_wrt_t; eauto with lngen.
+unfold open_tmrcd_wrt_tau; eauto with lngen.
 Qed.
 
-#[export] Hint Immediate open_v_wrt_t_inj : lngen.
-
-Lemma open_v_wrt_tau_inj :
-forall v2 v1 alpha1,
-  alpha1 `notin` ftv_v v2 ->
-  alpha1 `notin` ftv_v v1 ->
-  open_v_wrt_tau v2 (tau_var_f alpha1) = open_v_wrt_tau v1 (tau_var_f alpha1) ->
-  v2 = v1.
-Proof.
-unfold open_v_wrt_tau; eauto with lngen.
-Qed.
-
-#[export] Hint Immediate open_v_wrt_tau_inj : lngen.
+#[export] Hint Immediate open_tmrcd_wrt_tau_inj : lngen.
 
 Lemma open_K_wrt_t_inj :
 forall K2 K1 x1,
@@ -8433,6 +9621,30 @@ Qed.
 
 #[export] Hint Immediate open_K_wrt_tau_inj : lngen.
 
+Lemma open_Krcd_wrt_t_inj :
+forall Krcd2 Krcd1 x1,
+  x1 `notin` fv_Krcd Krcd2 ->
+  x1 `notin` fv_Krcd Krcd1 ->
+  open_Krcd_wrt_t Krcd2 (t_var_f x1) = open_Krcd_wrt_t Krcd1 (t_var_f x1) ->
+  Krcd2 = Krcd1.
+Proof.
+unfold open_Krcd_wrt_t; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate open_Krcd_wrt_t_inj : lngen.
+
+Lemma open_Krcd_wrt_tau_inj :
+forall Krcd2 Krcd1 alpha1,
+  alpha1 `notin` ftv_Krcd Krcd2 ->
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  open_Krcd_wrt_tau Krcd2 (tau_var_f alpha1) = open_Krcd_wrt_tau Krcd1 (tau_var_f alpha1) ->
+  Krcd2 = Krcd1.
+Proof.
+unfold open_Krcd_wrt_tau; eauto with lngen.
+Qed.
+
+#[export] Hint Immediate open_Krcd_wrt_tau_inj : lngen.
+
 Lemma open_Tau_wrt_tau_inj :
 forall Tau2 Tau1 alpha1,
   alpha1 `notin` ftv_Tau Tau2 ->
@@ -8457,7 +9669,6 @@ Qed.
 
 #[export] Hint Immediate open_PI_wrt_tau_inj : lngen.
 
-
 (* *********************************************************************** *)
 (** * Theorems about [lc] *)
 
@@ -8466,12 +9677,15 @@ Ltac default_autorewrite ::= autorewrite with lngen.
 
 (* begin hide *)
 
-Lemma degree_tau_wrt_tau_of_lc_tau_mutual :
+Lemma degree_tau_wrt_tau_of_lc_tau_degree_tyrcd_wrt_tau_of_lc_tyrcd_mutual :
 (forall tau1,
   lc_tau tau1 ->
-  degree_tau_wrt_tau 0 tau1).
+  degree_tau_wrt_tau 0 tau1) /\
+(forall tyrcd1,
+  lc_tyrcd tyrcd1 ->
+  degree_tyrcd_wrt_tau 0 tyrcd1).
 Proof.
-apply_mutual_ind lc_tau_mutind;
+apply_mutual_ind lc_tau_lc_tyrcd_mutind;
 intros;
 let alpha1 := fresh "alpha1" in pick_fresh alpha1;
 repeat (match goal with
@@ -8487,10 +9701,20 @@ forall tau1,
   lc_tau tau1 ->
   degree_tau_wrt_tau 0 tau1.
 Proof.
-pose proof degree_tau_wrt_tau_of_lc_tau_mutual as H; intuition eauto.
+pose proof degree_tau_wrt_tau_of_lc_tau_degree_tyrcd_wrt_tau_of_lc_tyrcd_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_tau_wrt_tau_of_lc_tau : lngen.
+
+Lemma degree_tyrcd_wrt_tau_of_lc_tyrcd :
+forall tyrcd1,
+  lc_tyrcd tyrcd1 ->
+  degree_tyrcd_wrt_tau 0 tyrcd1.
+Proof.
+pose proof degree_tau_wrt_tau_of_lc_tau_degree_tyrcd_wrt_tau_of_lc_tyrcd_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_tyrcd_wrt_tau_of_lc_tyrcd : lngen.
 
 (* begin hide *)
 
@@ -8606,12 +9830,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma degree_t_wrt_t_of_lc_t_mutual :
+Lemma degree_t_wrt_t_of_lc_t_degree_tmrcd_wrt_t_of_lc_tmrcd_mutual :
 (forall t1,
   lc_t t1 ->
-  degree_t_wrt_t 0 t1).
+  degree_t_wrt_t 0 t1) /\
+(forall tmrcd1,
+  lc_tmrcd tmrcd1 ->
+  degree_tmrcd_wrt_t 0 tmrcd1).
 Proof.
-apply_mutual_ind lc_t_mutind;
+apply_mutual_ind lc_t_lc_tmrcd_mutind;
 intros;
 let x1 := fresh "x1" in pick_fresh x1;
 let alpha1 := fresh "alpha1" in pick_fresh alpha1;
@@ -8628,19 +9855,32 @@ forall t1,
   lc_t t1 ->
   degree_t_wrt_t 0 t1.
 Proof.
-pose proof degree_t_wrt_t_of_lc_t_mutual as H; intuition eauto.
+pose proof degree_t_wrt_t_of_lc_t_degree_tmrcd_wrt_t_of_lc_tmrcd_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_t_wrt_t_of_lc_t : lngen.
 
+Lemma degree_tmrcd_wrt_t_of_lc_tmrcd :
+forall tmrcd1,
+  lc_tmrcd tmrcd1 ->
+  degree_tmrcd_wrt_t 0 tmrcd1.
+Proof.
+pose proof degree_t_wrt_t_of_lc_t_degree_tmrcd_wrt_t_of_lc_tmrcd_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_tmrcd_wrt_t_of_lc_tmrcd : lngen.
+
 (* begin hide *)
 
-Lemma degree_t_wrt_tau_of_lc_t_mutual :
+Lemma degree_t_wrt_tau_of_lc_t_degree_tmrcd_wrt_tau_of_lc_tmrcd_mutual :
 (forall t1,
   lc_t t1 ->
-  degree_t_wrt_tau 0 t1).
+  degree_t_wrt_tau 0 t1) /\
+(forall tmrcd1,
+  lc_tmrcd tmrcd1 ->
+  degree_tmrcd_wrt_tau 0 tmrcd1).
 Proof.
-apply_mutual_ind lc_t_mutind;
+apply_mutual_ind lc_t_lc_tmrcd_mutind;
 intros;
 let x1 := fresh "x1" in pick_fresh x1;
 let alpha1 := fresh "alpha1" in pick_fresh alpha1;
@@ -8657,68 +9897,20 @@ forall t1,
   lc_t t1 ->
   degree_t_wrt_tau 0 t1.
 Proof.
-pose proof degree_t_wrt_tau_of_lc_t_mutual as H; intuition eauto.
+pose proof degree_t_wrt_tau_of_lc_t_degree_tmrcd_wrt_tau_of_lc_tmrcd_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve degree_t_wrt_tau_of_lc_t : lngen.
 
-(* begin hide *)
-
-Lemma degree_v_wrt_t_of_lc_v_mutual :
-(forall v1,
-  lc_v v1 ->
-  degree_v_wrt_t 0 v1).
+Lemma degree_tmrcd_wrt_tau_of_lc_tmrcd :
+forall tmrcd1,
+  lc_tmrcd tmrcd1 ->
+  degree_tmrcd_wrt_tau 0 tmrcd1.
 Proof.
-apply_mutual_ind lc_v_mutind;
-intros;
-let x1 := fresh "x1" in pick_fresh x1;
-let alpha1 := fresh "alpha1" in pick_fresh alpha1;
-repeat (match goal with
-          | H1 : _, H2 : _ |- _ => specialize H1 with H2
-        end);
-default_simp; eauto with lngen.
+pose proof degree_t_wrt_tau_of_lc_t_degree_tmrcd_wrt_tau_of_lc_tmrcd_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-Lemma degree_v_wrt_t_of_lc_v :
-forall v1,
-  lc_v v1 ->
-  degree_v_wrt_t 0 v1.
-Proof.
-pose proof degree_v_wrt_t_of_lc_v_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_t_of_lc_v : lngen.
-
-(* begin hide *)
-
-Lemma degree_v_wrt_tau_of_lc_v_mutual :
-(forall v1,
-  lc_v v1 ->
-  degree_v_wrt_tau 0 v1).
-Proof.
-apply_mutual_ind lc_v_mutind;
-intros;
-let x1 := fresh "x1" in pick_fresh x1;
-let alpha1 := fresh "alpha1" in pick_fresh alpha1;
-repeat (match goal with
-          | H1 : _, H2 : _ |- _ => specialize H1 with H2
-        end);
-default_simp; eauto with lngen.
-Qed.
-
-(* end hide *)
-
-Lemma degree_v_wrt_tau_of_lc_v :
-forall v1,
-  lc_v v1 ->
-  degree_v_wrt_tau 0 v1.
-Proof.
-pose proof degree_v_wrt_tau_of_lc_v_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve degree_v_wrt_tau_of_lc_v : lngen.
+#[export] Hint Resolve degree_tmrcd_wrt_tau_of_lc_tmrcd : lngen.
 
 (* begin hide *)
 
@@ -8780,6 +9972,64 @@ Qed.
 
 (* begin hide *)
 
+Lemma degree_Krcd_wrt_t_of_lc_Krcd_mutual :
+(forall Krcd1,
+  lc_Krcd Krcd1 ->
+  degree_Krcd_wrt_t 0 Krcd1).
+Proof.
+apply_mutual_ind lc_Krcd_mutind;
+intros;
+let x1 := fresh "x1" in pick_fresh x1;
+let alpha1 := fresh "alpha1" in pick_fresh alpha1;
+repeat (match goal with
+          | H1 : _, H2 : _ |- _ => specialize H1 with H2
+        end);
+default_simp; eauto with lngen.
+Qed.
+
+(* end hide *)
+
+Lemma degree_Krcd_wrt_t_of_lc_Krcd :
+forall Krcd1,
+  lc_Krcd Krcd1 ->
+  degree_Krcd_wrt_t 0 Krcd1.
+Proof.
+pose proof degree_Krcd_wrt_t_of_lc_Krcd_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_t_of_lc_Krcd : lngen.
+
+(* begin hide *)
+
+Lemma degree_Krcd_wrt_tau_of_lc_Krcd_mutual :
+(forall Krcd1,
+  lc_Krcd Krcd1 ->
+  degree_Krcd_wrt_tau 0 Krcd1).
+Proof.
+apply_mutual_ind lc_Krcd_mutind;
+intros;
+let x1 := fresh "x1" in pick_fresh x1;
+let alpha1 := fresh "alpha1" in pick_fresh alpha1;
+repeat (match goal with
+          | H1 : _, H2 : _ |- _ => specialize H1 with H2
+        end);
+default_simp; eauto with lngen.
+Qed.
+
+(* end hide *)
+
+Lemma degree_Krcd_wrt_tau_of_lc_Krcd :
+forall Krcd1,
+  lc_Krcd Krcd1 ->
+  degree_Krcd_wrt_tau 0 Krcd1.
+Proof.
+pose proof degree_Krcd_wrt_tau_of_lc_Krcd_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve degree_Krcd_wrt_tau_of_lc_Krcd : lngen.
+
+(* begin hide *)
+
 Lemma degree_Tau_wrt_tau_of_lc_Tau_mutual :
 (forall Tau1,
   lc_Tau Tau1 ->
@@ -8836,16 +10086,20 @@ Qed.
 
 (* begin hide *)
 
-Lemma lc_tau_of_degree_size_mutual :
+Lemma lc_tau_of_degree_lc_tyrcd_of_degree_size_mutual :
 forall i1,
 (forall tau1,
   size_tau tau1 = i1 ->
   degree_tau_wrt_tau 0 tau1 ->
-  lc_tau tau1).
+  lc_tau tau1) /\
+(forall tyrcd1,
+  size_tyrcd tyrcd1 = i1 ->
+  degree_tyrcd_wrt_tau 0 tyrcd1 ->
+  lc_tyrcd tyrcd1).
 Proof.
 intros i1; pattern i1; apply lt_wf_rec;
 clear i1; intros i1 H1;
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp;
 (* non-trivial cases *)
 constructor; default_simp; eapply_first_lt_hyp;
@@ -8866,11 +10120,23 @@ forall tau1,
   lc_tau tau1.
 Proof.
 intros tau1; intros;
-pose proof (lc_tau_of_degree_size_mutual (size_tau tau1));
+pose proof (lc_tau_of_degree_lc_tyrcd_of_degree_size_mutual (size_tau tau1));
 intuition eauto.
 Qed.
 
 #[export] Hint Resolve lc_tau_of_degree : lngen.
+
+Lemma lc_tyrcd_of_degree :
+forall tyrcd1,
+  degree_tyrcd_wrt_tau 0 tyrcd1 ->
+  lc_tyrcd tyrcd1.
+Proof.
+intros tyrcd1; intros;
+pose proof (lc_tau_of_degree_lc_tyrcd_of_degree_size_mutual (size_tyrcd tyrcd1));
+intuition eauto.
+Qed.
+
+#[export] Hint Resolve lc_tyrcd_of_degree : lngen.
 
 (* begin hide *)
 
@@ -9026,17 +10292,22 @@ Qed.
 
 (* begin hide *)
 
-Lemma lc_t_of_degree_size_mutual :
+Lemma lc_t_of_degree_lc_tmrcd_of_degree_size_mutual :
 forall i1,
 (forall t1,
   size_t t1 = i1 ->
   degree_t_wrt_t 0 t1 ->
   degree_t_wrt_tau 0 t1 ->
-  lc_t t1).
+  lc_t t1) /\
+(forall tmrcd1,
+  size_tmrcd tmrcd1 = i1 ->
+  degree_tmrcd_wrt_t 0 tmrcd1 ->
+  degree_tmrcd_wrt_tau 0 tmrcd1 ->
+  lc_tmrcd tmrcd1).
 Proof.
 intros i1; pattern i1; apply lt_wf_rec;
 clear i1; intros i1 H1;
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp;
 (* non-trivial cases *)
 constructor; default_simp; eapply_first_lt_hyp;
@@ -9058,51 +10329,24 @@ forall t1,
   lc_t t1.
 Proof.
 intros t1; intros;
-pose proof (lc_t_of_degree_size_mutual (size_t t1));
+pose proof (lc_t_of_degree_lc_tmrcd_of_degree_size_mutual (size_t t1));
 intuition eauto.
 Qed.
 
 #[export] Hint Resolve lc_t_of_degree : lngen.
 
-(* begin hide *)
-
-Lemma lc_v_of_degree_size_mutual :
-forall i1,
-(forall v1,
-  size_v v1 = i1 ->
-  degree_v_wrt_t 0 v1 ->
-  degree_v_wrt_tau 0 v1 ->
-  lc_v v1).
+Lemma lc_tmrcd_of_degree :
+forall tmrcd1,
+  degree_tmrcd_wrt_t 0 tmrcd1 ->
+  degree_tmrcd_wrt_tau 0 tmrcd1 ->
+  lc_tmrcd tmrcd1.
 Proof.
-intros i1; pattern i1; apply lt_wf_rec;
-clear i1; intros i1 H1;
-apply_mutual_ind v_mutind;
-default_simp;
-(* non-trivial cases *)
-constructor; default_simp; eapply_first_lt_hyp;
-(* instantiate the size *)
-match goal with
-  | |- _ = _ => reflexivity
-  | _ => idtac
-end;
-(* everything should be easy now *)
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma lc_v_of_degree :
-forall v1,
-  degree_v_wrt_t 0 v1 ->
-  degree_v_wrt_tau 0 v1 ->
-  lc_v v1.
-Proof.
-intros v1; intros;
-pose proof (lc_v_of_degree_size_mutual (size_v v1));
+intros tmrcd1; intros;
+pose proof (lc_t_of_degree_lc_tmrcd_of_degree_size_mutual (size_tmrcd tmrcd1));
 intuition eauto.
 Qed.
 
-#[export] Hint Resolve lc_v_of_degree : lngen.
+#[export] Hint Resolve lc_tmrcd_of_degree : lngen.
 
 (* begin hide *)
 
@@ -9143,6 +10387,46 @@ intuition eauto.
 Qed.
 
 #[export] Hint Resolve lc_K_of_degree : lngen.
+
+(* begin hide *)
+
+Lemma lc_Krcd_of_degree_size_mutual :
+forall i1,
+(forall Krcd1,
+  size_Krcd Krcd1 = i1 ->
+  degree_Krcd_wrt_t 0 Krcd1 ->
+  degree_Krcd_wrt_tau 0 Krcd1 ->
+  lc_Krcd Krcd1).
+Proof.
+intros i1; pattern i1; apply lt_wf_rec;
+clear i1; intros i1 H1;
+apply_mutual_ind Krcd_mutind;
+default_simp;
+(* non-trivial cases *)
+constructor; default_simp; eapply_first_lt_hyp;
+(* instantiate the size *)
+match goal with
+  | |- _ = _ => reflexivity
+  | _ => idtac
+end;
+(* everything should be easy now *)
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma lc_Krcd_of_degree :
+forall Krcd1,
+  degree_Krcd_wrt_t 0 Krcd1 ->
+  degree_Krcd_wrt_tau 0 Krcd1 ->
+  lc_Krcd Krcd1.
+Proof.
+intros Krcd1; intros;
+pose proof (lc_Krcd_of_degree_size_mutual (size_Krcd Krcd1));
+intuition eauto.
+Qed.
+
+#[export] Hint Resolve lc_Krcd_of_degree : lngen.
 
 (* begin hide *)
 
@@ -9220,10 +10504,12 @@ Qed.
 
 #[export] Hint Resolve lc_PI_of_degree : lngen.
 
-Ltac tau_lc_exists_tac :=
+Ltac tau_tyrcd_lc_exists_tac :=
   repeat (match goal with
             | H : _ |- _ =>
               let J1 := fresh in pose proof H as J1; apply degree_tau_wrt_tau_of_lc_tau in J1; clear H
+            | H : _ |- _ =>
+              let J1 := fresh in pose proof H as J1; apply degree_tyrcd_wrt_tau_of_lc_tyrcd in J1; clear H
           end).
 
 Ltac D_lc_exists_tac :=
@@ -9250,8 +10536,12 @@ Ltac H_lc_exists_tac :=
               let J1 := fresh in pose proof H as J1; apply degree_H_wrt_tau_of_lc_H in J1; clear H
           end).
 
-Ltac P_N_lc_exists_tac :=
+Ltac P_N_prcd_nrcd_lc_exists_tac :=
   repeat (match goal with
+            | H : _ |- _ =>
+              fail 1
+            | H : _ |- _ =>
+              fail 1
             | H : _ |- _ =>
               fail 1
             | H : _ |- _ =>
@@ -9270,24 +10560,14 @@ Ltac c_lc_exists_tac :=
               fail 1
           end).
 
-Ltac t_lc_exists_tac :=
+Ltac t_tmrcd_lc_exists_tac :=
   repeat (match goal with
             | H : _ |- _ =>
               let J1 := fresh in pose proof H as J1; apply degree_t_wrt_t_of_lc_t in J1;
               let J2 := fresh in pose proof H as J2; apply degree_t_wrt_tau_of_lc_t in J2; clear H
-          end).
-
-Ltac lit_lc_exists_tac :=
-  repeat (match goal with
             | H : _ |- _ =>
-              fail 1
-          end).
-
-Ltac v_lc_exists_tac :=
-  repeat (match goal with
-            | H : _ |- _ =>
-              let J1 := fresh in pose proof H as J1; apply degree_v_wrt_t_of_lc_v in J1;
-              let J2 := fresh in pose proof H as J2; apply degree_v_wrt_tau_of_lc_v in J2; clear H
+              let J1 := fresh in pose proof H as J1; apply degree_tmrcd_wrt_t_of_lc_tmrcd in J1;
+              let J2 := fresh in pose proof H as J2; apply degree_tmrcd_wrt_tau_of_lc_tmrcd in J2; clear H
           end).
 
 Ltac K_lc_exists_tac :=
@@ -9295,6 +10575,13 @@ Ltac K_lc_exists_tac :=
             | H : _ |- _ =>
               let J1 := fresh in pose proof H as J1; apply degree_K_wrt_t_of_lc_K in J1;
               let J2 := fresh in pose proof H as J2; apply degree_K_wrt_tau_of_lc_K in J2; clear H
+          end).
+
+Ltac Krcd_lc_exists_tac :=
+  repeat (match goal with
+            | H : _ |- _ =>
+              let J1 := fresh in pose proof H as J1; apply degree_Krcd_wrt_t_of_lc_Krcd in J1;
+              let J2 := fresh in pose proof H as J2; apply degree_Krcd_wrt_tau_of_lc_Krcd in J2; clear H
           end).
 
 Ltac Tau_lc_exists_tac :=
@@ -9326,7 +10613,7 @@ forall alpha1 tau1,
   lc_tau (open_tau_wrt_tau tau1 (tau_var_f alpha1)) ->
   lc_tau (tau_fix tau1).
 Proof.
-intros; tau_lc_exists_tac; eauto 6 with lngen.
+intros; tau_tyrcd_lc_exists_tac; eauto 6 with lngen.
 Qed.
 
 Lemma lc_TS_polytype_exists :
@@ -9342,7 +10629,7 @@ forall x1 t1,
   lc_t (open_t_wrt_t t1 (t_var_f x1)) ->
   lc_t (t_function t1).
 Proof.
-intros; t_lc_exists_tac; eauto 6 with lngen.
+intros; t_tmrcd_lc_exists_tac; eauto 6 with lngen.
 Qed.
 
 Lemma lc_t_genrec_exists :
@@ -9350,7 +10637,7 @@ forall f1 t1,
   lc_t (open_t_wrt_t t1 (t_var_f f1)) ->
   lc_t (t_genrec t1).
 Proof.
-intros; t_lc_exists_tac; eauto 6 with lngen.
+intros; t_tmrcd_lc_exists_tac; eauto 6 with lngen.
 Qed.
 
 Lemma lc_t_let_exists :
@@ -9359,15 +10646,7 @@ forall x1 t1 t2,
   lc_t (open_t_wrt_t t2 (t_var_f x1)) ->
   lc_t (t_let t1 t2).
 Proof.
-intros; t_lc_exists_tac; eauto 6 with lngen.
-Qed.
-
-Lemma lc_v_Abs_exists :
-forall x1 t1,
-  lc_t (open_t_wrt_t t1 (t_var_f x1)) ->
-  lc_v (v_Abs t1).
-Proof.
-intros; v_lc_exists_tac; eauto 6 with lngen.
+intros; t_tmrcd_lc_exists_tac; eauto 6 with lngen.
 Qed.
 
 #[export] Hint Extern 1 (lc_tau (tau_fix _)) =>
@@ -9395,11 +10674,6 @@ Qed.
   pick_fresh x1;
   apply (lc_t_let_exists x1) : core.
 
-#[export] Hint Extern 1 (lc_v (v_Abs _)) =>
-  let x1 := fresh in
-  pick_fresh x1;
-  apply (lc_v_Abs_exists x1) : core.
-
 Lemma lc_body_tau_wrt_tau :
 forall tau1 tau2,
   body_tau_wrt_tau tau1 ->
@@ -9411,11 +10685,28 @@ default_simp;
 let alpha1 := fresh "x" in
 pick_fresh alpha1;
 specialize_all alpha1;
-tau_lc_exists_tac;
+tau_tyrcd_lc_exists_tac;
 eauto 7 with lngen.
 Qed.
 
 #[export] Hint Resolve lc_body_tau_wrt_tau : lngen.
+
+Lemma lc_body_tyrcd_wrt_tau :
+forall tyrcd1 tau1,
+  body_tyrcd_wrt_tau tyrcd1 ->
+  lc_tau tau1 ->
+  lc_tyrcd (open_tyrcd_wrt_tau tyrcd1 tau1).
+Proof.
+unfold body_tyrcd_wrt_tau;
+default_simp;
+let alpha1 := fresh "x" in
+pick_fresh alpha1;
+specialize_all alpha1;
+tau_tyrcd_lc_exists_tac;
+eauto 7 with lngen.
+Qed.
+
+#[export] Hint Resolve lc_body_tyrcd_wrt_tau : lngen.
 
 Lemma lc_body_D_wrt_tau :
 forall D1 tau1,
@@ -9496,11 +10787,28 @@ default_simp;
 let x1 := fresh "x" in
 pick_fresh x1;
 specialize_all x1;
-t_lc_exists_tac;
+t_tmrcd_lc_exists_tac;
 eauto 7 with lngen.
 Qed.
 
 #[export] Hint Resolve lc_body_t_wrt_t : lngen.
+
+Lemma lc_body_tmrcd_wrt_t :
+forall tmrcd1 t1,
+  body_tmrcd_wrt_t tmrcd1 ->
+  lc_t t1 ->
+  lc_tmrcd (open_tmrcd_wrt_t tmrcd1 t1).
+Proof.
+unfold body_tmrcd_wrt_t;
+default_simp;
+let x1 := fresh "x" in
+pick_fresh x1;
+specialize_all x1;
+t_tmrcd_lc_exists_tac;
+eauto 7 with lngen.
+Qed.
+
+#[export] Hint Resolve lc_body_tmrcd_wrt_t : lngen.
 
 Lemma lc_body_t_wrt_tau :
 forall t1 tau1,
@@ -9513,45 +10821,28 @@ default_simp;
 let alpha1 := fresh "x" in
 pick_fresh alpha1;
 specialize_all alpha1;
-t_lc_exists_tac;
+t_tmrcd_lc_exists_tac;
 eauto 7 with lngen.
 Qed.
 
 #[export] Hint Resolve lc_body_t_wrt_tau : lngen.
 
-Lemma lc_body_v_wrt_t :
-forall v1 t1,
-  body_v_wrt_t v1 ->
-  lc_t t1 ->
-  lc_v (open_v_wrt_t v1 t1).
-Proof.
-unfold body_v_wrt_t;
-default_simp;
-let x1 := fresh "x" in
-pick_fresh x1;
-specialize_all x1;
-v_lc_exists_tac;
-eauto 7 with lngen.
-Qed.
-
-#[export] Hint Resolve lc_body_v_wrt_t : lngen.
-
-Lemma lc_body_v_wrt_tau :
-forall v1 tau1,
-  body_v_wrt_tau v1 ->
+Lemma lc_body_tmrcd_wrt_tau :
+forall tmrcd1 tau1,
+  body_tmrcd_wrt_tau tmrcd1 ->
   lc_tau tau1 ->
-  lc_v (open_v_wrt_tau v1 tau1).
+  lc_tmrcd (open_tmrcd_wrt_tau tmrcd1 tau1).
 Proof.
-unfold body_v_wrt_tau;
+unfold body_tmrcd_wrt_tau;
 default_simp;
 let alpha1 := fresh "x" in
 pick_fresh alpha1;
 specialize_all alpha1;
-v_lc_exists_tac;
+t_tmrcd_lc_exists_tac;
 eauto 7 with lngen.
 Qed.
 
-#[export] Hint Resolve lc_body_v_wrt_tau : lngen.
+#[export] Hint Resolve lc_body_tmrcd_wrt_tau : lngen.
 
 Lemma lc_body_K_wrt_t :
 forall K1 t1,
@@ -9586,6 +10877,40 @@ eauto 7 with lngen.
 Qed.
 
 #[export] Hint Resolve lc_body_K_wrt_tau : lngen.
+
+Lemma lc_body_Krcd_wrt_t :
+forall Krcd1 t1,
+  body_Krcd_wrt_t Krcd1 ->
+  lc_t t1 ->
+  lc_Krcd (open_Krcd_wrt_t Krcd1 t1).
+Proof.
+unfold body_Krcd_wrt_t;
+default_simp;
+let x1 := fresh "x" in
+pick_fresh x1;
+specialize_all x1;
+Krcd_lc_exists_tac;
+eauto 7 with lngen.
+Qed.
+
+#[export] Hint Resolve lc_body_Krcd_wrt_t : lngen.
+
+Lemma lc_body_Krcd_wrt_tau :
+forall Krcd1 tau1,
+  body_Krcd_wrt_tau Krcd1 ->
+  lc_tau tau1 ->
+  lc_Krcd (open_Krcd_wrt_tau Krcd1 tau1).
+Proof.
+unfold body_Krcd_wrt_tau;
+default_simp;
+let alpha1 := fresh "x" in
+pick_fresh alpha1;
+specialize_all alpha1;
+Krcd_lc_exists_tac;
+eauto 7 with lngen.
+Qed.
+
+#[export] Hint Resolve lc_body_Krcd_wrt_tau : lngen.
 
 Lemma lc_body_Tau_wrt_tau :
 forall Tau1 tau1,
@@ -9671,22 +10996,13 @@ Qed.
 
 #[export] Hint Resolve lc_body_t_let_2 : lngen.
 
-Lemma lc_body_v_Abs_1 :
-forall t1,
-  lc_v (v_Abs t1) ->
-  body_t_wrt_t t1.
-Proof.
-default_simp.
-Qed.
-
-#[export] Hint Resolve lc_body_v_Abs_1 : lngen.
-
 (* begin hide *)
 
-Lemma lc_tau_unique_mutual :
-(forall tau1 (proof2 proof3 : lc_tau tau1), proof2 = proof3).
+Lemma lc_tau_unique_lc_tyrcd_unique_mutual :
+(forall tau1 (proof2 proof3 : lc_tau tau1), proof2 = proof3) /\
+(forall tyrcd1 (proof2 proof3 : lc_tyrcd tyrcd1), proof2 = proof3).
 Proof.
-apply_mutual_ind lc_tau_mutind;
+apply_mutual_ind lc_tau_lc_tyrcd_mutind;
 intros;
 let proof1 := fresh "proof1" in
 rename_last_into proof1; dependent destruction proof1;
@@ -9698,10 +11014,18 @@ Qed.
 Lemma lc_tau_unique :
 forall tau1 (proof2 proof3 : lc_tau tau1), proof2 = proof3.
 Proof.
-pose proof lc_tau_unique_mutual as H; intuition eauto.
+pose proof lc_tau_unique_lc_tyrcd_unique_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve lc_tau_unique : lngen.
+
+Lemma lc_tyrcd_unique :
+forall tyrcd1 (proof2 proof3 : lc_tyrcd tyrcd1), proof2 = proof3.
+Proof.
+pose proof lc_tau_unique_lc_tyrcd_unique_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve lc_tyrcd_unique : lngen.
 
 (* begin hide *)
 
@@ -9793,10 +11117,11 @@ Qed.
 
 (* begin hide *)
 
-Lemma lc_t_unique_mutual :
-(forall t1 (proof2 proof3 : lc_t t1), proof2 = proof3).
+Lemma lc_t_unique_lc_tmrcd_unique_mutual :
+(forall t1 (proof2 proof3 : lc_t t1), proof2 = proof3) /\
+(forall tmrcd1 (proof2 proof3 : lc_tmrcd tmrcd1), proof2 = proof3).
 Proof.
-apply_mutual_ind lc_t_mutind;
+apply_mutual_ind lc_t_lc_tmrcd_mutind;
 intros;
 let proof1 := fresh "proof1" in
 rename_last_into proof1; dependent destruction proof1;
@@ -9808,32 +11133,18 @@ Qed.
 Lemma lc_t_unique :
 forall t1 (proof2 proof3 : lc_t t1), proof2 = proof3.
 Proof.
-pose proof lc_t_unique_mutual as H; intuition eauto.
+pose proof lc_t_unique_lc_tmrcd_unique_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve lc_t_unique : lngen.
 
-(* begin hide *)
-
-Lemma lc_v_unique_mutual :
-(forall v1 (proof2 proof3 : lc_v v1), proof2 = proof3).
+Lemma lc_tmrcd_unique :
+forall tmrcd1 (proof2 proof3 : lc_tmrcd tmrcd1), proof2 = proof3.
 Proof.
-apply_mutual_ind lc_v_mutind;
-intros;
-let proof1 := fresh "proof1" in
-rename_last_into proof1; dependent destruction proof1;
-f_equal; default_simp; auto using @functional_extensionality_dep with lngen.
+pose proof lc_t_unique_lc_tmrcd_unique_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-Lemma lc_v_unique :
-forall v1 (proof2 proof3 : lc_v v1), proof2 = proof3.
-Proof.
-pose proof lc_v_unique_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve lc_v_unique : lngen.
+#[export] Hint Resolve lc_tmrcd_unique : lngen.
 
 (* begin hide *)
 
@@ -9856,6 +11167,28 @@ pose proof lc_K_unique_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve lc_K_unique : lngen.
+
+(* begin hide *)
+
+Lemma lc_Krcd_unique_mutual :
+(forall Krcd1 (proof2 proof3 : lc_Krcd Krcd1), proof2 = proof3).
+Proof.
+apply_mutual_ind lc_Krcd_mutind;
+intros;
+let proof1 := fresh "proof1" in
+rename_last_into proof1; dependent destruction proof1;
+f_equal; default_simp; auto using @functional_extensionality_dep with lngen.
+Qed.
+
+(* end hide *)
+
+Lemma lc_Krcd_unique :
+forall Krcd1 (proof2 proof3 : lc_Krcd Krcd1), proof2 = proof3.
+Proof.
+pose proof lc_Krcd_unique_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve lc_Krcd_unique : lngen.
 
 (* begin hide *)
 
@@ -9903,10 +11236,11 @@ Qed.
 
 (* begin hide *)
 
-Lemma lc_tau_of_lc_set_tau_mutual :
-(forall tau1, lc_set_tau tau1 -> lc_tau tau1).
+Lemma lc_tau_of_lc_set_tau_lc_tyrcd_of_lc_set_tyrcd_mutual :
+(forall tau1, lc_set_tau tau1 -> lc_tau tau1) /\
+(forall tyrcd1, lc_set_tyrcd tyrcd1 -> lc_tyrcd tyrcd1).
 Proof.
-apply_mutual_ind lc_set_tau_mutind;
+apply_mutual_ind lc_set_tau_lc_set_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -9915,10 +11249,18 @@ Qed.
 Lemma lc_tau_of_lc_set_tau :
 forall tau1, lc_set_tau tau1 -> lc_tau tau1.
 Proof.
-pose proof lc_tau_of_lc_set_tau_mutual as H; intuition eauto.
+pose proof lc_tau_of_lc_set_tau_lc_tyrcd_of_lc_set_tyrcd_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve lc_tau_of_lc_set_tau : lngen.
+
+Lemma lc_tyrcd_of_lc_set_tyrcd :
+forall tyrcd1, lc_set_tyrcd tyrcd1 -> lc_tyrcd tyrcd1.
+Proof.
+pose proof lc_tau_of_lc_set_tau_lc_tyrcd_of_lc_set_tyrcd_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve lc_tyrcd_of_lc_set_tyrcd : lngen.
 
 (* begin hide *)
 
@@ -9998,10 +11340,11 @@ Qed.
 
 (* begin hide *)
 
-Lemma lc_t_of_lc_set_t_mutual :
-(forall t1, lc_set_t t1 -> lc_t t1).
+Lemma lc_t_of_lc_set_t_lc_tmrcd_of_lc_set_tmrcd_mutual :
+(forall t1, lc_set_t t1 -> lc_t t1) /\
+(forall tmrcd1, lc_set_tmrcd tmrcd1 -> lc_tmrcd tmrcd1).
 Proof.
-apply_mutual_ind lc_set_t_mutind;
+apply_mutual_ind lc_set_t_lc_set_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -10010,29 +11353,18 @@ Qed.
 Lemma lc_t_of_lc_set_t :
 forall t1, lc_set_t t1 -> lc_t t1.
 Proof.
-pose proof lc_t_of_lc_set_t_mutual as H; intuition eauto.
+pose proof lc_t_of_lc_set_t_lc_tmrcd_of_lc_set_tmrcd_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve lc_t_of_lc_set_t : lngen.
 
-(* begin hide *)
-
-Lemma lc_v_of_lc_set_v_mutual :
-(forall v1, lc_set_v v1 -> lc_v v1).
+Lemma lc_tmrcd_of_lc_set_tmrcd :
+forall tmrcd1, lc_set_tmrcd tmrcd1 -> lc_tmrcd tmrcd1.
 Proof.
-apply_mutual_ind lc_set_v_mutind;
-default_simp.
+pose proof lc_t_of_lc_set_t_lc_tmrcd_of_lc_set_tmrcd_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-Lemma lc_v_of_lc_set_v :
-forall v1, lc_set_v v1 -> lc_v v1.
-Proof.
-pose proof lc_v_of_lc_set_v_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve lc_v_of_lc_set_v : lngen.
+#[export] Hint Resolve lc_tmrcd_of_lc_set_tmrcd : lngen.
 
 (* begin hide *)
 
@@ -10052,6 +11384,25 @@ pose proof lc_K_of_lc_set_K_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve lc_K_of_lc_set_K : lngen.
+
+(* begin hide *)
+
+Lemma lc_Krcd_of_lc_set_Krcd_mutual :
+(forall Krcd1, lc_set_Krcd Krcd1 -> lc_Krcd Krcd1).
+Proof.
+apply_mutual_ind lc_set_Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma lc_Krcd_of_lc_set_Krcd :
+forall Krcd1, lc_set_Krcd Krcd1 -> lc_Krcd Krcd1.
+Proof.
+pose proof lc_Krcd_of_lc_set_Krcd_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve lc_Krcd_of_lc_set_Krcd : lngen.
 
 (* begin hide *)
 
@@ -10093,21 +11444,28 @@ Qed.
 
 (* begin hide *)
 
-Lemma lc_set_tau_of_lc_tau_size_mutual :
+Lemma lc_set_tau_of_lc_tau_lc_set_tyrcd_of_lc_tyrcd_size_mutual :
 forall i1,
 (forall tau1,
   size_tau tau1 = i1 ->
   lc_tau tau1 ->
-  lc_set_tau tau1).
+  lc_set_tau tau1) *
+(forall tyrcd1,
+  size_tyrcd tyrcd1 = i1 ->
+  lc_tyrcd tyrcd1 ->
+  lc_set_tyrcd tyrcd1).
 Proof.
 intros i1; pattern i1; apply lt_wf_rec;
 clear i1; intros i1 H1;
-apply_mutual_ind tau_mutrec;
+apply_mutual_ind tau_tyrcd_mutrec;
 default_simp;
 try solve [assert False by default_simp; tauto];
 (* non-trivial cases *)
 constructor; default_simp;
-try first [apply lc_set_tau_of_lc_tau];
+try first [apply lc_set_tau_of_lc_tau
+ | apply lc_set_tyrcd_of_lc_tyrcd
+ | apply lc_set_tau_of_lc_tau
+ | apply lc_set_tyrcd_of_lc_tyrcd];
 default_simp; eapply_first_lt_hyp;
 (* instantiate the size *)
 match goal with
@@ -10126,11 +11484,23 @@ forall tau1,
   lc_set_tau tau1.
 Proof.
 intros tau1; intros;
-pose proof (lc_set_tau_of_lc_tau_size_mutual (size_tau tau1));
+pose proof (lc_set_tau_of_lc_tau_lc_set_tyrcd_of_lc_tyrcd_size_mutual (size_tau tau1));
 intuition eauto.
 Qed.
 
 #[export] Hint Resolve lc_set_tau_of_lc_tau : lngen.
+
+Lemma lc_set_tyrcd_of_lc_tyrcd :
+forall tyrcd1,
+  lc_tyrcd tyrcd1 ->
+  lc_set_tyrcd tyrcd1.
+Proof.
+intros tyrcd1; intros;
+pose proof (lc_set_tau_of_lc_tau_lc_set_tyrcd_of_lc_tyrcd_size_mutual (size_tyrcd tyrcd1));
+intuition eauto.
+Qed.
+
+#[export] Hint Resolve lc_set_tyrcd_of_lc_tyrcd : lngen.
 
 (* begin hide *)
 
@@ -10149,7 +11519,8 @@ try solve [assert False by default_simp; tauto];
 (* non-trivial cases *)
 constructor; default_simp;
 try first [apply lc_set_D_of_lc_D
- | apply lc_set_tau_of_lc_tau];
+ | apply lc_set_tau_of_lc_tau
+ | apply lc_set_tyrcd_of_lc_tyrcd];
 default_simp; eapply_first_lt_hyp;
 (* instantiate the size *)
 match goal with
@@ -10191,7 +11562,8 @@ try solve [assert False by default_simp; tauto];
 (* non-trivial cases *)
 constructor; default_simp;
 try first [apply lc_set_TS_of_lc_TS
- | apply lc_set_tau_of_lc_tau];
+ | apply lc_set_tau_of_lc_tau
+ | apply lc_set_tyrcd_of_lc_tyrcd];
 default_simp; eapply_first_lt_hyp;
 (* instantiate the size *)
 match goal with
@@ -10234,7 +11606,8 @@ try solve [assert False by default_simp; tauto];
 constructor; default_simp;
 try first [apply lc_set_G_of_lc_G
  | apply lc_set_TS_of_lc_TS
- | apply lc_set_tau_of_lc_tau];
+ | apply lc_set_tau_of_lc_tau
+ | apply lc_set_tyrcd_of_lc_tyrcd];
 default_simp; eapply_first_lt_hyp;
 (* instantiate the size *)
 match goal with
@@ -10276,7 +11649,8 @@ try solve [assert False by default_simp; tauto];
 (* non-trivial cases *)
 constructor; default_simp;
 try first [apply lc_set_H_of_lc_H
- | apply lc_set_tau_of_lc_tau];
+ | apply lc_set_tau_of_lc_tau
+ | apply lc_set_tyrcd_of_lc_tyrcd];
 default_simp; eapply_first_lt_hyp;
 (* instantiate the size *)
 match goal with
@@ -10303,23 +11677,34 @@ Qed.
 
 (* begin hide *)
 
-Lemma lc_set_t_of_lc_t_size_mutual :
+Lemma lc_set_t_of_lc_t_lc_set_tmrcd_of_lc_tmrcd_size_mutual :
 forall i1,
 (forall t1,
   size_t t1 = i1 ->
   lc_t t1 ->
-  lc_set_t t1).
+  lc_set_t t1) *
+(forall tmrcd1,
+  size_tmrcd tmrcd1 = i1 ->
+  lc_tmrcd tmrcd1 ->
+  lc_set_tmrcd tmrcd1).
 Proof.
 intros i1; pattern i1; apply lt_wf_rec;
 clear i1; intros i1 H1;
-apply_mutual_ind t_mutrec;
+apply_mutual_ind t_tmrcd_mutrec;
 default_simp;
 try solve [assert False by default_simp; tauto];
 (* non-trivial cases *)
 constructor; default_simp;
 try first [apply lc_set_c_of_lc_c
  | apply lc_set_t_of_lc_t
- | apply lc_set_tau_of_lc_tau];
+ | apply lc_set_tau_of_lc_tau
+ | apply lc_set_tmrcd_of_lc_tmrcd
+ | apply lc_set_tyrcd_of_lc_tyrcd
+ | apply lc_set_c_of_lc_c
+ | apply lc_set_t_of_lc_t
+ | apply lc_set_tau_of_lc_tau
+ | apply lc_set_tmrcd_of_lc_tmrcd
+ | apply lc_set_tyrcd_of_lc_tyrcd];
 default_simp; eapply_first_lt_hyp;
 (* instantiate the size *)
 match goal with
@@ -10338,56 +11723,23 @@ forall t1,
   lc_set_t t1.
 Proof.
 intros t1; intros;
-pose proof (lc_set_t_of_lc_t_size_mutual (size_t t1));
+pose proof (lc_set_t_of_lc_t_lc_set_tmrcd_of_lc_tmrcd_size_mutual (size_t t1));
 intuition eauto.
 Qed.
 
 #[export] Hint Resolve lc_set_t_of_lc_t : lngen.
 
-(* begin hide *)
-
-Lemma lc_set_v_of_lc_v_size_mutual :
-forall i1,
-(forall v1,
-  size_v v1 = i1 ->
-  lc_v v1 ->
-  lc_set_v v1).
+Lemma lc_set_tmrcd_of_lc_tmrcd :
+forall tmrcd1,
+  lc_tmrcd tmrcd1 ->
+  lc_set_tmrcd tmrcd1.
 Proof.
-intros i1; pattern i1; apply lt_wf_rec;
-clear i1; intros i1 H1;
-apply_mutual_ind v_mutrec;
-default_simp;
-try solve [assert False by default_simp; tauto];
-(* non-trivial cases *)
-constructor; default_simp;
-try first [apply lc_set_c_of_lc_c
- | apply lc_set_lit_of_lc_lit
- | apply lc_set_t_of_lc_t
- | apply lc_set_tau_of_lc_tau
- | apply lc_set_v_of_lc_v];
-default_simp; eapply_first_lt_hyp;
-(* instantiate the size *)
-match goal with
-  | |- _ = _ => reflexivity
-  | _ => idtac
-end;
-(* everything should be easy now *)
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma lc_set_v_of_lc_v :
-forall v1,
-  lc_v v1 ->
-  lc_set_v v1.
-Proof.
-intros v1; intros;
-pose proof (lc_set_v_of_lc_v_size_mutual (size_v v1));
+intros tmrcd1; intros;
+pose proof (lc_set_t_of_lc_t_lc_set_tmrcd_of_lc_tmrcd_size_mutual (size_tmrcd tmrcd1));
 intuition eauto.
 Qed.
 
-#[export] Hint Resolve lc_set_v_of_lc_v : lngen.
+#[export] Hint Resolve lc_set_tmrcd_of_lc_tmrcd : lngen.
 
 (* begin hide *)
 
@@ -10407,10 +11759,10 @@ try solve [assert False by default_simp; tauto];
 constructor; default_simp;
 try first [apply lc_set_K_of_lc_K
  | apply lc_set_c_of_lc_c
- | apply lc_set_lit_of_lc_lit
  | apply lc_set_t_of_lc_t
  | apply lc_set_tau_of_lc_tau
- | apply lc_set_v_of_lc_v];
+ | apply lc_set_tmrcd_of_lc_tmrcd
+ | apply lc_set_tyrcd_of_lc_tyrcd];
 default_simp; eapply_first_lt_hyp;
 (* instantiate the size *)
 match goal with
@@ -10437,6 +11789,52 @@ Qed.
 
 (* begin hide *)
 
+Lemma lc_set_Krcd_of_lc_Krcd_size_mutual :
+forall i1,
+(forall Krcd1,
+  size_Krcd Krcd1 = i1 ->
+  lc_Krcd Krcd1 ->
+  lc_set_Krcd Krcd1).
+Proof.
+intros i1; pattern i1; apply lt_wf_rec;
+clear i1; intros i1 H1;
+apply_mutual_ind Krcd_mutrec;
+default_simp;
+try solve [assert False by default_simp; tauto];
+(* non-trivial cases *)
+constructor; default_simp;
+try first [apply lc_set_Krcd_of_lc_Krcd
+ | apply lc_set_c_of_lc_c
+ | apply lc_set_t_of_lc_t
+ | apply lc_set_tau_of_lc_tau
+ | apply lc_set_tmrcd_of_lc_tmrcd
+ | apply lc_set_tyrcd_of_lc_tyrcd];
+default_simp; eapply_first_lt_hyp;
+(* instantiate the size *)
+match goal with
+  | |- _ = _ => reflexivity
+  | _ => idtac
+end;
+(* everything should be easy now *)
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma lc_set_Krcd_of_lc_Krcd :
+forall Krcd1,
+  lc_Krcd Krcd1 ->
+  lc_set_Krcd Krcd1.
+Proof.
+intros Krcd1; intros;
+pose proof (lc_set_Krcd_of_lc_Krcd_size_mutual (size_Krcd Krcd1));
+intuition eauto.
+Qed.
+
+#[export] Hint Resolve lc_set_Krcd_of_lc_Krcd : lngen.
+
+(* begin hide *)
+
 Lemma lc_set_Tau_of_lc_Tau_size_mutual :
 forall i1,
 (forall Tau1,
@@ -10453,7 +11851,8 @@ try solve [assert False by default_simp; tauto];
 constructor; default_simp;
 try first [apply lc_set_D_of_lc_D
  | apply lc_set_Tau_of_lc_Tau
- | apply lc_set_tau_of_lc_tau];
+ | apply lc_set_tau_of_lc_tau
+ | apply lc_set_tyrcd_of_lc_tyrcd];
 default_simp; eapply_first_lt_hyp;
 (* instantiate the size *)
 match goal with
@@ -10497,7 +11896,8 @@ constructor; default_simp;
 try first [apply lc_set_D_of_lc_D
  | apply lc_set_PI_of_lc_PI
  | apply lc_set_Tau_of_lc_Tau
- | apply lc_set_tau_of_lc_tau];
+ | apply lc_set_tau_of_lc_tau
+ | apply lc_set_tyrcd_of_lc_tyrcd];
 default_simp; eapply_first_lt_hyp;
 (* instantiate the size *)
 match goal with
@@ -10522,7 +11922,6 @@ Qed.
 
 #[export] Hint Resolve lc_set_PI_of_lc_PI : lngen.
 
-
 (* *********************************************************************** *)
 (** * More theorems about [open] and [close] *)
 
@@ -10531,13 +11930,17 @@ Ltac default_autorewrite ::= fail.
 
 (* begin hide *)
 
-Lemma close_tau_wrt_tau_rec_degree_tau_wrt_tau_mutual :
+Lemma close_tau_wrt_tau_rec_degree_tau_wrt_tau_close_tyrcd_wrt_tau_rec_degree_tyrcd_wrt_tau_mutual :
 (forall tau1 alpha1 n1,
   degree_tau_wrt_tau n1 tau1 ->
   alpha1 `notin` ftv_tau tau1 ->
-  close_tau_wrt_tau_rec n1 alpha1 tau1 = tau1).
+  close_tau_wrt_tau_rec n1 alpha1 tau1 = tau1) /\
+(forall tyrcd1 alpha1 n1,
+  degree_tyrcd_wrt_tau n1 tyrcd1 ->
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1 = tyrcd1).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -10551,11 +11954,27 @@ forall tau1 alpha1 n1,
   alpha1 `notin` ftv_tau tau1 ->
   close_tau_wrt_tau_rec n1 alpha1 tau1 = tau1.
 Proof.
-pose proof close_tau_wrt_tau_rec_degree_tau_wrt_tau_mutual as H; intuition eauto.
+pose proof close_tau_wrt_tau_rec_degree_tau_wrt_tau_close_tyrcd_wrt_tau_rec_degree_tyrcd_wrt_tau_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve close_tau_wrt_tau_rec_degree_tau_wrt_tau : lngen.
 #[export] Hint Rewrite close_tau_wrt_tau_rec_degree_tau_wrt_tau using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_tyrcd_wrt_tau_rec_degree_tyrcd_wrt_tau :
+forall tyrcd1 alpha1 n1,
+  degree_tyrcd_wrt_tau n1 tyrcd1 ->
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1 = tyrcd1.
+Proof.
+pose proof close_tau_wrt_tau_rec_degree_tau_wrt_tau_close_tyrcd_wrt_tau_rec_degree_tyrcd_wrt_tau_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve close_tyrcd_wrt_tau_rec_degree_tyrcd_wrt_tau : lngen.
+#[export] Hint Rewrite close_tyrcd_wrt_tau_rec_degree_tyrcd_wrt_tau using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -10681,13 +12100,17 @@ Qed.
 
 (* begin hide *)
 
-Lemma close_t_wrt_t_rec_degree_t_wrt_t_mutual :
+Lemma close_t_wrt_t_rec_degree_t_wrt_t_close_tmrcd_wrt_t_rec_degree_tmrcd_wrt_t_mutual :
 (forall t1 x1 n1,
   degree_t_wrt_t n1 t1 ->
   x1 `notin` fv_t t1 ->
-  close_t_wrt_t_rec n1 x1 t1 = t1).
+  close_t_wrt_t_rec n1 x1 t1 = t1) /\
+(forall tmrcd1 x1 n1,
+  degree_tmrcd_wrt_t n1 tmrcd1 ->
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  close_tmrcd_wrt_t_rec n1 x1 tmrcd1 = tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -10701,7 +12124,7 @@ forall t1 x1 n1,
   x1 `notin` fv_t t1 ->
   close_t_wrt_t_rec n1 x1 t1 = t1.
 Proof.
-pose proof close_t_wrt_t_rec_degree_t_wrt_t_mutual as H; intuition eauto.
+pose proof close_t_wrt_t_rec_degree_t_wrt_t_close_tmrcd_wrt_t_rec_degree_tmrcd_wrt_t_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve close_t_wrt_t_rec_degree_t_wrt_t : lngen.
@@ -10711,13 +12134,33 @@ Qed.
 
 (* begin hide *)
 
-Lemma close_t_wrt_tau_rec_degree_t_wrt_tau_mutual :
+Lemma close_tmrcd_wrt_t_rec_degree_tmrcd_wrt_t :
+forall tmrcd1 x1 n1,
+  degree_tmrcd_wrt_t n1 tmrcd1 ->
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  close_tmrcd_wrt_t_rec n1 x1 tmrcd1 = tmrcd1.
+Proof.
+pose proof close_t_wrt_t_rec_degree_t_wrt_t_close_tmrcd_wrt_t_rec_degree_tmrcd_wrt_t_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve close_tmrcd_wrt_t_rec_degree_tmrcd_wrt_t : lngen.
+#[export] Hint Rewrite close_tmrcd_wrt_t_rec_degree_tmrcd_wrt_t using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_t_wrt_tau_rec_degree_t_wrt_tau_close_tmrcd_wrt_tau_rec_degree_tmrcd_wrt_tau_mutual :
 (forall t1 alpha1 n1,
   degree_t_wrt_tau n1 t1 ->
   alpha1 `notin` ftv_t t1 ->
-  close_t_wrt_tau_rec n1 alpha1 t1 = t1).
+  close_t_wrt_tau_rec n1 alpha1 t1 = t1) /\
+(forall tmrcd1 alpha1 n1,
+  degree_tmrcd_wrt_tau n1 tmrcd1 ->
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1 = tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -10731,7 +12174,7 @@ forall t1 alpha1 n1,
   alpha1 `notin` ftv_t t1 ->
   close_t_wrt_tau_rec n1 alpha1 t1 = t1.
 Proof.
-pose proof close_t_wrt_tau_rec_degree_t_wrt_tau_mutual as H; intuition eauto.
+pose proof close_t_wrt_tau_rec_degree_t_wrt_tau_close_tmrcd_wrt_tau_rec_degree_tmrcd_wrt_tau_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve close_t_wrt_tau_rec_degree_t_wrt_tau : lngen.
@@ -10741,61 +12184,17 @@ Qed.
 
 (* begin hide *)
 
-Lemma close_v_wrt_t_rec_degree_v_wrt_t_mutual :
-(forall v1 x1 n1,
-  degree_v_wrt_t n1 v1 ->
-  x1 `notin` fv_v v1 ->
-  close_v_wrt_t_rec n1 x1 v1 = v1).
+Lemma close_tmrcd_wrt_tau_rec_degree_tmrcd_wrt_tau :
+forall tmrcd1 alpha1 n1,
+  degree_tmrcd_wrt_tau n1 tmrcd1 ->
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1 = tmrcd1.
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof close_t_wrt_tau_rec_degree_t_wrt_tau_close_tmrcd_wrt_tau_rec_degree_tmrcd_wrt_tau_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma close_v_wrt_t_rec_degree_v_wrt_t :
-forall v1 x1 n1,
-  degree_v_wrt_t n1 v1 ->
-  x1 `notin` fv_v v1 ->
-  close_v_wrt_t_rec n1 x1 v1 = v1.
-Proof.
-pose proof close_v_wrt_t_rec_degree_v_wrt_t_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve close_v_wrt_t_rec_degree_v_wrt_t : lngen.
-#[export] Hint Rewrite close_v_wrt_t_rec_degree_v_wrt_t using solve [auto] : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma close_v_wrt_tau_rec_degree_v_wrt_tau_mutual :
-(forall v1 alpha1 n1,
-  degree_v_wrt_tau n1 v1 ->
-  alpha1 `notin` ftv_v v1 ->
-  close_v_wrt_tau_rec n1 alpha1 v1 = v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma close_v_wrt_tau_rec_degree_v_wrt_tau :
-forall v1 alpha1 n1,
-  degree_v_wrt_tau n1 v1 ->
-  alpha1 `notin` ftv_v v1 ->
-  close_v_wrt_tau_rec n1 alpha1 v1 = v1.
-Proof.
-pose proof close_v_wrt_tau_rec_degree_v_wrt_tau_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve close_v_wrt_tau_rec_degree_v_wrt_tau : lngen.
-#[export] Hint Rewrite close_v_wrt_tau_rec_degree_v_wrt_tau using solve [auto] : lngen.
+#[export] Hint Resolve close_tmrcd_wrt_tau_rec_degree_tmrcd_wrt_tau : lngen.
+#[export] Hint Rewrite close_tmrcd_wrt_tau_rec_degree_tmrcd_wrt_tau using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -10856,6 +12255,66 @@ Qed.
 
 #[export] Hint Resolve close_K_wrt_tau_rec_degree_K_wrt_tau : lngen.
 #[export] Hint Rewrite close_K_wrt_tau_rec_degree_K_wrt_tau using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_Krcd_wrt_t_rec_degree_Krcd_wrt_t_mutual :
+(forall Krcd1 x1 n1,
+  degree_Krcd_wrt_t n1 Krcd1 ->
+  x1 `notin` fv_Krcd Krcd1 ->
+  close_Krcd_wrt_t_rec n1 x1 Krcd1 = Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_Krcd_wrt_t_rec_degree_Krcd_wrt_t :
+forall Krcd1 x1 n1,
+  degree_Krcd_wrt_t n1 Krcd1 ->
+  x1 `notin` fv_Krcd Krcd1 ->
+  close_Krcd_wrt_t_rec n1 x1 Krcd1 = Krcd1.
+Proof.
+pose proof close_Krcd_wrt_t_rec_degree_Krcd_wrt_t_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve close_Krcd_wrt_t_rec_degree_Krcd_wrt_t : lngen.
+#[export] Hint Rewrite close_Krcd_wrt_t_rec_degree_Krcd_wrt_t using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_Krcd_wrt_tau_rec_degree_Krcd_wrt_tau_mutual :
+(forall Krcd1 alpha1 n1,
+  degree_Krcd_wrt_tau n1 Krcd1 ->
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  close_Krcd_wrt_tau_rec n1 alpha1 Krcd1 = Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma close_Krcd_wrt_tau_rec_degree_Krcd_wrt_tau :
+forall Krcd1 alpha1 n1,
+  degree_Krcd_wrt_tau n1 Krcd1 ->
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  close_Krcd_wrt_tau_rec n1 alpha1 Krcd1 = Krcd1.
+Proof.
+pose proof close_Krcd_wrt_tau_rec_degree_Krcd_wrt_tau_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve close_Krcd_wrt_tau_rec_degree_Krcd_wrt_tau : lngen.
+#[export] Hint Rewrite close_Krcd_wrt_tau_rec_degree_Krcd_wrt_tau using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -10931,6 +12390,18 @@ Qed.
 #[export] Hint Resolve close_tau_wrt_tau_lc_tau : lngen.
 #[export] Hint Rewrite close_tau_wrt_tau_lc_tau using solve [auto] : lngen.
 
+Lemma close_tyrcd_wrt_tau_lc_tyrcd :
+forall tyrcd1 alpha1,
+  lc_tyrcd tyrcd1 ->
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  close_tyrcd_wrt_tau alpha1 tyrcd1 = tyrcd1.
+Proof.
+unfold close_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve close_tyrcd_wrt_tau_lc_tyrcd : lngen.
+#[export] Hint Rewrite close_tyrcd_wrt_tau_lc_tyrcd using solve [auto] : lngen.
+
 Lemma close_D_wrt_tau_lc_D :
 forall D1 alpha1,
   lc_D D1 ->
@@ -10991,6 +12462,18 @@ Qed.
 #[export] Hint Resolve close_t_wrt_t_lc_t : lngen.
 #[export] Hint Rewrite close_t_wrt_t_lc_t using solve [auto] : lngen.
 
+Lemma close_tmrcd_wrt_t_lc_tmrcd :
+forall tmrcd1 x1,
+  lc_tmrcd tmrcd1 ->
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  close_tmrcd_wrt_t x1 tmrcd1 = tmrcd1.
+Proof.
+unfold close_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve close_tmrcd_wrt_t_lc_tmrcd : lngen.
+#[export] Hint Rewrite close_tmrcd_wrt_t_lc_tmrcd using solve [auto] : lngen.
+
 Lemma close_t_wrt_tau_lc_t :
 forall t1 alpha1,
   lc_t t1 ->
@@ -11003,29 +12486,17 @@ Qed.
 #[export] Hint Resolve close_t_wrt_tau_lc_t : lngen.
 #[export] Hint Rewrite close_t_wrt_tau_lc_t using solve [auto] : lngen.
 
-Lemma close_v_wrt_t_lc_v :
-forall v1 x1,
-  lc_v v1 ->
-  x1 `notin` fv_v v1 ->
-  close_v_wrt_t x1 v1 = v1.
+Lemma close_tmrcd_wrt_tau_lc_tmrcd :
+forall tmrcd1 alpha1,
+  lc_tmrcd tmrcd1 ->
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  close_tmrcd_wrt_tau alpha1 tmrcd1 = tmrcd1.
 Proof.
-unfold close_v_wrt_t; default_simp.
+unfold close_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve close_v_wrt_t_lc_v : lngen.
-#[export] Hint Rewrite close_v_wrt_t_lc_v using solve [auto] : lngen.
-
-Lemma close_v_wrt_tau_lc_v :
-forall v1 alpha1,
-  lc_v v1 ->
-  alpha1 `notin` ftv_v v1 ->
-  close_v_wrt_tau alpha1 v1 = v1.
-Proof.
-unfold close_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve close_v_wrt_tau_lc_v : lngen.
-#[export] Hint Rewrite close_v_wrt_tau_lc_v using solve [auto] : lngen.
+#[export] Hint Resolve close_tmrcd_wrt_tau_lc_tmrcd : lngen.
+#[export] Hint Rewrite close_tmrcd_wrt_tau_lc_tmrcd using solve [auto] : lngen.
 
 Lemma close_K_wrt_t_lc_K :
 forall K1 x1,
@@ -11050,6 +12521,30 @@ Qed.
 
 #[export] Hint Resolve close_K_wrt_tau_lc_K : lngen.
 #[export] Hint Rewrite close_K_wrt_tau_lc_K using solve [auto] : lngen.
+
+Lemma close_Krcd_wrt_t_lc_Krcd :
+forall Krcd1 x1,
+  lc_Krcd Krcd1 ->
+  x1 `notin` fv_Krcd Krcd1 ->
+  close_Krcd_wrt_t x1 Krcd1 = Krcd1.
+Proof.
+unfold close_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve close_Krcd_wrt_t_lc_Krcd : lngen.
+#[export] Hint Rewrite close_Krcd_wrt_t_lc_Krcd using solve [auto] : lngen.
+
+Lemma close_Krcd_wrt_tau_lc_Krcd :
+forall Krcd1 alpha1,
+  lc_Krcd Krcd1 ->
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  close_Krcd_wrt_tau alpha1 Krcd1 = Krcd1.
+Proof.
+unfold close_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve close_Krcd_wrt_tau_lc_Krcd : lngen.
+#[export] Hint Rewrite close_Krcd_wrt_tau_lc_Krcd using solve [auto] : lngen.
 
 Lemma close_Tau_wrt_tau_lc_Tau :
 forall Tau1 alpha1,
@@ -11077,12 +12572,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma open_tau_wrt_tau_rec_degree_tau_wrt_tau_mutual :
+Lemma open_tau_wrt_tau_rec_degree_tau_wrt_tau_open_tyrcd_wrt_tau_rec_degree_tyrcd_wrt_tau_mutual :
 (forall tau2 tau1 n1,
   degree_tau_wrt_tau n1 tau2 ->
-  open_tau_wrt_tau_rec n1 tau1 tau2 = tau2).
+  open_tau_wrt_tau_rec n1 tau1 tau2 = tau2) /\
+(forall tyrcd1 tau1 n1,
+  degree_tyrcd_wrt_tau n1 tyrcd1 ->
+  open_tyrcd_wrt_tau_rec n1 tau1 tyrcd1 = tyrcd1).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -11095,11 +12593,26 @@ forall tau2 tau1 n1,
   degree_tau_wrt_tau n1 tau2 ->
   open_tau_wrt_tau_rec n1 tau1 tau2 = tau2.
 Proof.
-pose proof open_tau_wrt_tau_rec_degree_tau_wrt_tau_mutual as H; intuition eauto.
+pose proof open_tau_wrt_tau_rec_degree_tau_wrt_tau_open_tyrcd_wrt_tau_rec_degree_tyrcd_wrt_tau_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve open_tau_wrt_tau_rec_degree_tau_wrt_tau : lngen.
 #[export] Hint Rewrite open_tau_wrt_tau_rec_degree_tau_wrt_tau using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_tyrcd_wrt_tau_rec_degree_tyrcd_wrt_tau :
+forall tyrcd1 tau1 n1,
+  degree_tyrcd_wrt_tau n1 tyrcd1 ->
+  open_tyrcd_wrt_tau_rec n1 tau1 tyrcd1 = tyrcd1.
+Proof.
+pose proof open_tau_wrt_tau_rec_degree_tau_wrt_tau_open_tyrcd_wrt_tau_rec_degree_tyrcd_wrt_tau_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve open_tyrcd_wrt_tau_rec_degree_tyrcd_wrt_tau : lngen.
+#[export] Hint Rewrite open_tyrcd_wrt_tau_rec_degree_tyrcd_wrt_tau using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -11217,12 +12730,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma open_t_wrt_t_rec_degree_t_wrt_t_mutual :
+Lemma open_t_wrt_t_rec_degree_t_wrt_t_open_tmrcd_wrt_t_rec_degree_tmrcd_wrt_t_mutual :
 (forall t2 t1 n1,
   degree_t_wrt_t n1 t2 ->
-  open_t_wrt_t_rec n1 t1 t2 = t2).
+  open_t_wrt_t_rec n1 t1 t2 = t2) /\
+(forall tmrcd1 t1 n1,
+  degree_tmrcd_wrt_t n1 tmrcd1 ->
+  open_tmrcd_wrt_t_rec n1 t1 tmrcd1 = tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -11235,7 +12751,7 @@ forall t2 t1 n1,
   degree_t_wrt_t n1 t2 ->
   open_t_wrt_t_rec n1 t1 t2 = t2.
 Proof.
-pose proof open_t_wrt_t_rec_degree_t_wrt_t_mutual as H; intuition eauto.
+pose proof open_t_wrt_t_rec_degree_t_wrt_t_open_tmrcd_wrt_t_rec_degree_tmrcd_wrt_t_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve open_t_wrt_t_rec_degree_t_wrt_t : lngen.
@@ -11245,12 +12761,30 @@ Qed.
 
 (* begin hide *)
 
-Lemma open_t_wrt_tau_rec_degree_t_wrt_tau_mutual :
+Lemma open_tmrcd_wrt_t_rec_degree_tmrcd_wrt_t :
+forall tmrcd1 t1 n1,
+  degree_tmrcd_wrt_t n1 tmrcd1 ->
+  open_tmrcd_wrt_t_rec n1 t1 tmrcd1 = tmrcd1.
+Proof.
+pose proof open_t_wrt_t_rec_degree_t_wrt_t_open_tmrcd_wrt_t_rec_degree_tmrcd_wrt_t_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve open_tmrcd_wrt_t_rec_degree_tmrcd_wrt_t : lngen.
+#[export] Hint Rewrite open_tmrcd_wrt_t_rec_degree_tmrcd_wrt_t using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_t_wrt_tau_rec_degree_t_wrt_tau_open_tmrcd_wrt_tau_rec_degree_tmrcd_wrt_tau_mutual :
 (forall t1 tau1 n1,
   degree_t_wrt_tau n1 t1 ->
-  open_t_wrt_tau_rec n1 tau1 t1 = t1).
+  open_t_wrt_tau_rec n1 tau1 t1 = t1) /\
+(forall tmrcd1 tau1 n1,
+  degree_tmrcd_wrt_tau n1 tmrcd1 ->
+  open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1 = tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -11263,7 +12797,7 @@ forall t1 tau1 n1,
   degree_t_wrt_tau n1 t1 ->
   open_t_wrt_tau_rec n1 tau1 t1 = t1.
 Proof.
-pose proof open_t_wrt_tau_rec_degree_t_wrt_tau_mutual as H; intuition eauto.
+pose proof open_t_wrt_tau_rec_degree_t_wrt_tau_open_tmrcd_wrt_tau_rec_degree_tmrcd_wrt_tau_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve open_t_wrt_tau_rec_degree_t_wrt_tau : lngen.
@@ -11273,57 +12807,16 @@ Qed.
 
 (* begin hide *)
 
-Lemma open_v_wrt_t_rec_degree_v_wrt_t_mutual :
-(forall v1 t1 n1,
-  degree_v_wrt_t n1 v1 ->
-  open_v_wrt_t_rec n1 t1 v1 = v1).
+Lemma open_tmrcd_wrt_tau_rec_degree_tmrcd_wrt_tau :
+forall tmrcd1 tau1 n1,
+  degree_tmrcd_wrt_tau n1 tmrcd1 ->
+  open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1 = tmrcd1.
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof open_t_wrt_tau_rec_degree_t_wrt_tau_open_tmrcd_wrt_tau_rec_degree_tmrcd_wrt_tau_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma open_v_wrt_t_rec_degree_v_wrt_t :
-forall v1 t1 n1,
-  degree_v_wrt_t n1 v1 ->
-  open_v_wrt_t_rec n1 t1 v1 = v1.
-Proof.
-pose proof open_v_wrt_t_rec_degree_v_wrt_t_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve open_v_wrt_t_rec_degree_v_wrt_t : lngen.
-#[export] Hint Rewrite open_v_wrt_t_rec_degree_v_wrt_t using solve [auto] : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma open_v_wrt_tau_rec_degree_v_wrt_tau_mutual :
-(forall v1 tau1 n1,
-  degree_v_wrt_tau n1 v1 ->
-  open_v_wrt_tau_rec n1 tau1 v1 = v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma open_v_wrt_tau_rec_degree_v_wrt_tau :
-forall v1 tau1 n1,
-  degree_v_wrt_tau n1 v1 ->
-  open_v_wrt_tau_rec n1 tau1 v1 = v1.
-Proof.
-pose proof open_v_wrt_tau_rec_degree_v_wrt_tau_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve open_v_wrt_tau_rec_degree_v_wrt_tau : lngen.
-#[export] Hint Rewrite open_v_wrt_tau_rec_degree_v_wrt_tau using solve [auto] : lngen.
+#[export] Hint Resolve open_tmrcd_wrt_tau_rec_degree_tmrcd_wrt_tau : lngen.
+#[export] Hint Rewrite open_tmrcd_wrt_tau_rec_degree_tmrcd_wrt_tau using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -11380,6 +12873,62 @@ Qed.
 
 #[export] Hint Resolve open_K_wrt_tau_rec_degree_K_wrt_tau : lngen.
 #[export] Hint Rewrite open_K_wrt_tau_rec_degree_K_wrt_tau using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_Krcd_wrt_t_rec_degree_Krcd_wrt_t_mutual :
+(forall Krcd1 t1 n1,
+  degree_Krcd_wrt_t n1 Krcd1 ->
+  open_Krcd_wrt_t_rec n1 t1 Krcd1 = Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_Krcd_wrt_t_rec_degree_Krcd_wrt_t :
+forall Krcd1 t1 n1,
+  degree_Krcd_wrt_t n1 Krcd1 ->
+  open_Krcd_wrt_t_rec n1 t1 Krcd1 = Krcd1.
+Proof.
+pose proof open_Krcd_wrt_t_rec_degree_Krcd_wrt_t_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve open_Krcd_wrt_t_rec_degree_Krcd_wrt_t : lngen.
+#[export] Hint Rewrite open_Krcd_wrt_t_rec_degree_Krcd_wrt_t using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_Krcd_wrt_tau_rec_degree_Krcd_wrt_tau_mutual :
+(forall Krcd1 tau1 n1,
+  degree_Krcd_wrt_tau n1 Krcd1 ->
+  open_Krcd_wrt_tau_rec n1 tau1 Krcd1 = Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma open_Krcd_wrt_tau_rec_degree_Krcd_wrt_tau :
+forall Krcd1 tau1 n1,
+  degree_Krcd_wrt_tau n1 Krcd1 ->
+  open_Krcd_wrt_tau_rec n1 tau1 Krcd1 = Krcd1.
+Proof.
+pose proof open_Krcd_wrt_tau_rec_degree_Krcd_wrt_tau_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve open_Krcd_wrt_tau_rec_degree_Krcd_wrt_tau : lngen.
+#[export] Hint Rewrite open_Krcd_wrt_tau_rec_degree_Krcd_wrt_tau using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -11450,6 +12999,17 @@ Qed.
 #[export] Hint Resolve open_tau_wrt_tau_lc_tau : lngen.
 #[export] Hint Rewrite open_tau_wrt_tau_lc_tau using solve [auto] : lngen.
 
+Lemma open_tyrcd_wrt_tau_lc_tyrcd :
+forall tyrcd1 tau1,
+  lc_tyrcd tyrcd1 ->
+  open_tyrcd_wrt_tau tyrcd1 tau1 = tyrcd1.
+Proof.
+unfold open_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve open_tyrcd_wrt_tau_lc_tyrcd : lngen.
+#[export] Hint Rewrite open_tyrcd_wrt_tau_lc_tyrcd using solve [auto] : lngen.
+
 Lemma open_D_wrt_tau_lc_D :
 forall D1 tau1,
   lc_D D1 ->
@@ -11505,6 +13065,17 @@ Qed.
 #[export] Hint Resolve open_t_wrt_t_lc_t : lngen.
 #[export] Hint Rewrite open_t_wrt_t_lc_t using solve [auto] : lngen.
 
+Lemma open_tmrcd_wrt_t_lc_tmrcd :
+forall tmrcd1 t1,
+  lc_tmrcd tmrcd1 ->
+  open_tmrcd_wrt_t tmrcd1 t1 = tmrcd1.
+Proof.
+unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve open_tmrcd_wrt_t_lc_tmrcd : lngen.
+#[export] Hint Rewrite open_tmrcd_wrt_t_lc_tmrcd using solve [auto] : lngen.
+
 Lemma open_t_wrt_tau_lc_t :
 forall t1 tau1,
   lc_t t1 ->
@@ -11516,27 +13087,16 @@ Qed.
 #[export] Hint Resolve open_t_wrt_tau_lc_t : lngen.
 #[export] Hint Rewrite open_t_wrt_tau_lc_t using solve [auto] : lngen.
 
-Lemma open_v_wrt_t_lc_v :
-forall v1 t1,
-  lc_v v1 ->
-  open_v_wrt_t v1 t1 = v1.
+Lemma open_tmrcd_wrt_tau_lc_tmrcd :
+forall tmrcd1 tau1,
+  lc_tmrcd tmrcd1 ->
+  open_tmrcd_wrt_tau tmrcd1 tau1 = tmrcd1.
 Proof.
-unfold open_v_wrt_t; default_simp.
+unfold open_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve open_v_wrt_t_lc_v : lngen.
-#[export] Hint Rewrite open_v_wrt_t_lc_v using solve [auto] : lngen.
-
-Lemma open_v_wrt_tau_lc_v :
-forall v1 tau1,
-  lc_v v1 ->
-  open_v_wrt_tau v1 tau1 = v1.
-Proof.
-unfold open_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve open_v_wrt_tau_lc_v : lngen.
-#[export] Hint Rewrite open_v_wrt_tau_lc_v using solve [auto] : lngen.
+#[export] Hint Resolve open_tmrcd_wrt_tau_lc_tmrcd : lngen.
+#[export] Hint Rewrite open_tmrcd_wrt_tau_lc_tmrcd using solve [auto] : lngen.
 
 Lemma open_K_wrt_t_lc_K :
 forall K1 t1,
@@ -11560,6 +13120,28 @@ Qed.
 #[export] Hint Resolve open_K_wrt_tau_lc_K : lngen.
 #[export] Hint Rewrite open_K_wrt_tau_lc_K using solve [auto] : lngen.
 
+Lemma open_Krcd_wrt_t_lc_Krcd :
+forall Krcd1 t1,
+  lc_Krcd Krcd1 ->
+  open_Krcd_wrt_t Krcd1 t1 = Krcd1.
+Proof.
+unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve open_Krcd_wrt_t_lc_Krcd : lngen.
+#[export] Hint Rewrite open_Krcd_wrt_t_lc_Krcd using solve [auto] : lngen.
+
+Lemma open_Krcd_wrt_tau_lc_Krcd :
+forall Krcd1 tau1,
+  lc_Krcd Krcd1 ->
+  open_Krcd_wrt_tau Krcd1 tau1 = Krcd1.
+Proof.
+unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve open_Krcd_wrt_tau_lc_Krcd : lngen.
+#[export] Hint Rewrite open_Krcd_wrt_tau_lc_Krcd using solve [auto] : lngen.
+
 Lemma open_Tau_wrt_tau_lc_Tau :
 forall Tau1 tau1,
   lc_Tau Tau1 ->
@@ -11582,7 +13164,6 @@ Qed.
 #[export] Hint Resolve open_PI_wrt_tau_lc_PI : lngen.
 #[export] Hint Rewrite open_PI_wrt_tau_lc_PI using solve [auto] : lngen.
 
-
 (* *********************************************************************** *)
 (** * Theorems about [fv] *)
 
@@ -11591,11 +13172,13 @@ Ltac default_autorewrite ::= autorewrite with lngen.
 
 (* begin hide *)
 
-Lemma ftv_tau_close_tau_wrt_tau_rec_mutual :
+Lemma ftv_tau_close_tau_wrt_tau_rec_ftv_tyrcd_close_tyrcd_wrt_tau_rec_mutual :
 (forall tau1 alpha1 n1,
-  ftv_tau (close_tau_wrt_tau_rec n1 alpha1 tau1) [=] remove alpha1 (ftv_tau tau1)).
+  ftv_tau (close_tau_wrt_tau_rec n1 alpha1 tau1) [=] remove alpha1 (ftv_tau tau1)) /\
+(forall tyrcd1 alpha1 n1,
+  ftv_tyrcd (close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1) [=] remove alpha1 (ftv_tyrcd tyrcd1)).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -11607,11 +13190,25 @@ Lemma ftv_tau_close_tau_wrt_tau_rec :
 forall tau1 alpha1 n1,
   ftv_tau (close_tau_wrt_tau_rec n1 alpha1 tau1) [=] remove alpha1 (ftv_tau tau1).
 Proof.
-pose proof ftv_tau_close_tau_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof ftv_tau_close_tau_wrt_tau_rec_ftv_tyrcd_close_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_tau_close_tau_wrt_tau_rec : lngen.
 #[export] Hint Rewrite ftv_tau_close_tau_wrt_tau_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_tyrcd_close_tyrcd_wrt_tau_rec :
+forall tyrcd1 alpha1 n1,
+  ftv_tyrcd (close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1) [=] remove alpha1 (ftv_tyrcd tyrcd1).
+Proof.
+pose proof ftv_tau_close_tau_wrt_tau_rec_ftv_tyrcd_close_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_tyrcd_close_tyrcd_wrt_tau_rec : lngen.
+#[export] Hint Rewrite ftv_tyrcd_close_tyrcd_wrt_tau_rec using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -11721,11 +13318,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma fv_t_close_t_wrt_t_rec_mutual :
+Lemma fv_t_close_t_wrt_t_rec_fv_tmrcd_close_tmrcd_wrt_t_rec_mutual :
 (forall t1 x1 n1,
-  fv_t (close_t_wrt_t_rec n1 x1 t1) [=] remove x1 (fv_t t1)).
+  fv_t (close_t_wrt_t_rec n1 x1 t1) [=] remove x1 (fv_t t1)) /\
+(forall tmrcd1 x1 n1,
+  fv_tmrcd (close_tmrcd_wrt_t_rec n1 x1 tmrcd1) [=] remove x1 (fv_tmrcd tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -11737,7 +13336,7 @@ Lemma fv_t_close_t_wrt_t_rec :
 forall t1 x1 n1,
   fv_t (close_t_wrt_t_rec n1 x1 t1) [=] remove x1 (fv_t t1).
 Proof.
-pose proof fv_t_close_t_wrt_t_rec_mutual as H; intuition eauto.
+pose proof fv_t_close_t_wrt_t_rec_fv_tmrcd_close_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve fv_t_close_t_wrt_t_rec : lngen.
@@ -11747,11 +13346,27 @@ Qed.
 
 (* begin hide *)
 
-Lemma fv_t_close_t_wrt_tau_rec_mutual :
-(forall t1 alpha1 n1,
-  fv_t (close_t_wrt_tau_rec n1 alpha1 t1) [=] fv_t t1).
+Lemma fv_tmrcd_close_tmrcd_wrt_t_rec :
+forall tmrcd1 x1 n1,
+  fv_tmrcd (close_tmrcd_wrt_t_rec n1 x1 tmrcd1) [=] remove x1 (fv_tmrcd tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+pose proof fv_t_close_t_wrt_t_rec_fv_tmrcd_close_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_close_tmrcd_wrt_t_rec : lngen.
+#[export] Hint Rewrite fv_tmrcd_close_tmrcd_wrt_t_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma fv_t_close_t_wrt_tau_rec_fv_tmrcd_close_tmrcd_wrt_tau_rec_mutual :
+(forall t1 alpha1 n1,
+  fv_t (close_t_wrt_tau_rec n1 alpha1 t1) [=] fv_t t1) /\
+(forall tmrcd1 alpha1 n1,
+  fv_tmrcd (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1) [=] fv_tmrcd tmrcd1).
+Proof.
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -11763,7 +13378,7 @@ Lemma fv_t_close_t_wrt_tau_rec :
 forall t1 alpha1 n1,
   fv_t (close_t_wrt_tau_rec n1 alpha1 t1) [=] fv_t t1.
 Proof.
-pose proof fv_t_close_t_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof fv_t_close_t_wrt_tau_rec_fv_tmrcd_close_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve fv_t_close_t_wrt_tau_rec : lngen.
@@ -11773,11 +13388,27 @@ Qed.
 
 (* begin hide *)
 
-Lemma ftv_t_close_t_wrt_t_rec_mutual :
-(forall t1 x1 n1,
-  ftv_t (close_t_wrt_t_rec n1 x1 t1) [=] ftv_t t1).
+Lemma fv_tmrcd_close_tmrcd_wrt_tau_rec :
+forall tmrcd1 alpha1 n1,
+  fv_tmrcd (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1) [=] fv_tmrcd tmrcd1.
 Proof.
-apply_mutual_ind t_mutind;
+pose proof fv_t_close_t_wrt_tau_rec_fv_tmrcd_close_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_close_tmrcd_wrt_tau_rec : lngen.
+#[export] Hint Rewrite fv_tmrcd_close_tmrcd_wrt_tau_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_t_close_t_wrt_t_rec_ftv_tmrcd_close_tmrcd_wrt_t_rec_mutual :
+(forall t1 x1 n1,
+  ftv_t (close_t_wrt_t_rec n1 x1 t1) [=] ftv_t t1) /\
+(forall tmrcd1 x1 n1,
+  ftv_tmrcd (close_tmrcd_wrt_t_rec n1 x1 tmrcd1) [=] ftv_tmrcd tmrcd1).
+Proof.
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -11789,7 +13420,7 @@ Lemma ftv_t_close_t_wrt_t_rec :
 forall t1 x1 n1,
   ftv_t (close_t_wrt_t_rec n1 x1 t1) [=] ftv_t t1.
 Proof.
-pose proof ftv_t_close_t_wrt_t_rec_mutual as H; intuition eauto.
+pose proof ftv_t_close_t_wrt_t_rec_ftv_tmrcd_close_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_t_close_t_wrt_t_rec : lngen.
@@ -11799,11 +13430,27 @@ Qed.
 
 (* begin hide *)
 
-Lemma ftv_t_close_t_wrt_tau_rec_mutual :
-(forall t1 alpha1 n1,
-  ftv_t (close_t_wrt_tau_rec n1 alpha1 t1) [=] remove alpha1 (ftv_t t1)).
+Lemma ftv_tmrcd_close_tmrcd_wrt_t_rec :
+forall tmrcd1 x1 n1,
+  ftv_tmrcd (close_tmrcd_wrt_t_rec n1 x1 tmrcd1) [=] ftv_tmrcd tmrcd1.
 Proof.
-apply_mutual_ind t_mutind;
+pose proof ftv_t_close_t_wrt_t_rec_ftv_tmrcd_close_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_tmrcd_close_tmrcd_wrt_t_rec : lngen.
+#[export] Hint Rewrite ftv_tmrcd_close_tmrcd_wrt_t_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_t_close_t_wrt_tau_rec_ftv_tmrcd_close_tmrcd_wrt_tau_rec_mutual :
+(forall t1 alpha1 n1,
+  ftv_t (close_t_wrt_tau_rec n1 alpha1 t1) [=] remove alpha1 (ftv_t t1)) /\
+(forall tmrcd1 alpha1 n1,
+  ftv_tmrcd (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1) [=] remove alpha1 (ftv_tmrcd tmrcd1)).
+Proof.
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -11815,7 +13462,7 @@ Lemma ftv_t_close_t_wrt_tau_rec :
 forall t1 alpha1 n1,
   ftv_t (close_t_wrt_tau_rec n1 alpha1 t1) [=] remove alpha1 (ftv_t t1).
 Proof.
-pose proof ftv_t_close_t_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof ftv_t_close_t_wrt_tau_rec_ftv_tmrcd_close_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_t_close_t_wrt_tau_rec : lngen.
@@ -11825,105 +13472,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma fv_v_close_v_wrt_t_rec_mutual :
-(forall v1 x1 n1,
-  fv_v (close_v_wrt_t_rec n1 x1 v1) [=] remove x1 (fv_v v1)).
+Lemma ftv_tmrcd_close_tmrcd_wrt_tau_rec :
+forall tmrcd1 alpha1 n1,
+  ftv_tmrcd (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1) [=] remove alpha1 (ftv_tmrcd tmrcd1).
 Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
+pose proof ftv_t_close_t_wrt_tau_rec_ftv_tmrcd_close_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma fv_v_close_v_wrt_t_rec :
-forall v1 x1 n1,
-  fv_v (close_v_wrt_t_rec n1 x1 v1) [=] remove x1 (fv_v v1).
-Proof.
-pose proof fv_v_close_v_wrt_t_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve fv_v_close_v_wrt_t_rec : lngen.
-#[export] Hint Rewrite fv_v_close_v_wrt_t_rec using solve [auto] : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma fv_v_close_v_wrt_tau_rec_mutual :
-(forall v1 alpha1 n1,
-  fv_v (close_v_wrt_tau_rec n1 alpha1 v1) [=] fv_v v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma fv_v_close_v_wrt_tau_rec :
-forall v1 alpha1 n1,
-  fv_v (close_v_wrt_tau_rec n1 alpha1 v1) [=] fv_v v1.
-Proof.
-pose proof fv_v_close_v_wrt_tau_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve fv_v_close_v_wrt_tau_rec : lngen.
-#[export] Hint Rewrite fv_v_close_v_wrt_tau_rec using solve [auto] : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma ftv_v_close_v_wrt_t_rec_mutual :
-(forall v1 x1 n1,
-  ftv_v (close_v_wrt_t_rec n1 x1 v1) [=] ftv_v v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma ftv_v_close_v_wrt_t_rec :
-forall v1 x1 n1,
-  ftv_v (close_v_wrt_t_rec n1 x1 v1) [=] ftv_v v1.
-Proof.
-pose proof ftv_v_close_v_wrt_t_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve ftv_v_close_v_wrt_t_rec : lngen.
-#[export] Hint Rewrite ftv_v_close_v_wrt_t_rec using solve [auto] : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma ftv_v_close_v_wrt_tau_rec_mutual :
-(forall v1 alpha1 n1,
-  ftv_v (close_v_wrt_tau_rec n1 alpha1 v1) [=] remove alpha1 (ftv_v v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma ftv_v_close_v_wrt_tau_rec :
-forall v1 alpha1 n1,
-  ftv_v (close_v_wrt_tau_rec n1 alpha1 v1) [=] remove alpha1 (ftv_v v1).
-Proof.
-pose proof ftv_v_close_v_wrt_tau_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve ftv_v_close_v_wrt_tau_rec : lngen.
-#[export] Hint Rewrite ftv_v_close_v_wrt_tau_rec using solve [auto] : lngen.
+#[export] Hint Resolve ftv_tmrcd_close_tmrcd_wrt_tau_rec : lngen.
+#[export] Hint Rewrite ftv_tmrcd_close_tmrcd_wrt_tau_rec using solve [auto] : lngen.
 
 (* end hide *)
 
@@ -12033,6 +13590,110 @@ Qed.
 
 (* begin hide *)
 
+Lemma fv_Krcd_close_Krcd_wrt_t_rec_mutual :
+(forall Krcd1 x1 n1,
+  fv_Krcd (close_Krcd_wrt_t_rec n1 x1 Krcd1) [=] remove x1 (fv_Krcd Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma fv_Krcd_close_Krcd_wrt_t_rec :
+forall Krcd1 x1 n1,
+  fv_Krcd (close_Krcd_wrt_t_rec n1 x1 Krcd1) [=] remove x1 (fv_Krcd Krcd1).
+Proof.
+pose proof fv_Krcd_close_Krcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_close_Krcd_wrt_t_rec : lngen.
+#[export] Hint Rewrite fv_Krcd_close_Krcd_wrt_t_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma fv_Krcd_close_Krcd_wrt_tau_rec_mutual :
+(forall Krcd1 alpha1 n1,
+  fv_Krcd (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1) [=] fv_Krcd Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma fv_Krcd_close_Krcd_wrt_tau_rec :
+forall Krcd1 alpha1 n1,
+  fv_Krcd (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1) [=] fv_Krcd Krcd1.
+Proof.
+pose proof fv_Krcd_close_Krcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_close_Krcd_wrt_tau_rec : lngen.
+#[export] Hint Rewrite fv_Krcd_close_Krcd_wrt_tau_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_Krcd_close_Krcd_wrt_t_rec_mutual :
+(forall Krcd1 x1 n1,
+  ftv_Krcd (close_Krcd_wrt_t_rec n1 x1 Krcd1) [=] ftv_Krcd Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_Krcd_close_Krcd_wrt_t_rec :
+forall Krcd1 x1 n1,
+  ftv_Krcd (close_Krcd_wrt_t_rec n1 x1 Krcd1) [=] ftv_Krcd Krcd1.
+Proof.
+pose proof ftv_Krcd_close_Krcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_close_Krcd_wrt_t_rec : lngen.
+#[export] Hint Rewrite ftv_Krcd_close_Krcd_wrt_t_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_Krcd_close_Krcd_wrt_tau_rec_mutual :
+(forall Krcd1 alpha1 n1,
+  ftv_Krcd (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1) [=] remove alpha1 (ftv_Krcd Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_Krcd_close_Krcd_wrt_tau_rec :
+forall Krcd1 alpha1 n1,
+  ftv_Krcd (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1) [=] remove alpha1 (ftv_Krcd Krcd1).
+Proof.
+pose proof ftv_Krcd_close_Krcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_close_Krcd_wrt_tau_rec : lngen.
+#[export] Hint Rewrite ftv_Krcd_close_Krcd_wrt_tau_rec using solve [auto] : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
 Lemma ftv_Tau_close_Tau_wrt_tau_rec_mutual :
 (forall Tau1 alpha1 n1,
   ftv_Tau (close_Tau_wrt_tau_rec n1 alpha1 Tau1) [=] remove alpha1 (ftv_Tau Tau1)).
@@ -12093,6 +13754,16 @@ Qed.
 #[export] Hint Resolve ftv_tau_close_tau_wrt_tau : lngen.
 #[export] Hint Rewrite ftv_tau_close_tau_wrt_tau using solve [auto] : lngen.
 
+Lemma ftv_tyrcd_close_tyrcd_wrt_tau :
+forall tyrcd1 alpha1,
+  ftv_tyrcd (close_tyrcd_wrt_tau alpha1 tyrcd1) [=] remove alpha1 (ftv_tyrcd tyrcd1).
+Proof.
+unfold close_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve ftv_tyrcd_close_tyrcd_wrt_tau : lngen.
+#[export] Hint Rewrite ftv_tyrcd_close_tyrcd_wrt_tau using solve [auto] : lngen.
+
 Lemma ftv_D_close_D_wrt_tau :
 forall D1 alpha1,
   ftv_D (close_D_wrt_tau alpha1 D1) [=] remove alpha1 (ftv_D D1).
@@ -12143,6 +13814,16 @@ Qed.
 #[export] Hint Resolve fv_t_close_t_wrt_t : lngen.
 #[export] Hint Rewrite fv_t_close_t_wrt_t using solve [auto] : lngen.
 
+Lemma fv_tmrcd_close_tmrcd_wrt_t :
+forall tmrcd1 x1,
+  fv_tmrcd (close_tmrcd_wrt_t x1 tmrcd1) [=] remove x1 (fv_tmrcd tmrcd1).
+Proof.
+unfold close_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_close_tmrcd_wrt_t : lngen.
+#[export] Hint Rewrite fv_tmrcd_close_tmrcd_wrt_t using solve [auto] : lngen.
+
 Lemma fv_t_close_t_wrt_tau :
 forall t1 alpha1,
   fv_t (close_t_wrt_tau alpha1 t1) [=] fv_t t1.
@@ -12152,6 +13833,16 @@ Qed.
 
 #[export] Hint Resolve fv_t_close_t_wrt_tau : lngen.
 #[export] Hint Rewrite fv_t_close_t_wrt_tau using solve [auto] : lngen.
+
+Lemma fv_tmrcd_close_tmrcd_wrt_tau :
+forall tmrcd1 alpha1,
+  fv_tmrcd (close_tmrcd_wrt_tau alpha1 tmrcd1) [=] fv_tmrcd tmrcd1.
+Proof.
+unfold close_tmrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_close_tmrcd_wrt_tau : lngen.
+#[export] Hint Rewrite fv_tmrcd_close_tmrcd_wrt_tau using solve [auto] : lngen.
 
 Lemma ftv_t_close_t_wrt_t :
 forall t1 x1,
@@ -12163,6 +13854,16 @@ Qed.
 #[export] Hint Resolve ftv_t_close_t_wrt_t : lngen.
 #[export] Hint Rewrite ftv_t_close_t_wrt_t using solve [auto] : lngen.
 
+Lemma ftv_tmrcd_close_tmrcd_wrt_t :
+forall tmrcd1 x1,
+  ftv_tmrcd (close_tmrcd_wrt_t x1 tmrcd1) [=] ftv_tmrcd tmrcd1.
+Proof.
+unfold close_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve ftv_tmrcd_close_tmrcd_wrt_t : lngen.
+#[export] Hint Rewrite ftv_tmrcd_close_tmrcd_wrt_t using solve [auto] : lngen.
+
 Lemma ftv_t_close_t_wrt_tau :
 forall t1 alpha1,
   ftv_t (close_t_wrt_tau alpha1 t1) [=] remove alpha1 (ftv_t t1).
@@ -12173,45 +13874,15 @@ Qed.
 #[export] Hint Resolve ftv_t_close_t_wrt_tau : lngen.
 #[export] Hint Rewrite ftv_t_close_t_wrt_tau using solve [auto] : lngen.
 
-Lemma fv_v_close_v_wrt_t :
-forall v1 x1,
-  fv_v (close_v_wrt_t x1 v1) [=] remove x1 (fv_v v1).
+Lemma ftv_tmrcd_close_tmrcd_wrt_tau :
+forall tmrcd1 alpha1,
+  ftv_tmrcd (close_tmrcd_wrt_tau alpha1 tmrcd1) [=] remove alpha1 (ftv_tmrcd tmrcd1).
 Proof.
-unfold close_v_wrt_t; default_simp.
+unfold close_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve fv_v_close_v_wrt_t : lngen.
-#[export] Hint Rewrite fv_v_close_v_wrt_t using solve [auto] : lngen.
-
-Lemma fv_v_close_v_wrt_tau :
-forall v1 alpha1,
-  fv_v (close_v_wrt_tau alpha1 v1) [=] fv_v v1.
-Proof.
-unfold close_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve fv_v_close_v_wrt_tau : lngen.
-#[export] Hint Rewrite fv_v_close_v_wrt_tau using solve [auto] : lngen.
-
-Lemma ftv_v_close_v_wrt_t :
-forall v1 x1,
-  ftv_v (close_v_wrt_t x1 v1) [=] ftv_v v1.
-Proof.
-unfold close_v_wrt_t; default_simp.
-Qed.
-
-#[export] Hint Resolve ftv_v_close_v_wrt_t : lngen.
-#[export] Hint Rewrite ftv_v_close_v_wrt_t using solve [auto] : lngen.
-
-Lemma ftv_v_close_v_wrt_tau :
-forall v1 alpha1,
-  ftv_v (close_v_wrt_tau alpha1 v1) [=] remove alpha1 (ftv_v v1).
-Proof.
-unfold close_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve ftv_v_close_v_wrt_tau : lngen.
-#[export] Hint Rewrite ftv_v_close_v_wrt_tau using solve [auto] : lngen.
+#[export] Hint Resolve ftv_tmrcd_close_tmrcd_wrt_tau : lngen.
+#[export] Hint Rewrite ftv_tmrcd_close_tmrcd_wrt_tau using solve [auto] : lngen.
 
 Lemma fv_K_close_K_wrt_t :
 forall K1 x1,
@@ -12253,6 +13924,46 @@ Qed.
 #[export] Hint Resolve ftv_K_close_K_wrt_tau : lngen.
 #[export] Hint Rewrite ftv_K_close_K_wrt_tau using solve [auto] : lngen.
 
+Lemma fv_Krcd_close_Krcd_wrt_t :
+forall Krcd1 x1,
+  fv_Krcd (close_Krcd_wrt_t x1 Krcd1) [=] remove x1 (fv_Krcd Krcd1).
+Proof.
+unfold close_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_close_Krcd_wrt_t : lngen.
+#[export] Hint Rewrite fv_Krcd_close_Krcd_wrt_t using solve [auto] : lngen.
+
+Lemma fv_Krcd_close_Krcd_wrt_tau :
+forall Krcd1 alpha1,
+  fv_Krcd (close_Krcd_wrt_tau alpha1 Krcd1) [=] fv_Krcd Krcd1.
+Proof.
+unfold close_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_close_Krcd_wrt_tau : lngen.
+#[export] Hint Rewrite fv_Krcd_close_Krcd_wrt_tau using solve [auto] : lngen.
+
+Lemma ftv_Krcd_close_Krcd_wrt_t :
+forall Krcd1 x1,
+  ftv_Krcd (close_Krcd_wrt_t x1 Krcd1) [=] ftv_Krcd Krcd1.
+Proof.
+unfold close_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_close_Krcd_wrt_t : lngen.
+#[export] Hint Rewrite ftv_Krcd_close_Krcd_wrt_t using solve [auto] : lngen.
+
+Lemma ftv_Krcd_close_Krcd_wrt_tau :
+forall Krcd1 alpha1,
+  ftv_Krcd (close_Krcd_wrt_tau alpha1 Krcd1) [=] remove alpha1 (ftv_Krcd Krcd1).
+Proof.
+unfold close_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_close_Krcd_wrt_tau : lngen.
+#[export] Hint Rewrite ftv_Krcd_close_Krcd_wrt_tau using solve [auto] : lngen.
+
 Lemma ftv_Tau_close_Tau_wrt_tau :
 forall Tau1 alpha1,
   ftv_Tau (close_Tau_wrt_tau alpha1 Tau1) [=] remove alpha1 (ftv_Tau Tau1).
@@ -12275,11 +13986,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma ftv_tau_open_tau_wrt_tau_rec_lower_mutual :
+Lemma ftv_tau_open_tau_wrt_tau_rec_lower_ftv_tyrcd_open_tyrcd_wrt_tau_rec_lower_mutual :
 (forall tau1 tau2 n1,
-  ftv_tau tau1 [<=] ftv_tau (open_tau_wrt_tau_rec n1 tau2 tau1)).
+  ftv_tau tau1 [<=] ftv_tau (open_tau_wrt_tau_rec n1 tau2 tau1)) /\
+(forall tyrcd1 tau1 n1,
+  ftv_tyrcd tyrcd1 [<=] ftv_tyrcd (open_tyrcd_wrt_tau_rec n1 tau1 tyrcd1)).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -12291,10 +14004,23 @@ Lemma ftv_tau_open_tau_wrt_tau_rec_lower :
 forall tau1 tau2 n1,
   ftv_tau tau1 [<=] ftv_tau (open_tau_wrt_tau_rec n1 tau2 tau1).
 Proof.
-pose proof ftv_tau_open_tau_wrt_tau_rec_lower_mutual as H; intuition eauto.
+pose proof ftv_tau_open_tau_wrt_tau_rec_lower_ftv_tyrcd_open_tyrcd_wrt_tau_rec_lower_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_tau_open_tau_wrt_tau_rec_lower : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_tyrcd_open_tyrcd_wrt_tau_rec_lower :
+forall tyrcd1 tau1 n1,
+  ftv_tyrcd tyrcd1 [<=] ftv_tyrcd (open_tyrcd_wrt_tau_rec n1 tau1 tyrcd1).
+Proof.
+pose proof ftv_tau_open_tau_wrt_tau_rec_lower_ftv_tyrcd_open_tyrcd_wrt_tau_rec_lower_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_tyrcd_open_tyrcd_wrt_tau_rec_lower : lngen.
 
 (* end hide *)
 
@@ -12400,11 +14126,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma fv_t_open_t_wrt_t_rec_lower_mutual :
+Lemma fv_t_open_t_wrt_t_rec_lower_fv_tmrcd_open_tmrcd_wrt_t_rec_lower_mutual :
 (forall t1 t2 n1,
-  fv_t t1 [<=] fv_t (open_t_wrt_t_rec n1 t2 t1)).
+  fv_t t1 [<=] fv_t (open_t_wrt_t_rec n1 t2 t1)) /\
+(forall tmrcd1 t1 n1,
+  fv_tmrcd tmrcd1 [<=] fv_tmrcd (open_tmrcd_wrt_t_rec n1 t1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -12416,7 +14144,7 @@ Lemma fv_t_open_t_wrt_t_rec_lower :
 forall t1 t2 n1,
   fv_t t1 [<=] fv_t (open_t_wrt_t_rec n1 t2 t1).
 Proof.
-pose proof fv_t_open_t_wrt_t_rec_lower_mutual as H; intuition eauto.
+pose proof fv_t_open_t_wrt_t_rec_lower_fv_tmrcd_open_tmrcd_wrt_t_rec_lower_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve fv_t_open_t_wrt_t_rec_lower : lngen.
@@ -12425,11 +14153,26 @@ Qed.
 
 (* begin hide *)
 
-Lemma fv_t_open_t_wrt_tau_rec_lower_mutual :
-(forall t1 tau1 n1,
-  fv_t t1 [<=] fv_t (open_t_wrt_tau_rec n1 tau1 t1)).
+Lemma fv_tmrcd_open_tmrcd_wrt_t_rec_lower :
+forall tmrcd1 t1 n1,
+  fv_tmrcd tmrcd1 [<=] fv_tmrcd (open_tmrcd_wrt_t_rec n1 t1 tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+pose proof fv_t_open_t_wrt_t_rec_lower_fv_tmrcd_open_tmrcd_wrt_t_rec_lower_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_open_tmrcd_wrt_t_rec_lower : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma fv_t_open_t_wrt_tau_rec_lower_fv_tmrcd_open_tmrcd_wrt_tau_rec_lower_mutual :
+(forall t1 tau1 n1,
+  fv_t t1 [<=] fv_t (open_t_wrt_tau_rec n1 tau1 t1)) /\
+(forall tmrcd1 tau1 n1,
+  fv_tmrcd tmrcd1 [<=] fv_tmrcd (open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1)).
+Proof.
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -12441,7 +14184,7 @@ Lemma fv_t_open_t_wrt_tau_rec_lower :
 forall t1 tau1 n1,
   fv_t t1 [<=] fv_t (open_t_wrt_tau_rec n1 tau1 t1).
 Proof.
-pose proof fv_t_open_t_wrt_tau_rec_lower_mutual as H; intuition eauto.
+pose proof fv_t_open_t_wrt_tau_rec_lower_fv_tmrcd_open_tmrcd_wrt_tau_rec_lower_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve fv_t_open_t_wrt_tau_rec_lower : lngen.
@@ -12450,11 +14193,26 @@ Qed.
 
 (* begin hide *)
 
-Lemma ftv_t_open_t_wrt_t_rec_lower_mutual :
-(forall t1 t2 n1,
-  ftv_t t1 [<=] ftv_t (open_t_wrt_t_rec n1 t2 t1)).
+Lemma fv_tmrcd_open_tmrcd_wrt_tau_rec_lower :
+forall tmrcd1 tau1 n1,
+  fv_tmrcd tmrcd1 [<=] fv_tmrcd (open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+pose proof fv_t_open_t_wrt_tau_rec_lower_fv_tmrcd_open_tmrcd_wrt_tau_rec_lower_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_open_tmrcd_wrt_tau_rec_lower : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_t_open_t_wrt_t_rec_lower_ftv_tmrcd_open_tmrcd_wrt_t_rec_lower_mutual :
+(forall t1 t2 n1,
+  ftv_t t1 [<=] ftv_t (open_t_wrt_t_rec n1 t2 t1)) /\
+(forall tmrcd1 t1 n1,
+  ftv_tmrcd tmrcd1 [<=] ftv_tmrcd (open_tmrcd_wrt_t_rec n1 t1 tmrcd1)).
+Proof.
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -12466,7 +14224,7 @@ Lemma ftv_t_open_t_wrt_t_rec_lower :
 forall t1 t2 n1,
   ftv_t t1 [<=] ftv_t (open_t_wrt_t_rec n1 t2 t1).
 Proof.
-pose proof ftv_t_open_t_wrt_t_rec_lower_mutual as H; intuition eauto.
+pose proof ftv_t_open_t_wrt_t_rec_lower_ftv_tmrcd_open_tmrcd_wrt_t_rec_lower_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_t_open_t_wrt_t_rec_lower : lngen.
@@ -12475,11 +14233,26 @@ Qed.
 
 (* begin hide *)
 
-Lemma ftv_t_open_t_wrt_tau_rec_lower_mutual :
-(forall t1 tau1 n1,
-  ftv_t t1 [<=] ftv_t (open_t_wrt_tau_rec n1 tau1 t1)).
+Lemma ftv_tmrcd_open_tmrcd_wrt_t_rec_lower :
+forall tmrcd1 t1 n1,
+  ftv_tmrcd tmrcd1 [<=] ftv_tmrcd (open_tmrcd_wrt_t_rec n1 t1 tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+pose proof ftv_t_open_t_wrt_t_rec_lower_ftv_tmrcd_open_tmrcd_wrt_t_rec_lower_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_tmrcd_open_tmrcd_wrt_t_rec_lower : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_t_open_t_wrt_tau_rec_lower_ftv_tmrcd_open_tmrcd_wrt_tau_rec_lower_mutual :
+(forall t1 tau1 n1,
+  ftv_t t1 [<=] ftv_t (open_t_wrt_tau_rec n1 tau1 t1)) /\
+(forall tmrcd1 tau1 n1,
+  ftv_tmrcd tmrcd1 [<=] ftv_tmrcd (open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1)).
+Proof.
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -12491,7 +14264,7 @@ Lemma ftv_t_open_t_wrt_tau_rec_lower :
 forall t1 tau1 n1,
   ftv_t t1 [<=] ftv_t (open_t_wrt_tau_rec n1 tau1 t1).
 Proof.
-pose proof ftv_t_open_t_wrt_tau_rec_lower_mutual as H; intuition eauto.
+pose proof ftv_t_open_t_wrt_tau_rec_lower_ftv_tmrcd_open_tmrcd_wrt_tau_rec_lower_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_t_open_t_wrt_tau_rec_lower : lngen.
@@ -12500,101 +14273,14 @@ Qed.
 
 (* begin hide *)
 
-Lemma fv_v_open_v_wrt_t_rec_lower_mutual :
-(forall v1 t1 n1,
-  fv_v v1 [<=] fv_v (open_v_wrt_t_rec n1 t1 v1)).
+Lemma ftv_tmrcd_open_tmrcd_wrt_tau_rec_lower :
+forall tmrcd1 tau1 n1,
+  ftv_tmrcd tmrcd1 [<=] ftv_tmrcd (open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1).
 Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
+pose proof ftv_t_open_t_wrt_tau_rec_lower_ftv_tmrcd_open_tmrcd_wrt_tau_rec_lower_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma fv_v_open_v_wrt_t_rec_lower :
-forall v1 t1 n1,
-  fv_v v1 [<=] fv_v (open_v_wrt_t_rec n1 t1 v1).
-Proof.
-pose proof fv_v_open_v_wrt_t_rec_lower_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve fv_v_open_v_wrt_t_rec_lower : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma fv_v_open_v_wrt_tau_rec_lower_mutual :
-(forall v1 tau1 n1,
-  fv_v v1 [<=] fv_v (open_v_wrt_tau_rec n1 tau1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma fv_v_open_v_wrt_tau_rec_lower :
-forall v1 tau1 n1,
-  fv_v v1 [<=] fv_v (open_v_wrt_tau_rec n1 tau1 v1).
-Proof.
-pose proof fv_v_open_v_wrt_tau_rec_lower_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve fv_v_open_v_wrt_tau_rec_lower : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma ftv_v_open_v_wrt_t_rec_lower_mutual :
-(forall v1 t1 n1,
-  ftv_v v1 [<=] ftv_v (open_v_wrt_t_rec n1 t1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma ftv_v_open_v_wrt_t_rec_lower :
-forall v1 t1 n1,
-  ftv_v v1 [<=] ftv_v (open_v_wrt_t_rec n1 t1 v1).
-Proof.
-pose proof ftv_v_open_v_wrt_t_rec_lower_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve ftv_v_open_v_wrt_t_rec_lower : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma ftv_v_open_v_wrt_tau_rec_lower_mutual :
-(forall v1 tau1 n1,
-  ftv_v v1 [<=] ftv_v (open_v_wrt_tau_rec n1 tau1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma ftv_v_open_v_wrt_tau_rec_lower :
-forall v1 tau1 n1,
-  ftv_v v1 [<=] ftv_v (open_v_wrt_tau_rec n1 tau1 v1).
-Proof.
-pose proof ftv_v_open_v_wrt_tau_rec_lower_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve ftv_v_open_v_wrt_tau_rec_lower : lngen.
+#[export] Hint Resolve ftv_tmrcd_open_tmrcd_wrt_tau_rec_lower : lngen.
 
 (* end hide *)
 
@@ -12700,6 +14386,106 @@ Qed.
 
 (* begin hide *)
 
+Lemma fv_Krcd_open_Krcd_wrt_t_rec_lower_mutual :
+(forall Krcd1 t1 n1,
+  fv_Krcd Krcd1 [<=] fv_Krcd (open_Krcd_wrt_t_rec n1 t1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma fv_Krcd_open_Krcd_wrt_t_rec_lower :
+forall Krcd1 t1 n1,
+  fv_Krcd Krcd1 [<=] fv_Krcd (open_Krcd_wrt_t_rec n1 t1 Krcd1).
+Proof.
+pose proof fv_Krcd_open_Krcd_wrt_t_rec_lower_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_open_Krcd_wrt_t_rec_lower : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma fv_Krcd_open_Krcd_wrt_tau_rec_lower_mutual :
+(forall Krcd1 tau1 n1,
+  fv_Krcd Krcd1 [<=] fv_Krcd (open_Krcd_wrt_tau_rec n1 tau1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma fv_Krcd_open_Krcd_wrt_tau_rec_lower :
+forall Krcd1 tau1 n1,
+  fv_Krcd Krcd1 [<=] fv_Krcd (open_Krcd_wrt_tau_rec n1 tau1 Krcd1).
+Proof.
+pose proof fv_Krcd_open_Krcd_wrt_tau_rec_lower_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_open_Krcd_wrt_tau_rec_lower : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_Krcd_open_Krcd_wrt_t_rec_lower_mutual :
+(forall Krcd1 t1 n1,
+  ftv_Krcd Krcd1 [<=] ftv_Krcd (open_Krcd_wrt_t_rec n1 t1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_Krcd_open_Krcd_wrt_t_rec_lower :
+forall Krcd1 t1 n1,
+  ftv_Krcd Krcd1 [<=] ftv_Krcd (open_Krcd_wrt_t_rec n1 t1 Krcd1).
+Proof.
+pose proof ftv_Krcd_open_Krcd_wrt_t_rec_lower_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_open_Krcd_wrt_t_rec_lower : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_Krcd_open_Krcd_wrt_tau_rec_lower_mutual :
+(forall Krcd1 tau1 n1,
+  ftv_Krcd Krcd1 [<=] ftv_Krcd (open_Krcd_wrt_tau_rec n1 tau1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_Krcd_open_Krcd_wrt_tau_rec_lower :
+forall Krcd1 tau1 n1,
+  ftv_Krcd Krcd1 [<=] ftv_Krcd (open_Krcd_wrt_tau_rec n1 tau1 Krcd1).
+Proof.
+pose proof ftv_Krcd_open_Krcd_wrt_tau_rec_lower_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_open_Krcd_wrt_tau_rec_lower : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
 Lemma ftv_Tau_open_Tau_wrt_tau_rec_lower_mutual :
 (forall Tau1 tau1 n1,
   ftv_Tau Tau1 [<=] ftv_Tau (open_Tau_wrt_tau_rec n1 tau1 Tau1)).
@@ -12757,6 +14543,15 @@ Qed.
 
 #[export] Hint Resolve ftv_tau_open_tau_wrt_tau_lower : lngen.
 
+Lemma ftv_tyrcd_open_tyrcd_wrt_tau_lower :
+forall tyrcd1 tau1,
+  ftv_tyrcd tyrcd1 [<=] ftv_tyrcd (open_tyrcd_wrt_tau tyrcd1 tau1).
+Proof.
+unfold open_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve ftv_tyrcd_open_tyrcd_wrt_tau_lower : lngen.
+
 Lemma ftv_D_open_D_wrt_tau_lower :
 forall D1 tau1,
   ftv_D D1 [<=] ftv_D (open_D_wrt_tau D1 tau1).
@@ -12802,6 +14597,15 @@ Qed.
 
 #[export] Hint Resolve fv_t_open_t_wrt_t_lower : lngen.
 
+Lemma fv_tmrcd_open_tmrcd_wrt_t_lower :
+forall tmrcd1 t1,
+  fv_tmrcd tmrcd1 [<=] fv_tmrcd (open_tmrcd_wrt_t tmrcd1 t1).
+Proof.
+unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_open_tmrcd_wrt_t_lower : lngen.
+
 Lemma fv_t_open_t_wrt_tau_lower :
 forall t1 tau1,
   fv_t t1 [<=] fv_t (open_t_wrt_tau t1 tau1).
@@ -12810,6 +14614,15 @@ unfold open_t_wrt_tau; default_simp.
 Qed.
 
 #[export] Hint Resolve fv_t_open_t_wrt_tau_lower : lngen.
+
+Lemma fv_tmrcd_open_tmrcd_wrt_tau_lower :
+forall tmrcd1 tau1,
+  fv_tmrcd tmrcd1 [<=] fv_tmrcd (open_tmrcd_wrt_tau tmrcd1 tau1).
+Proof.
+unfold open_tmrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_open_tmrcd_wrt_tau_lower : lngen.
 
 Lemma ftv_t_open_t_wrt_t_lower :
 forall t1 t2,
@@ -12820,6 +14633,15 @@ Qed.
 
 #[export] Hint Resolve ftv_t_open_t_wrt_t_lower : lngen.
 
+Lemma ftv_tmrcd_open_tmrcd_wrt_t_lower :
+forall tmrcd1 t1,
+  ftv_tmrcd tmrcd1 [<=] ftv_tmrcd (open_tmrcd_wrt_t tmrcd1 t1).
+Proof.
+unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve ftv_tmrcd_open_tmrcd_wrt_t_lower : lngen.
+
 Lemma ftv_t_open_t_wrt_tau_lower :
 forall t1 tau1,
   ftv_t t1 [<=] ftv_t (open_t_wrt_tau t1 tau1).
@@ -12829,41 +14651,14 @@ Qed.
 
 #[export] Hint Resolve ftv_t_open_t_wrt_tau_lower : lngen.
 
-Lemma fv_v_open_v_wrt_t_lower :
-forall v1 t1,
-  fv_v v1 [<=] fv_v (open_v_wrt_t v1 t1).
+Lemma ftv_tmrcd_open_tmrcd_wrt_tau_lower :
+forall tmrcd1 tau1,
+  ftv_tmrcd tmrcd1 [<=] ftv_tmrcd (open_tmrcd_wrt_tau tmrcd1 tau1).
 Proof.
-unfold open_v_wrt_t; default_simp.
+unfold open_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve fv_v_open_v_wrt_t_lower : lngen.
-
-Lemma fv_v_open_v_wrt_tau_lower :
-forall v1 tau1,
-  fv_v v1 [<=] fv_v (open_v_wrt_tau v1 tau1).
-Proof.
-unfold open_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve fv_v_open_v_wrt_tau_lower : lngen.
-
-Lemma ftv_v_open_v_wrt_t_lower :
-forall v1 t1,
-  ftv_v v1 [<=] ftv_v (open_v_wrt_t v1 t1).
-Proof.
-unfold open_v_wrt_t; default_simp.
-Qed.
-
-#[export] Hint Resolve ftv_v_open_v_wrt_t_lower : lngen.
-
-Lemma ftv_v_open_v_wrt_tau_lower :
-forall v1 tau1,
-  ftv_v v1 [<=] ftv_v (open_v_wrt_tau v1 tau1).
-Proof.
-unfold open_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve ftv_v_open_v_wrt_tau_lower : lngen.
+#[export] Hint Resolve ftv_tmrcd_open_tmrcd_wrt_tau_lower : lngen.
 
 Lemma fv_K_open_K_wrt_t_lower :
 forall K1 t1,
@@ -12901,6 +14696,42 @@ Qed.
 
 #[export] Hint Resolve ftv_K_open_K_wrt_tau_lower : lngen.
 
+Lemma fv_Krcd_open_Krcd_wrt_t_lower :
+forall Krcd1 t1,
+  fv_Krcd Krcd1 [<=] fv_Krcd (open_Krcd_wrt_t Krcd1 t1).
+Proof.
+unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_open_Krcd_wrt_t_lower : lngen.
+
+Lemma fv_Krcd_open_Krcd_wrt_tau_lower :
+forall Krcd1 tau1,
+  fv_Krcd Krcd1 [<=] fv_Krcd (open_Krcd_wrt_tau Krcd1 tau1).
+Proof.
+unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_open_Krcd_wrt_tau_lower : lngen.
+
+Lemma ftv_Krcd_open_Krcd_wrt_t_lower :
+forall Krcd1 t1,
+  ftv_Krcd Krcd1 [<=] ftv_Krcd (open_Krcd_wrt_t Krcd1 t1).
+Proof.
+unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_open_Krcd_wrt_t_lower : lngen.
+
+Lemma ftv_Krcd_open_Krcd_wrt_tau_lower :
+forall Krcd1 tau1,
+  ftv_Krcd Krcd1 [<=] ftv_Krcd (open_Krcd_wrt_tau Krcd1 tau1).
+Proof.
+unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_open_Krcd_wrt_tau_lower : lngen.
+
 Lemma ftv_Tau_open_Tau_wrt_tau_lower :
 forall Tau1 tau1,
   ftv_Tau Tau1 [<=] ftv_Tau (open_Tau_wrt_tau Tau1 tau1).
@@ -12921,11 +14752,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma ftv_tau_open_tau_wrt_tau_rec_upper_mutual :
+Lemma ftv_tau_open_tau_wrt_tau_rec_upper_ftv_tyrcd_open_tyrcd_wrt_tau_rec_upper_mutual :
 (forall tau1 tau2 n1,
-  ftv_tau (open_tau_wrt_tau_rec n1 tau2 tau1) [<=] ftv_tau tau2 `union` ftv_tau tau1).
+  ftv_tau (open_tau_wrt_tau_rec n1 tau2 tau1) [<=] ftv_tau tau2 `union` ftv_tau tau1) /\
+(forall tyrcd1 tau1 n1,
+  ftv_tyrcd (open_tyrcd_wrt_tau_rec n1 tau1 tyrcd1) [<=] ftv_tau tau1 `union` ftv_tyrcd tyrcd1).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -12937,10 +14770,23 @@ Lemma ftv_tau_open_tau_wrt_tau_rec_upper :
 forall tau1 tau2 n1,
   ftv_tau (open_tau_wrt_tau_rec n1 tau2 tau1) [<=] ftv_tau tau2 `union` ftv_tau tau1.
 Proof.
-pose proof ftv_tau_open_tau_wrt_tau_rec_upper_mutual as H; intuition eauto.
+pose proof ftv_tau_open_tau_wrt_tau_rec_upper_ftv_tyrcd_open_tyrcd_wrt_tau_rec_upper_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_tau_open_tau_wrt_tau_rec_upper : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_tyrcd_open_tyrcd_wrt_tau_rec_upper :
+forall tyrcd1 tau1 n1,
+  ftv_tyrcd (open_tyrcd_wrt_tau_rec n1 tau1 tyrcd1) [<=] ftv_tau tau1 `union` ftv_tyrcd tyrcd1.
+Proof.
+pose proof ftv_tau_open_tau_wrt_tau_rec_upper_ftv_tyrcd_open_tyrcd_wrt_tau_rec_upper_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_tyrcd_open_tyrcd_wrt_tau_rec_upper : lngen.
 
 (* end hide *)
 
@@ -13046,11 +14892,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma fv_t_open_t_wrt_t_rec_upper_mutual :
+Lemma fv_t_open_t_wrt_t_rec_upper_fv_tmrcd_open_tmrcd_wrt_t_rec_upper_mutual :
 (forall t1 t2 n1,
-  fv_t (open_t_wrt_t_rec n1 t2 t1) [<=] fv_t t2 `union` fv_t t1).
+  fv_t (open_t_wrt_t_rec n1 t2 t1) [<=] fv_t t2 `union` fv_t t1) /\
+(forall tmrcd1 t1 n1,
+  fv_tmrcd (open_tmrcd_wrt_t_rec n1 t1 tmrcd1) [<=] fv_t t1 `union` fv_tmrcd tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -13062,7 +14910,7 @@ Lemma fv_t_open_t_wrt_t_rec_upper :
 forall t1 t2 n1,
   fv_t (open_t_wrt_t_rec n1 t2 t1) [<=] fv_t t2 `union` fv_t t1.
 Proof.
-pose proof fv_t_open_t_wrt_t_rec_upper_mutual as H; intuition eauto.
+pose proof fv_t_open_t_wrt_t_rec_upper_fv_tmrcd_open_tmrcd_wrt_t_rec_upper_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve fv_t_open_t_wrt_t_rec_upper : lngen.
@@ -13071,11 +14919,26 @@ Qed.
 
 (* begin hide *)
 
-Lemma fv_t_open_t_wrt_tau_rec_upper_mutual :
-(forall t1 tau1 n1,
-  fv_t (open_t_wrt_tau_rec n1 tau1 t1) [<=] fv_t t1).
+Lemma fv_tmrcd_open_tmrcd_wrt_t_rec_upper :
+forall tmrcd1 t1 n1,
+  fv_tmrcd (open_tmrcd_wrt_t_rec n1 t1 tmrcd1) [<=] fv_t t1 `union` fv_tmrcd tmrcd1.
 Proof.
-apply_mutual_ind t_mutind;
+pose proof fv_t_open_t_wrt_t_rec_upper_fv_tmrcd_open_tmrcd_wrt_t_rec_upper_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_open_tmrcd_wrt_t_rec_upper : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma fv_t_open_t_wrt_tau_rec_upper_fv_tmrcd_open_tmrcd_wrt_tau_rec_upper_mutual :
+(forall t1 tau1 n1,
+  fv_t (open_t_wrt_tau_rec n1 tau1 t1) [<=] fv_t t1) /\
+(forall tmrcd1 tau1 n1,
+  fv_tmrcd (open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1) [<=] fv_tmrcd tmrcd1).
+Proof.
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -13087,7 +14950,7 @@ Lemma fv_t_open_t_wrt_tau_rec_upper :
 forall t1 tau1 n1,
   fv_t (open_t_wrt_tau_rec n1 tau1 t1) [<=] fv_t t1.
 Proof.
-pose proof fv_t_open_t_wrt_tau_rec_upper_mutual as H; intuition eauto.
+pose proof fv_t_open_t_wrt_tau_rec_upper_fv_tmrcd_open_tmrcd_wrt_tau_rec_upper_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve fv_t_open_t_wrt_tau_rec_upper : lngen.
@@ -13096,11 +14959,26 @@ Qed.
 
 (* begin hide *)
 
-Lemma ftv_t_open_t_wrt_t_rec_upper_mutual :
-(forall t1 t2 n1,
-  ftv_t (open_t_wrt_t_rec n1 t2 t1) [<=] ftv_t t2 `union` ftv_t t1).
+Lemma fv_tmrcd_open_tmrcd_wrt_tau_rec_upper :
+forall tmrcd1 tau1 n1,
+  fv_tmrcd (open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1) [<=] fv_tmrcd tmrcd1.
 Proof.
-apply_mutual_ind t_mutind;
+pose proof fv_t_open_t_wrt_tau_rec_upper_fv_tmrcd_open_tmrcd_wrt_tau_rec_upper_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_open_tmrcd_wrt_tau_rec_upper : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_t_open_t_wrt_t_rec_upper_ftv_tmrcd_open_tmrcd_wrt_t_rec_upper_mutual :
+(forall t1 t2 n1,
+  ftv_t (open_t_wrt_t_rec n1 t2 t1) [<=] ftv_t t2 `union` ftv_t t1) /\
+(forall tmrcd1 t1 n1,
+  ftv_tmrcd (open_tmrcd_wrt_t_rec n1 t1 tmrcd1) [<=] ftv_t t1 `union` ftv_tmrcd tmrcd1).
+Proof.
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -13112,7 +14990,7 @@ Lemma ftv_t_open_t_wrt_t_rec_upper :
 forall t1 t2 n1,
   ftv_t (open_t_wrt_t_rec n1 t2 t1) [<=] ftv_t t2 `union` ftv_t t1.
 Proof.
-pose proof ftv_t_open_t_wrt_t_rec_upper_mutual as H; intuition eauto.
+pose proof ftv_t_open_t_wrt_t_rec_upper_ftv_tmrcd_open_tmrcd_wrt_t_rec_upper_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_t_open_t_wrt_t_rec_upper : lngen.
@@ -13121,11 +14999,26 @@ Qed.
 
 (* begin hide *)
 
-Lemma ftv_t_open_t_wrt_tau_rec_upper_mutual :
-(forall t1 tau1 n1,
-  ftv_t (open_t_wrt_tau_rec n1 tau1 t1) [<=] ftv_tau tau1 `union` ftv_t t1).
+Lemma ftv_tmrcd_open_tmrcd_wrt_t_rec_upper :
+forall tmrcd1 t1 n1,
+  ftv_tmrcd (open_tmrcd_wrt_t_rec n1 t1 tmrcd1) [<=] ftv_t t1 `union` ftv_tmrcd tmrcd1.
 Proof.
-apply_mutual_ind t_mutind;
+pose proof ftv_t_open_t_wrt_t_rec_upper_ftv_tmrcd_open_tmrcd_wrt_t_rec_upper_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_tmrcd_open_tmrcd_wrt_t_rec_upper : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_t_open_t_wrt_tau_rec_upper_ftv_tmrcd_open_tmrcd_wrt_tau_rec_upper_mutual :
+(forall t1 tau1 n1,
+  ftv_t (open_t_wrt_tau_rec n1 tau1 t1) [<=] ftv_tau tau1 `union` ftv_t t1) /\
+(forall tmrcd1 tau1 n1,
+  ftv_tmrcd (open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1) [<=] ftv_tau tau1 `union` ftv_tmrcd tmrcd1).
+Proof.
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -13137,7 +15030,7 @@ Lemma ftv_t_open_t_wrt_tau_rec_upper :
 forall t1 tau1 n1,
   ftv_t (open_t_wrt_tau_rec n1 tau1 t1) [<=] ftv_tau tau1 `union` ftv_t t1.
 Proof.
-pose proof ftv_t_open_t_wrt_tau_rec_upper_mutual as H; intuition eauto.
+pose proof ftv_t_open_t_wrt_tau_rec_upper_ftv_tmrcd_open_tmrcd_wrt_tau_rec_upper_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_t_open_t_wrt_tau_rec_upper : lngen.
@@ -13146,101 +15039,14 @@ Qed.
 
 (* begin hide *)
 
-Lemma fv_v_open_v_wrt_t_rec_upper_mutual :
-(forall v1 t1 n1,
-  fv_v (open_v_wrt_t_rec n1 t1 v1) [<=] fv_t t1 `union` fv_v v1).
+Lemma ftv_tmrcd_open_tmrcd_wrt_tau_rec_upper :
+forall tmrcd1 tau1 n1,
+  ftv_tmrcd (open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1) [<=] ftv_tau tau1 `union` ftv_tmrcd tmrcd1.
 Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
+pose proof ftv_t_open_t_wrt_tau_rec_upper_ftv_tmrcd_open_tmrcd_wrt_tau_rec_upper_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma fv_v_open_v_wrt_t_rec_upper :
-forall v1 t1 n1,
-  fv_v (open_v_wrt_t_rec n1 t1 v1) [<=] fv_t t1 `union` fv_v v1.
-Proof.
-pose proof fv_v_open_v_wrt_t_rec_upper_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve fv_v_open_v_wrt_t_rec_upper : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma fv_v_open_v_wrt_tau_rec_upper_mutual :
-(forall v1 tau1 n1,
-  fv_v (open_v_wrt_tau_rec n1 tau1 v1) [<=] fv_v v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma fv_v_open_v_wrt_tau_rec_upper :
-forall v1 tau1 n1,
-  fv_v (open_v_wrt_tau_rec n1 tau1 v1) [<=] fv_v v1.
-Proof.
-pose proof fv_v_open_v_wrt_tau_rec_upper_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve fv_v_open_v_wrt_tau_rec_upper : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma ftv_v_open_v_wrt_t_rec_upper_mutual :
-(forall v1 t1 n1,
-  ftv_v (open_v_wrt_t_rec n1 t1 v1) [<=] ftv_t t1 `union` ftv_v v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma ftv_v_open_v_wrt_t_rec_upper :
-forall v1 t1 n1,
-  ftv_v (open_v_wrt_t_rec n1 t1 v1) [<=] ftv_t t1 `union` ftv_v v1.
-Proof.
-pose proof ftv_v_open_v_wrt_t_rec_upper_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve ftv_v_open_v_wrt_t_rec_upper : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma ftv_v_open_v_wrt_tau_rec_upper_mutual :
-(forall v1 tau1 n1,
-  ftv_v (open_v_wrt_tau_rec n1 tau1 v1) [<=] ftv_tau tau1 `union` ftv_v v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma ftv_v_open_v_wrt_tau_rec_upper :
-forall v1 tau1 n1,
-  ftv_v (open_v_wrt_tau_rec n1 tau1 v1) [<=] ftv_tau tau1 `union` ftv_v v1.
-Proof.
-pose proof ftv_v_open_v_wrt_tau_rec_upper_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve ftv_v_open_v_wrt_tau_rec_upper : lngen.
+#[export] Hint Resolve ftv_tmrcd_open_tmrcd_wrt_tau_rec_upper : lngen.
 
 (* end hide *)
 
@@ -13346,6 +15152,106 @@ Qed.
 
 (* begin hide *)
 
+Lemma fv_Krcd_open_Krcd_wrt_t_rec_upper_mutual :
+(forall Krcd1 t1 n1,
+  fv_Krcd (open_Krcd_wrt_t_rec n1 t1 Krcd1) [<=] fv_t t1 `union` fv_Krcd Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma fv_Krcd_open_Krcd_wrt_t_rec_upper :
+forall Krcd1 t1 n1,
+  fv_Krcd (open_Krcd_wrt_t_rec n1 t1 Krcd1) [<=] fv_t t1 `union` fv_Krcd Krcd1.
+Proof.
+pose proof fv_Krcd_open_Krcd_wrt_t_rec_upper_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_open_Krcd_wrt_t_rec_upper : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma fv_Krcd_open_Krcd_wrt_tau_rec_upper_mutual :
+(forall Krcd1 tau1 n1,
+  fv_Krcd (open_Krcd_wrt_tau_rec n1 tau1 Krcd1) [<=] fv_Krcd Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma fv_Krcd_open_Krcd_wrt_tau_rec_upper :
+forall Krcd1 tau1 n1,
+  fv_Krcd (open_Krcd_wrt_tau_rec n1 tau1 Krcd1) [<=] fv_Krcd Krcd1.
+Proof.
+pose proof fv_Krcd_open_Krcd_wrt_tau_rec_upper_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_open_Krcd_wrt_tau_rec_upper : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_Krcd_open_Krcd_wrt_t_rec_upper_mutual :
+(forall Krcd1 t1 n1,
+  ftv_Krcd (open_Krcd_wrt_t_rec n1 t1 Krcd1) [<=] ftv_t t1 `union` ftv_Krcd Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_Krcd_open_Krcd_wrt_t_rec_upper :
+forall Krcd1 t1 n1,
+  ftv_Krcd (open_Krcd_wrt_t_rec n1 t1 Krcd1) [<=] ftv_t t1 `union` ftv_Krcd Krcd1.
+Proof.
+pose proof ftv_Krcd_open_Krcd_wrt_t_rec_upper_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_open_Krcd_wrt_t_rec_upper : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_Krcd_open_Krcd_wrt_tau_rec_upper_mutual :
+(forall Krcd1 tau1 n1,
+  ftv_Krcd (open_Krcd_wrt_tau_rec n1 tau1 Krcd1) [<=] ftv_tau tau1 `union` ftv_Krcd Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma ftv_Krcd_open_Krcd_wrt_tau_rec_upper :
+forall Krcd1 tau1 n1,
+  ftv_Krcd (open_Krcd_wrt_tau_rec n1 tau1 Krcd1) [<=] ftv_tau tau1 `union` ftv_Krcd Krcd1.
+Proof.
+pose proof ftv_Krcd_open_Krcd_wrt_tau_rec_upper_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_open_Krcd_wrt_tau_rec_upper : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
 Lemma ftv_Tau_open_Tau_wrt_tau_rec_upper_mutual :
 (forall Tau1 tau1 n1,
   ftv_Tau (open_Tau_wrt_tau_rec n1 tau1 Tau1) [<=] ftv_tau tau1 `union` ftv_Tau Tau1).
@@ -13403,6 +15309,15 @@ Qed.
 
 #[export] Hint Resolve ftv_tau_open_tau_wrt_tau_upper : lngen.
 
+Lemma ftv_tyrcd_open_tyrcd_wrt_tau_upper :
+forall tyrcd1 tau1,
+  ftv_tyrcd (open_tyrcd_wrt_tau tyrcd1 tau1) [<=] ftv_tau tau1 `union` ftv_tyrcd tyrcd1.
+Proof.
+unfold open_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve ftv_tyrcd_open_tyrcd_wrt_tau_upper : lngen.
+
 Lemma ftv_D_open_D_wrt_tau_upper :
 forall D1 tau1,
   ftv_D (open_D_wrt_tau D1 tau1) [<=] ftv_tau tau1 `union` ftv_D D1.
@@ -13448,6 +15363,15 @@ Qed.
 
 #[export] Hint Resolve fv_t_open_t_wrt_t_upper : lngen.
 
+Lemma fv_tmrcd_open_tmrcd_wrt_t_upper :
+forall tmrcd1 t1,
+  fv_tmrcd (open_tmrcd_wrt_t tmrcd1 t1) [<=] fv_t t1 `union` fv_tmrcd tmrcd1.
+Proof.
+unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_open_tmrcd_wrt_t_upper : lngen.
+
 Lemma fv_t_open_t_wrt_tau_upper :
 forall t1 tau1,
   fv_t (open_t_wrt_tau t1 tau1) [<=] fv_t t1.
@@ -13456,6 +15380,15 @@ unfold open_t_wrt_tau; default_simp.
 Qed.
 
 #[export] Hint Resolve fv_t_open_t_wrt_tau_upper : lngen.
+
+Lemma fv_tmrcd_open_tmrcd_wrt_tau_upper :
+forall tmrcd1 tau1,
+  fv_tmrcd (open_tmrcd_wrt_tau tmrcd1 tau1) [<=] fv_tmrcd tmrcd1.
+Proof.
+unfold open_tmrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_open_tmrcd_wrt_tau_upper : lngen.
 
 Lemma ftv_t_open_t_wrt_t_upper :
 forall t1 t2,
@@ -13466,6 +15399,15 @@ Qed.
 
 #[export] Hint Resolve ftv_t_open_t_wrt_t_upper : lngen.
 
+Lemma ftv_tmrcd_open_tmrcd_wrt_t_upper :
+forall tmrcd1 t1,
+  ftv_tmrcd (open_tmrcd_wrt_t tmrcd1 t1) [<=] ftv_t t1 `union` ftv_tmrcd tmrcd1.
+Proof.
+unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve ftv_tmrcd_open_tmrcd_wrt_t_upper : lngen.
+
 Lemma ftv_t_open_t_wrt_tau_upper :
 forall t1 tau1,
   ftv_t (open_t_wrt_tau t1 tau1) [<=] ftv_tau tau1 `union` ftv_t t1.
@@ -13475,41 +15417,14 @@ Qed.
 
 #[export] Hint Resolve ftv_t_open_t_wrt_tau_upper : lngen.
 
-Lemma fv_v_open_v_wrt_t_upper :
-forall v1 t1,
-  fv_v (open_v_wrt_t v1 t1) [<=] fv_t t1 `union` fv_v v1.
+Lemma ftv_tmrcd_open_tmrcd_wrt_tau_upper :
+forall tmrcd1 tau1,
+  ftv_tmrcd (open_tmrcd_wrt_tau tmrcd1 tau1) [<=] ftv_tau tau1 `union` ftv_tmrcd tmrcd1.
 Proof.
-unfold open_v_wrt_t; default_simp.
+unfold open_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve fv_v_open_v_wrt_t_upper : lngen.
-
-Lemma fv_v_open_v_wrt_tau_upper :
-forall v1 tau1,
-  fv_v (open_v_wrt_tau v1 tau1) [<=] fv_v v1.
-Proof.
-unfold open_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve fv_v_open_v_wrt_tau_upper : lngen.
-
-Lemma ftv_v_open_v_wrt_t_upper :
-forall v1 t1,
-  ftv_v (open_v_wrt_t v1 t1) [<=] ftv_t t1 `union` ftv_v v1.
-Proof.
-unfold open_v_wrt_t; default_simp.
-Qed.
-
-#[export] Hint Resolve ftv_v_open_v_wrt_t_upper : lngen.
-
-Lemma ftv_v_open_v_wrt_tau_upper :
-forall v1 tau1,
-  ftv_v (open_v_wrt_tau v1 tau1) [<=] ftv_tau tau1 `union` ftv_v v1.
-Proof.
-unfold open_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve ftv_v_open_v_wrt_tau_upper : lngen.
+#[export] Hint Resolve ftv_tmrcd_open_tmrcd_wrt_tau_upper : lngen.
 
 Lemma fv_K_open_K_wrt_t_upper :
 forall K1 t1,
@@ -13547,6 +15462,42 @@ Qed.
 
 #[export] Hint Resolve ftv_K_open_K_wrt_tau_upper : lngen.
 
+Lemma fv_Krcd_open_Krcd_wrt_t_upper :
+forall Krcd1 t1,
+  fv_Krcd (open_Krcd_wrt_t Krcd1 t1) [<=] fv_t t1 `union` fv_Krcd Krcd1.
+Proof.
+unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_open_Krcd_wrt_t_upper : lngen.
+
+Lemma fv_Krcd_open_Krcd_wrt_tau_upper :
+forall Krcd1 tau1,
+  fv_Krcd (open_Krcd_wrt_tau Krcd1 tau1) [<=] fv_Krcd Krcd1.
+Proof.
+unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_open_Krcd_wrt_tau_upper : lngen.
+
+Lemma ftv_Krcd_open_Krcd_wrt_t_upper :
+forall Krcd1 t1,
+  ftv_Krcd (open_Krcd_wrt_t Krcd1 t1) [<=] ftv_t t1 `union` ftv_Krcd Krcd1.
+Proof.
+unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_open_Krcd_wrt_t_upper : lngen.
+
+Lemma ftv_Krcd_open_Krcd_wrt_tau_upper :
+forall Krcd1 tau1,
+  ftv_Krcd (open_Krcd_wrt_tau Krcd1 tau1) [<=] ftv_tau tau1 `union` ftv_Krcd Krcd1.
+Proof.
+unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_open_Krcd_wrt_tau_upper : lngen.
+
 Lemma ftv_Tau_open_Tau_wrt_tau_upper :
 forall Tau1 tau1,
   ftv_Tau (open_Tau_wrt_tau Tau1 tau1) [<=] ftv_tau tau1 `union` ftv_Tau Tau1.
@@ -13567,12 +15518,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma ftv_tau_tysubst_tau_fresh_mutual :
+Lemma ftv_tau_tysubst_tau_fresh_ftv_tyrcd_tysubst_tyrcd_fresh_mutual :
 (forall tau1 tau2 alpha1,
   alpha1 `notin` ftv_tau tau1 ->
-  ftv_tau (tysubst_tau tau2 alpha1 tau1) [=] ftv_tau tau1).
+  ftv_tau (tysubst_tau tau2 alpha1 tau1) [=] ftv_tau tau1) /\
+(forall tyrcd1 tau1 alpha1,
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  ftv_tyrcd (tysubst_tyrcd tau1 alpha1 tyrcd1) [=] ftv_tyrcd tyrcd1).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -13583,11 +15537,22 @@ forall tau1 tau2 alpha1,
   alpha1 `notin` ftv_tau tau1 ->
   ftv_tau (tysubst_tau tau2 alpha1 tau1) [=] ftv_tau tau1.
 Proof.
-pose proof ftv_tau_tysubst_tau_fresh_mutual as H; intuition eauto.
+pose proof ftv_tau_tysubst_tau_fresh_ftv_tyrcd_tysubst_tyrcd_fresh_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_tau_tysubst_tau_fresh : lngen.
 #[export] Hint Rewrite ftv_tau_tysubst_tau_fresh using solve [auto] : lngen.
+
+Lemma ftv_tyrcd_tysubst_tyrcd_fresh :
+forall tyrcd1 tau1 alpha1,
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  ftv_tyrcd (tysubst_tyrcd tau1 alpha1 tyrcd1) [=] ftv_tyrcd tyrcd1.
+Proof.
+pose proof ftv_tau_tysubst_tau_fresh_ftv_tyrcd_tysubst_tyrcd_fresh_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_tyrcd_tysubst_tyrcd_fresh : lngen.
+#[export] Hint Rewrite ftv_tyrcd_tysubst_tyrcd_fresh using solve [auto] : lngen.
 
 (* begin hide *)
 
@@ -13687,12 +15652,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma fv_t_tsubst_t_fresh_mutual :
+Lemma fv_t_tsubst_t_fresh_fv_tmrcd_tsubst_tmrcd_fresh_mutual :
 (forall t1 t2 x1,
   x1 `notin` fv_t t1 ->
-  fv_t (tsubst_t t2 x1 t1) [=] fv_t t1).
+  fv_t (tsubst_t t2 x1 t1) [=] fv_t t1) /\
+(forall tmrcd1 t1 x1,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  fv_tmrcd (tsubst_tmrcd t1 x1 tmrcd1) [=] fv_tmrcd tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -13703,19 +15671,32 @@ forall t1 t2 x1,
   x1 `notin` fv_t t1 ->
   fv_t (tsubst_t t2 x1 t1) [=] fv_t t1.
 Proof.
-pose proof fv_t_tsubst_t_fresh_mutual as H; intuition eauto.
+pose proof fv_t_tsubst_t_fresh_fv_tmrcd_tsubst_tmrcd_fresh_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve fv_t_tsubst_t_fresh : lngen.
 #[export] Hint Rewrite fv_t_tsubst_t_fresh using solve [auto] : lngen.
 
+Lemma fv_tmrcd_tsubst_tmrcd_fresh :
+forall tmrcd1 t1 x1,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  fv_tmrcd (tsubst_tmrcd t1 x1 tmrcd1) [=] fv_tmrcd tmrcd1.
+Proof.
+pose proof fv_t_tsubst_t_fresh_fv_tmrcd_tsubst_tmrcd_fresh_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_tsubst_tmrcd_fresh : lngen.
+#[export] Hint Rewrite fv_tmrcd_tsubst_tmrcd_fresh using solve [auto] : lngen.
+
 (* begin hide *)
 
-Lemma ftv_t_tsubst_t_fresh_mutual :
+Lemma ftv_t_tsubst_t_fresh_ftv_tmrcd_tsubst_tmrcd_fresh_mutual :
 (forall t1 tau1 alpha1,
-  fv_t (tysubst_t tau1 alpha1 t1) [=] fv_t t1).
+  fv_t (tysubst_t tau1 alpha1 t1) [=] fv_t t1) /\
+(forall tmrcd1 tau1 alpha1,
+  fv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1) [=] fv_tmrcd tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -13725,20 +15706,33 @@ Lemma ftv_t_tsubst_t_fresh :
 forall t1 tau1 alpha1,
   fv_t (tysubst_t tau1 alpha1 t1) [=] fv_t t1.
 Proof.
-pose proof ftv_t_tsubst_t_fresh_mutual as H; intuition eauto.
+pose proof ftv_t_tsubst_t_fresh_ftv_tmrcd_tsubst_tmrcd_fresh_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_t_tsubst_t_fresh : lngen.
 #[export] Hint Rewrite ftv_t_tsubst_t_fresh using solve [auto] : lngen.
 
+Lemma ftv_tmrcd_tsubst_tmrcd_fresh :
+forall tmrcd1 tau1 alpha1,
+  fv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1) [=] fv_tmrcd tmrcd1.
+Proof.
+pose proof ftv_t_tsubst_t_fresh_ftv_tmrcd_tsubst_tmrcd_fresh_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_tmrcd_tsubst_tmrcd_fresh : lngen.
+#[export] Hint Rewrite ftv_tmrcd_tsubst_tmrcd_fresh using solve [auto] : lngen.
+
 (* begin hide *)
 
-Lemma ftv_t_tysubst_t_fresh_mutual :
+Lemma ftv_t_tysubst_t_fresh_ftv_tmrcd_tysubst_tmrcd_fresh_mutual :
 (forall t1 tau1 alpha1,
   alpha1 `notin` ftv_t t1 ->
-  ftv_t (tysubst_t tau1 alpha1 t1) [=] ftv_t t1).
+  ftv_t (tysubst_t tau1 alpha1 t1) [=] ftv_t t1) /\
+(forall tmrcd1 tau1 alpha1,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  ftv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1) [=] ftv_tmrcd tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -13749,81 +15743,22 @@ forall t1 tau1 alpha1,
   alpha1 `notin` ftv_t t1 ->
   ftv_t (tysubst_t tau1 alpha1 t1) [=] ftv_t t1.
 Proof.
-pose proof ftv_t_tysubst_t_fresh_mutual as H; intuition eauto.
+pose proof ftv_t_tysubst_t_fresh_ftv_tmrcd_tysubst_tmrcd_fresh_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_t_tysubst_t_fresh : lngen.
 #[export] Hint Rewrite ftv_t_tysubst_t_fresh using solve [auto] : lngen.
 
-(* begin hide *)
-
-Lemma fv_v_tsubst_v_fresh_mutual :
-(forall v1 t1 x1,
-  x1 `notin` fv_v v1 ->
-  fv_v (tsubst_v t1 x1 v1) [=] fv_v v1).
+Lemma ftv_tmrcd_tysubst_tmrcd_fresh :
+forall tmrcd1 tau1 alpha1,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  ftv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1) [=] ftv_tmrcd tmrcd1.
 Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
+pose proof ftv_t_tysubst_t_fresh_ftv_tmrcd_tysubst_tmrcd_fresh_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-Lemma fv_v_tsubst_v_fresh :
-forall v1 t1 x1,
-  x1 `notin` fv_v v1 ->
-  fv_v (tsubst_v t1 x1 v1) [=] fv_v v1.
-Proof.
-pose proof fv_v_tsubst_v_fresh_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve fv_v_tsubst_v_fresh : lngen.
-#[export] Hint Rewrite fv_v_tsubst_v_fresh using solve [auto] : lngen.
-
-(* begin hide *)
-
-Lemma ftv_v_tsubst_v_fresh_mutual :
-(forall v1 tau1 alpha1,
-  fv_v (tysubst_v tau1 alpha1 v1) [=] fv_v v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-Lemma ftv_v_tsubst_v_fresh :
-forall v1 tau1 alpha1,
-  fv_v (tysubst_v tau1 alpha1 v1) [=] fv_v v1.
-Proof.
-pose proof ftv_v_tsubst_v_fresh_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve ftv_v_tsubst_v_fresh : lngen.
-#[export] Hint Rewrite ftv_v_tsubst_v_fresh using solve [auto] : lngen.
-
-(* begin hide *)
-
-Lemma ftv_v_tysubst_v_fresh_mutual :
-(forall v1 tau1 alpha1,
-  alpha1 `notin` ftv_v v1 ->
-  ftv_v (tysubst_v tau1 alpha1 v1) [=] ftv_v v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-Lemma ftv_v_tysubst_v_fresh :
-forall v1 tau1 alpha1,
-  alpha1 `notin` ftv_v v1 ->
-  ftv_v (tysubst_v tau1 alpha1 v1) [=] ftv_v v1.
-Proof.
-pose proof ftv_v_tysubst_v_fresh_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve ftv_v_tysubst_v_fresh : lngen.
-#[export] Hint Rewrite ftv_v_tysubst_v_fresh using solve [auto] : lngen.
+#[export] Hint Resolve ftv_tmrcd_tysubst_tmrcd_fresh : lngen.
+#[export] Hint Rewrite ftv_tmrcd_tysubst_tmrcd_fresh using solve [auto] : lngen.
 
 (* begin hide *)
 
@@ -13897,6 +15832,76 @@ Qed.
 
 (* begin hide *)
 
+Lemma fv_Krcd_tsubst_Krcd_fresh_mutual :
+(forall Krcd1 t1 x1,
+  x1 `notin` fv_Krcd Krcd1 ->
+  fv_Krcd (tsubst_Krcd t1 x1 Krcd1) [=] fv_Krcd Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+Lemma fv_Krcd_tsubst_Krcd_fresh :
+forall Krcd1 t1 x1,
+  x1 `notin` fv_Krcd Krcd1 ->
+  fv_Krcd (tsubst_Krcd t1 x1 Krcd1) [=] fv_Krcd Krcd1.
+Proof.
+pose proof fv_Krcd_tsubst_Krcd_fresh_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_tsubst_Krcd_fresh : lngen.
+#[export] Hint Rewrite fv_Krcd_tsubst_Krcd_fresh using solve [auto] : lngen.
+
+(* begin hide *)
+
+Lemma ftv_Krcd_tsubst_Krcd_fresh_mutual :
+(forall Krcd1 tau1 alpha1,
+  fv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1) [=] fv_Krcd Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+Lemma ftv_Krcd_tsubst_Krcd_fresh :
+forall Krcd1 tau1 alpha1,
+  fv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1) [=] fv_Krcd Krcd1.
+Proof.
+pose proof ftv_Krcd_tsubst_Krcd_fresh_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_tsubst_Krcd_fresh : lngen.
+#[export] Hint Rewrite ftv_Krcd_tsubst_Krcd_fresh using solve [auto] : lngen.
+
+(* begin hide *)
+
+Lemma ftv_Krcd_tysubst_Krcd_fresh_mutual :
+(forall Krcd1 tau1 alpha1,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  ftv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1) [=] ftv_Krcd Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+Lemma ftv_Krcd_tysubst_Krcd_fresh :
+forall Krcd1 tau1 alpha1,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  ftv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1) [=] ftv_Krcd Krcd1.
+Proof.
+pose proof ftv_Krcd_tysubst_Krcd_fresh_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_tysubst_Krcd_fresh : lngen.
+#[export] Hint Rewrite ftv_Krcd_tysubst_Krcd_fresh using solve [auto] : lngen.
+
+(* begin hide *)
+
 Lemma ftv_Tau_tysubst_Tau_fresh_mutual :
 (forall Tau1 tau1 alpha1,
   alpha1 `notin` ftv_Tau Tau1 ->
@@ -13945,11 +15950,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma ftv_tau_tysubst_tau_lower_mutual :
+Lemma ftv_tau_tysubst_tau_lower_ftv_tyrcd_tysubst_tyrcd_lower_mutual :
 (forall tau1 tau2 alpha1,
-  remove alpha1 (ftv_tau tau1) [<=] ftv_tau (tysubst_tau tau2 alpha1 tau1)).
+  remove alpha1 (ftv_tau tau1) [<=] ftv_tau (tysubst_tau tau2 alpha1 tau1)) /\
+(forall tyrcd1 tau1 alpha1,
+  remove alpha1 (ftv_tyrcd tyrcd1) [<=] ftv_tyrcd (tysubst_tyrcd tau1 alpha1 tyrcd1)).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -13959,10 +15966,19 @@ Lemma ftv_tau_tysubst_tau_lower :
 forall tau1 tau2 alpha1,
   remove alpha1 (ftv_tau tau1) [<=] ftv_tau (tysubst_tau tau2 alpha1 tau1).
 Proof.
-pose proof ftv_tau_tysubst_tau_lower_mutual as H; intuition eauto.
+pose proof ftv_tau_tysubst_tau_lower_ftv_tyrcd_tysubst_tyrcd_lower_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_tau_tysubst_tau_lower : lngen.
+
+Lemma ftv_tyrcd_tysubst_tyrcd_lower :
+forall tyrcd1 tau1 alpha1,
+  remove alpha1 (ftv_tyrcd tyrcd1) [<=] ftv_tyrcd (tysubst_tyrcd tau1 alpha1 tyrcd1).
+Proof.
+pose proof ftv_tau_tysubst_tau_lower_ftv_tyrcd_tysubst_tyrcd_lower_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_tyrcd_tysubst_tyrcd_lower : lngen.
 
 (* begin hide *)
 
@@ -14050,11 +16066,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma fv_t_tsubst_t_lower_mutual :
+Lemma fv_t_tsubst_t_lower_fv_tmrcd_tsubst_tmrcd_lower_mutual :
 (forall t1 t2 x1,
-  remove x1 (fv_t t1) [<=] fv_t (tsubst_t t2 x1 t1)).
+  remove x1 (fv_t t1) [<=] fv_t (tsubst_t t2 x1 t1)) /\
+(forall tmrcd1 t1 x1,
+  remove x1 (fv_tmrcd tmrcd1) [<=] fv_tmrcd (tsubst_tmrcd t1 x1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -14064,18 +16082,29 @@ Lemma fv_t_tsubst_t_lower :
 forall t1 t2 x1,
   remove x1 (fv_t t1) [<=] fv_t (tsubst_t t2 x1 t1).
 Proof.
-pose proof fv_t_tsubst_t_lower_mutual as H; intuition eauto.
+pose proof fv_t_tsubst_t_lower_fv_tmrcd_tsubst_tmrcd_lower_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve fv_t_tsubst_t_lower : lngen.
 
+Lemma fv_tmrcd_tsubst_tmrcd_lower :
+forall tmrcd1 t1 x1,
+  remove x1 (fv_tmrcd tmrcd1) [<=] fv_tmrcd (tsubst_tmrcd t1 x1 tmrcd1).
+Proof.
+pose proof fv_t_tsubst_t_lower_fv_tmrcd_tsubst_tmrcd_lower_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_tsubst_tmrcd_lower : lngen.
+
 (* begin hide *)
 
-Lemma fv_t_tysubst_t_lower_mutual :
+Lemma fv_t_tysubst_t_lower_fv_tmrcd_tysubst_tmrcd_lower_mutual :
 (forall t1 tau1 alpha1,
-  fv_t t1 [<=] fv_t (tysubst_t tau1 alpha1 t1)).
+  fv_t t1 [<=] fv_t (tysubst_t tau1 alpha1 t1)) /\
+(forall tmrcd1 tau1 alpha1,
+  fv_tmrcd tmrcd1 [<=] fv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -14085,18 +16114,29 @@ Lemma fv_t_tysubst_t_lower :
 forall t1 tau1 alpha1,
   fv_t t1 [<=] fv_t (tysubst_t tau1 alpha1 t1).
 Proof.
-pose proof fv_t_tysubst_t_lower_mutual as H; intuition eauto.
+pose proof fv_t_tysubst_t_lower_fv_tmrcd_tysubst_tmrcd_lower_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve fv_t_tysubst_t_lower : lngen.
 
+Lemma fv_tmrcd_tysubst_tmrcd_lower :
+forall tmrcd1 tau1 alpha1,
+  fv_tmrcd tmrcd1 [<=] fv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1).
+Proof.
+pose proof fv_t_tysubst_t_lower_fv_tmrcd_tysubst_tmrcd_lower_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_tysubst_tmrcd_lower : lngen.
+
 (* begin hide *)
 
-Lemma ftv_t_tsubst_t_lower_mutual :
+Lemma ftv_t_tsubst_t_lower_ftv_tmrcd_tsubst_tmrcd_lower_mutual :
 (forall t1 t2 x1,
-  ftv_t t1 [<=] ftv_t (tsubst_t t2 x1 t1)).
+  ftv_t t1 [<=] ftv_t (tsubst_t t2 x1 t1)) /\
+(forall tmrcd1 t1 x1,
+  ftv_tmrcd tmrcd1 [<=] ftv_tmrcd (tsubst_tmrcd t1 x1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -14106,18 +16146,29 @@ Lemma ftv_t_tsubst_t_lower :
 forall t1 t2 x1,
   ftv_t t1 [<=] ftv_t (tsubst_t t2 x1 t1).
 Proof.
-pose proof ftv_t_tsubst_t_lower_mutual as H; intuition eauto.
+pose proof ftv_t_tsubst_t_lower_ftv_tmrcd_tsubst_tmrcd_lower_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_t_tsubst_t_lower : lngen.
 
+Lemma ftv_tmrcd_tsubst_tmrcd_lower :
+forall tmrcd1 t1 x1,
+  ftv_tmrcd tmrcd1 [<=] ftv_tmrcd (tsubst_tmrcd t1 x1 tmrcd1).
+Proof.
+pose proof ftv_t_tsubst_t_lower_ftv_tmrcd_tsubst_tmrcd_lower_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_tmrcd_tsubst_tmrcd_lower : lngen.
+
 (* begin hide *)
 
-Lemma ftv_t_tysubst_t_lower_mutual :
+Lemma ftv_t_tysubst_t_lower_ftv_tmrcd_tysubst_tmrcd_lower_mutual :
 (forall t1 tau1 alpha1,
-  remove alpha1 (ftv_t t1) [<=] ftv_t (tysubst_t tau1 alpha1 t1)).
+  remove alpha1 (ftv_t t1) [<=] ftv_t (tysubst_t tau1 alpha1 t1)) /\
+(forall tmrcd1 tau1 alpha1,
+  remove alpha1 (ftv_tmrcd tmrcd1) [<=] ftv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -14127,94 +16178,19 @@ Lemma ftv_t_tysubst_t_lower :
 forall t1 tau1 alpha1,
   remove alpha1 (ftv_t t1) [<=] ftv_t (tysubst_t tau1 alpha1 t1).
 Proof.
-pose proof ftv_t_tysubst_t_lower_mutual as H; intuition eauto.
+pose proof ftv_t_tysubst_t_lower_ftv_tmrcd_tysubst_tmrcd_lower_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_t_tysubst_t_lower : lngen.
 
-(* begin hide *)
-
-Lemma fv_v_tsubst_v_lower_mutual :
-(forall v1 t1 x1,
-  remove x1 (fv_v v1) [<=] fv_v (tsubst_v t1 x1 v1)).
+Lemma ftv_tmrcd_tysubst_tmrcd_lower :
+forall tmrcd1 tau1 alpha1,
+  remove alpha1 (ftv_tmrcd tmrcd1) [<=] ftv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1).
 Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
+pose proof ftv_t_tysubst_t_lower_ftv_tmrcd_tysubst_tmrcd_lower_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-Lemma fv_v_tsubst_v_lower :
-forall v1 t1 x1,
-  remove x1 (fv_v v1) [<=] fv_v (tsubst_v t1 x1 v1).
-Proof.
-pose proof fv_v_tsubst_v_lower_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve fv_v_tsubst_v_lower : lngen.
-
-(* begin hide *)
-
-Lemma fv_v_tysubst_v_lower_mutual :
-(forall v1 tau1 alpha1,
-  fv_v v1 [<=] fv_v (tysubst_v tau1 alpha1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-Lemma fv_v_tysubst_v_lower :
-forall v1 tau1 alpha1,
-  fv_v v1 [<=] fv_v (tysubst_v tau1 alpha1 v1).
-Proof.
-pose proof fv_v_tysubst_v_lower_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve fv_v_tysubst_v_lower : lngen.
-
-(* begin hide *)
-
-Lemma ftv_v_tsubst_v_lower_mutual :
-(forall v1 t1 x1,
-  ftv_v v1 [<=] ftv_v (tsubst_v t1 x1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-Lemma ftv_v_tsubst_v_lower :
-forall v1 t1 x1,
-  ftv_v v1 [<=] ftv_v (tsubst_v t1 x1 v1).
-Proof.
-pose proof ftv_v_tsubst_v_lower_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve ftv_v_tsubst_v_lower : lngen.
-
-(* begin hide *)
-
-Lemma ftv_v_tysubst_v_lower_mutual :
-(forall v1 tau1 alpha1,
-  remove alpha1 (ftv_v v1) [<=] ftv_v (tysubst_v tau1 alpha1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-Lemma ftv_v_tysubst_v_lower :
-forall v1 tau1 alpha1,
-  remove alpha1 (ftv_v v1) [<=] ftv_v (tysubst_v tau1 alpha1 v1).
-Proof.
-pose proof ftv_v_tysubst_v_lower_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve ftv_v_tysubst_v_lower : lngen.
+#[export] Hint Resolve ftv_tmrcd_tysubst_tmrcd_lower : lngen.
 
 (* begin hide *)
 
@@ -14302,6 +16278,90 @@ Qed.
 
 (* begin hide *)
 
+Lemma fv_Krcd_tsubst_Krcd_lower_mutual :
+(forall Krcd1 t1 x1,
+  remove x1 (fv_Krcd Krcd1) [<=] fv_Krcd (tsubst_Krcd t1 x1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+Lemma fv_Krcd_tsubst_Krcd_lower :
+forall Krcd1 t1 x1,
+  remove x1 (fv_Krcd Krcd1) [<=] fv_Krcd (tsubst_Krcd t1 x1 Krcd1).
+Proof.
+pose proof fv_Krcd_tsubst_Krcd_lower_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_tsubst_Krcd_lower : lngen.
+
+(* begin hide *)
+
+Lemma fv_Krcd_tysubst_Krcd_lower_mutual :
+(forall Krcd1 tau1 alpha1,
+  fv_Krcd Krcd1 [<=] fv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+Lemma fv_Krcd_tysubst_Krcd_lower :
+forall Krcd1 tau1 alpha1,
+  fv_Krcd Krcd1 [<=] fv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1).
+Proof.
+pose proof fv_Krcd_tysubst_Krcd_lower_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_tysubst_Krcd_lower : lngen.
+
+(* begin hide *)
+
+Lemma ftv_Krcd_tsubst_Krcd_lower_mutual :
+(forall Krcd1 t1 x1,
+  ftv_Krcd Krcd1 [<=] ftv_Krcd (tsubst_Krcd t1 x1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+Lemma ftv_Krcd_tsubst_Krcd_lower :
+forall Krcd1 t1 x1,
+  ftv_Krcd Krcd1 [<=] ftv_Krcd (tsubst_Krcd t1 x1 Krcd1).
+Proof.
+pose proof ftv_Krcd_tsubst_Krcd_lower_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_tsubst_Krcd_lower : lngen.
+
+(* begin hide *)
+
+Lemma ftv_Krcd_tysubst_Krcd_lower_mutual :
+(forall Krcd1 tau1 alpha1,
+  remove alpha1 (ftv_Krcd Krcd1) [<=] ftv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+Lemma ftv_Krcd_tysubst_Krcd_lower :
+forall Krcd1 tau1 alpha1,
+  remove alpha1 (ftv_Krcd Krcd1) [<=] ftv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1).
+Proof.
+pose proof ftv_Krcd_tysubst_Krcd_lower_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_tysubst_Krcd_lower : lngen.
+
+(* begin hide *)
+
 Lemma ftv_Tau_tysubst_Tau_lower_mutual :
 (forall Tau1 tau1 alpha1,
   remove alpha1 (ftv_Tau Tau1) [<=] ftv_Tau (tysubst_Tau tau1 alpha1 Tau1)).
@@ -14344,13 +16404,17 @@ Qed.
 
 (* begin hide *)
 
-Lemma ftv_tau_tysubst_tau_notin_mutual :
+Lemma ftv_tau_tysubst_tau_notin_ftv_tyrcd_tysubst_tyrcd_notin_mutual :
 (forall tau1 tau2 alpha1 alpha2,
   alpha2 `notin` ftv_tau tau1 ->
   alpha2 `notin` ftv_tau tau2 ->
-  alpha2 `notin` ftv_tau (tysubst_tau tau2 alpha1 tau1)).
+  alpha2 `notin` ftv_tau (tysubst_tau tau2 alpha1 tau1)) /\
+(forall tyrcd1 tau1 alpha1 alpha2,
+  alpha2 `notin` ftv_tyrcd tyrcd1 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 `notin` ftv_tyrcd (tysubst_tyrcd tau1 alpha1 tyrcd1)).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -14362,10 +16426,21 @@ forall tau1 tau2 alpha1 alpha2,
   alpha2 `notin` ftv_tau tau2 ->
   alpha2 `notin` ftv_tau (tysubst_tau tau2 alpha1 tau1).
 Proof.
-pose proof ftv_tau_tysubst_tau_notin_mutual as H; intuition eauto.
+pose proof ftv_tau_tysubst_tau_notin_ftv_tyrcd_tysubst_tyrcd_notin_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_tau_tysubst_tau_notin : lngen.
+
+Lemma ftv_tyrcd_tysubst_tyrcd_notin :
+forall tyrcd1 tau1 alpha1 alpha2,
+  alpha2 `notin` ftv_tyrcd tyrcd1 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 `notin` ftv_tyrcd (tysubst_tyrcd tau1 alpha1 tyrcd1).
+Proof.
+pose proof ftv_tau_tysubst_tau_notin_ftv_tyrcd_tysubst_tyrcd_notin_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_tyrcd_tysubst_tyrcd_notin : lngen.
 
 (* begin hide *)
 
@@ -14469,13 +16544,17 @@ Qed.
 
 (* begin hide *)
 
-Lemma fv_t_tsubst_t_notin_mutual :
+Lemma fv_t_tsubst_t_notin_fv_tmrcd_tsubst_tmrcd_notin_mutual :
 (forall t1 t2 x1 x2,
   x2 `notin` fv_t t1 ->
   x2 `notin` fv_t t2 ->
-  x2 `notin` fv_t (tsubst_t t2 x1 t1)).
+  x2 `notin` fv_t (tsubst_t t2 x1 t1)) /\
+(forall tmrcd1 t1 x1 x2,
+  x2 `notin` fv_tmrcd tmrcd1 ->
+  x2 `notin` fv_t t1 ->
+  x2 `notin` fv_tmrcd (tsubst_tmrcd t1 x1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -14487,19 +16566,33 @@ forall t1 t2 x1 x2,
   x2 `notin` fv_t t2 ->
   x2 `notin` fv_t (tsubst_t t2 x1 t1).
 Proof.
-pose proof fv_t_tsubst_t_notin_mutual as H; intuition eauto.
+pose proof fv_t_tsubst_t_notin_fv_tmrcd_tsubst_tmrcd_notin_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve fv_t_tsubst_t_notin : lngen.
 
+Lemma fv_tmrcd_tsubst_tmrcd_notin :
+forall tmrcd1 t1 x1 x2,
+  x2 `notin` fv_tmrcd tmrcd1 ->
+  x2 `notin` fv_t t1 ->
+  x2 `notin` fv_tmrcd (tsubst_tmrcd t1 x1 tmrcd1).
+Proof.
+pose proof fv_t_tsubst_t_notin_fv_tmrcd_tsubst_tmrcd_notin_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_tsubst_tmrcd_notin : lngen.
+
 (* begin hide *)
 
-Lemma fv_t_tysubst_t_notin_mutual :
+Lemma fv_t_tysubst_t_notin_fv_tmrcd_tysubst_tmrcd_notin_mutual :
 (forall t1 tau1 alpha1 x1,
   x1 `notin` fv_t t1 ->
-  x1 `notin` fv_t (tysubst_t tau1 alpha1 t1)).
+  x1 `notin` fv_t (tysubst_t tau1 alpha1 t1)) /\
+(forall tmrcd1 tau1 alpha1 x1,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  x1 `notin` fv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -14510,20 +16603,34 @@ forall t1 tau1 alpha1 x1,
   x1 `notin` fv_t t1 ->
   x1 `notin` fv_t (tysubst_t tau1 alpha1 t1).
 Proof.
-pose proof fv_t_tysubst_t_notin_mutual as H; intuition eauto.
+pose proof fv_t_tysubst_t_notin_fv_tmrcd_tysubst_tmrcd_notin_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve fv_t_tysubst_t_notin : lngen.
 
+Lemma fv_tmrcd_tysubst_tmrcd_notin :
+forall tmrcd1 tau1 alpha1 x1,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  x1 `notin` fv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1).
+Proof.
+pose proof fv_t_tysubst_t_notin_fv_tmrcd_tysubst_tmrcd_notin_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_tysubst_tmrcd_notin : lngen.
+
 (* begin hide *)
 
-Lemma ftv_t_tsubst_t_notin_mutual :
+Lemma ftv_t_tsubst_t_notin_ftv_tmrcd_tsubst_tmrcd_notin_mutual :
 (forall t1 t2 x1 alpha1,
   alpha1 `notin` ftv_t t1 ->
   alpha1 `notin` ftv_t t2 ->
-  alpha1 `notin` ftv_t (tsubst_t t2 x1 t1)).
+  alpha1 `notin` ftv_t (tsubst_t t2 x1 t1)) /\
+(forall tmrcd1 t1 x1 alpha1,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  alpha1 `notin` ftv_t t1 ->
+  alpha1 `notin` ftv_tmrcd (tsubst_tmrcd t1 x1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -14535,20 +16642,35 @@ forall t1 t2 x1 alpha1,
   alpha1 `notin` ftv_t t2 ->
   alpha1 `notin` ftv_t (tsubst_t t2 x1 t1).
 Proof.
-pose proof ftv_t_tsubst_t_notin_mutual as H; intuition eauto.
+pose proof ftv_t_tsubst_t_notin_ftv_tmrcd_tsubst_tmrcd_notin_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_t_tsubst_t_notin : lngen.
 
+Lemma ftv_tmrcd_tsubst_tmrcd_notin :
+forall tmrcd1 t1 x1 alpha1,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  alpha1 `notin` ftv_t t1 ->
+  alpha1 `notin` ftv_tmrcd (tsubst_tmrcd t1 x1 tmrcd1).
+Proof.
+pose proof ftv_t_tsubst_t_notin_ftv_tmrcd_tsubst_tmrcd_notin_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_tmrcd_tsubst_tmrcd_notin : lngen.
+
 (* begin hide *)
 
-Lemma ftv_t_tysubst_t_notin_mutual :
+Lemma ftv_t_tysubst_t_notin_ftv_tmrcd_tysubst_tmrcd_notin_mutual :
 (forall t1 tau1 alpha1 alpha2,
   alpha2 `notin` ftv_t t1 ->
   alpha2 `notin` ftv_tau tau1 ->
-  alpha2 `notin` ftv_t (tysubst_t tau1 alpha1 t1)).
+  alpha2 `notin` ftv_t (tysubst_t tau1 alpha1 t1)) /\
+(forall tmrcd1 tau1 alpha1 alpha2,
+  alpha2 `notin` ftv_tmrcd tmrcd1 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 `notin` ftv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -14560,108 +16682,21 @@ forall t1 tau1 alpha1 alpha2,
   alpha2 `notin` ftv_tau tau1 ->
   alpha2 `notin` ftv_t (tysubst_t tau1 alpha1 t1).
 Proof.
-pose proof ftv_t_tysubst_t_notin_mutual as H; intuition eauto.
+pose proof ftv_t_tysubst_t_notin_ftv_tmrcd_tysubst_tmrcd_notin_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_t_tysubst_t_notin : lngen.
 
-(* begin hide *)
-
-Lemma fv_v_tsubst_v_notin_mutual :
-(forall v1 t1 x1 x2,
-  x2 `notin` fv_v v1 ->
-  x2 `notin` fv_t t1 ->
-  x2 `notin` fv_v (tsubst_v t1 x1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-Lemma fv_v_tsubst_v_notin :
-forall v1 t1 x1 x2,
-  x2 `notin` fv_v v1 ->
-  x2 `notin` fv_t t1 ->
-  x2 `notin` fv_v (tsubst_v t1 x1 v1).
-Proof.
-pose proof fv_v_tsubst_v_notin_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve fv_v_tsubst_v_notin : lngen.
-
-(* begin hide *)
-
-Lemma fv_v_tysubst_v_notin_mutual :
-(forall v1 tau1 alpha1 x1,
-  x1 `notin` fv_v v1 ->
-  x1 `notin` fv_v (tysubst_v tau1 alpha1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-Lemma fv_v_tysubst_v_notin :
-forall v1 tau1 alpha1 x1,
-  x1 `notin` fv_v v1 ->
-  x1 `notin` fv_v (tysubst_v tau1 alpha1 v1).
-Proof.
-pose proof fv_v_tysubst_v_notin_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve fv_v_tysubst_v_notin : lngen.
-
-(* begin hide *)
-
-Lemma ftv_v_tsubst_v_notin_mutual :
-(forall v1 t1 x1 alpha1,
-  alpha1 `notin` ftv_v v1 ->
-  alpha1 `notin` ftv_t t1 ->
-  alpha1 `notin` ftv_v (tsubst_v t1 x1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-Lemma ftv_v_tsubst_v_notin :
-forall v1 t1 x1 alpha1,
-  alpha1 `notin` ftv_v v1 ->
-  alpha1 `notin` ftv_t t1 ->
-  alpha1 `notin` ftv_v (tsubst_v t1 x1 v1).
-Proof.
-pose proof ftv_v_tsubst_v_notin_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve ftv_v_tsubst_v_notin : lngen.
-
-(* begin hide *)
-
-Lemma ftv_v_tysubst_v_notin_mutual :
-(forall v1 tau1 alpha1 alpha2,
-  alpha2 `notin` ftv_v v1 ->
+Lemma ftv_tmrcd_tysubst_tmrcd_notin :
+forall tmrcd1 tau1 alpha1 alpha2,
+  alpha2 `notin` ftv_tmrcd tmrcd1 ->
   alpha2 `notin` ftv_tau tau1 ->
-  alpha2 `notin` ftv_v (tysubst_v tau1 alpha1 v1)).
+  alpha2 `notin` ftv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1).
 Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
+pose proof ftv_t_tysubst_t_notin_ftv_tmrcd_tysubst_tmrcd_notin_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-Lemma ftv_v_tysubst_v_notin :
-forall v1 tau1 alpha1 alpha2,
-  alpha2 `notin` ftv_v v1 ->
-  alpha2 `notin` ftv_tau tau1 ->
-  alpha2 `notin` ftv_v (tysubst_v tau1 alpha1 v1).
-Proof.
-pose proof ftv_v_tysubst_v_notin_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve ftv_v_tysubst_v_notin : lngen.
+#[export] Hint Resolve ftv_tmrcd_tysubst_tmrcd_notin : lngen.
 
 (* begin hide *)
 
@@ -14763,6 +16798,104 @@ Qed.
 
 (* begin hide *)
 
+Lemma fv_Krcd_tsubst_Krcd_notin_mutual :
+(forall Krcd1 t1 x1 x2,
+  x2 `notin` fv_Krcd Krcd1 ->
+  x2 `notin` fv_t t1 ->
+  x2 `notin` fv_Krcd (tsubst_Krcd t1 x1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+Lemma fv_Krcd_tsubst_Krcd_notin :
+forall Krcd1 t1 x1 x2,
+  x2 `notin` fv_Krcd Krcd1 ->
+  x2 `notin` fv_t t1 ->
+  x2 `notin` fv_Krcd (tsubst_Krcd t1 x1 Krcd1).
+Proof.
+pose proof fv_Krcd_tsubst_Krcd_notin_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_tsubst_Krcd_notin : lngen.
+
+(* begin hide *)
+
+Lemma fv_Krcd_tysubst_Krcd_notin_mutual :
+(forall Krcd1 tau1 alpha1 x1,
+  x1 `notin` fv_Krcd Krcd1 ->
+  x1 `notin` fv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+Lemma fv_Krcd_tysubst_Krcd_notin :
+forall Krcd1 tau1 alpha1 x1,
+  x1 `notin` fv_Krcd Krcd1 ->
+  x1 `notin` fv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1).
+Proof.
+pose proof fv_Krcd_tysubst_Krcd_notin_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_tysubst_Krcd_notin : lngen.
+
+(* begin hide *)
+
+Lemma ftv_Krcd_tsubst_Krcd_notin_mutual :
+(forall Krcd1 t1 x1 alpha1,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  alpha1 `notin` ftv_t t1 ->
+  alpha1 `notin` ftv_Krcd (tsubst_Krcd t1 x1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+Lemma ftv_Krcd_tsubst_Krcd_notin :
+forall Krcd1 t1 x1 alpha1,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  alpha1 `notin` ftv_t t1 ->
+  alpha1 `notin` ftv_Krcd (tsubst_Krcd t1 x1 Krcd1).
+Proof.
+pose proof ftv_Krcd_tsubst_Krcd_notin_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_tsubst_Krcd_notin : lngen.
+
+(* begin hide *)
+
+Lemma ftv_Krcd_tysubst_Krcd_notin_mutual :
+(forall Krcd1 tau1 alpha1 alpha2,
+  alpha2 `notin` ftv_Krcd Krcd1 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 `notin` ftv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+Lemma ftv_Krcd_tysubst_Krcd_notin :
+forall Krcd1 tau1 alpha1 alpha2,
+  alpha2 `notin` ftv_Krcd Krcd1 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 `notin` ftv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1).
+Proof.
+pose proof ftv_Krcd_tysubst_Krcd_notin_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_tysubst_Krcd_notin : lngen.
+
+(* begin hide *)
+
 Lemma ftv_Tau_tysubst_Tau_notin_mutual :
 (forall Tau1 tau1 alpha1 alpha2,
   alpha2 `notin` ftv_Tau Tau1 ->
@@ -14813,11 +16946,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma ftv_tau_tysubst_tau_upper_mutual :
+Lemma ftv_tau_tysubst_tau_upper_ftv_tyrcd_tysubst_tyrcd_upper_mutual :
 (forall tau1 tau2 alpha1,
-  ftv_tau (tysubst_tau tau2 alpha1 tau1) [<=] ftv_tau tau2 `union` remove alpha1 (ftv_tau tau1)).
+  ftv_tau (tysubst_tau tau2 alpha1 tau1) [<=] ftv_tau tau2 `union` remove alpha1 (ftv_tau tau1)) /\
+(forall tyrcd1 tau1 alpha1,
+  ftv_tyrcd (tysubst_tyrcd tau1 alpha1 tyrcd1) [<=] ftv_tau tau1 `union` remove alpha1 (ftv_tyrcd tyrcd1)).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -14827,10 +16962,19 @@ Lemma ftv_tau_tysubst_tau_upper :
 forall tau1 tau2 alpha1,
   ftv_tau (tysubst_tau tau2 alpha1 tau1) [<=] ftv_tau tau2 `union` remove alpha1 (ftv_tau tau1).
 Proof.
-pose proof ftv_tau_tysubst_tau_upper_mutual as H; intuition eauto.
+pose proof ftv_tau_tysubst_tau_upper_ftv_tyrcd_tysubst_tyrcd_upper_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_tau_tysubst_tau_upper : lngen.
+
+Lemma ftv_tyrcd_tysubst_tyrcd_upper :
+forall tyrcd1 tau1 alpha1,
+  ftv_tyrcd (tysubst_tyrcd tau1 alpha1 tyrcd1) [<=] ftv_tau tau1 `union` remove alpha1 (ftv_tyrcd tyrcd1).
+Proof.
+pose proof ftv_tau_tysubst_tau_upper_ftv_tyrcd_tysubst_tyrcd_upper_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_tyrcd_tysubst_tyrcd_upper : lngen.
 
 (* begin hide *)
 
@@ -14918,11 +17062,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma fv_t_tsubst_t_upper_mutual :
+Lemma fv_t_tsubst_t_upper_fv_tmrcd_tsubst_tmrcd_upper_mutual :
 (forall t1 t2 x1,
-  fv_t (tsubst_t t2 x1 t1) [<=] fv_t t2 `union` remove x1 (fv_t t1)).
+  fv_t (tsubst_t t2 x1 t1) [<=] fv_t t2 `union` remove x1 (fv_t t1)) /\
+(forall tmrcd1 t1 x1,
+  fv_tmrcd (tsubst_tmrcd t1 x1 tmrcd1) [<=] fv_t t1 `union` remove x1 (fv_tmrcd tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -14932,18 +17078,29 @@ Lemma fv_t_tsubst_t_upper :
 forall t1 t2 x1,
   fv_t (tsubst_t t2 x1 t1) [<=] fv_t t2 `union` remove x1 (fv_t t1).
 Proof.
-pose proof fv_t_tsubst_t_upper_mutual as H; intuition eauto.
+pose proof fv_t_tsubst_t_upper_fv_tmrcd_tsubst_tmrcd_upper_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve fv_t_tsubst_t_upper : lngen.
 
+Lemma fv_tmrcd_tsubst_tmrcd_upper :
+forall tmrcd1 t1 x1,
+  fv_tmrcd (tsubst_tmrcd t1 x1 tmrcd1) [<=] fv_t t1 `union` remove x1 (fv_tmrcd tmrcd1).
+Proof.
+pose proof fv_t_tsubst_t_upper_fv_tmrcd_tsubst_tmrcd_upper_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_tsubst_tmrcd_upper : lngen.
+
 (* begin hide *)
 
-Lemma fv_t_tysubst_t_upper_mutual :
+Lemma fv_t_tysubst_t_upper_fv_tmrcd_tysubst_tmrcd_upper_mutual :
 (forall t1 tau1 alpha1,
-  fv_t (tysubst_t tau1 alpha1 t1) [<=] fv_t t1).
+  fv_t (tysubst_t tau1 alpha1 t1) [<=] fv_t t1) /\
+(forall tmrcd1 tau1 alpha1,
+  fv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1) [<=] fv_tmrcd tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -14953,18 +17110,29 @@ Lemma fv_t_tysubst_t_upper :
 forall t1 tau1 alpha1,
   fv_t (tysubst_t tau1 alpha1 t1) [<=] fv_t t1.
 Proof.
-pose proof fv_t_tysubst_t_upper_mutual as H; intuition eauto.
+pose proof fv_t_tysubst_t_upper_fv_tmrcd_tysubst_tmrcd_upper_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve fv_t_tysubst_t_upper : lngen.
 
+Lemma fv_tmrcd_tysubst_tmrcd_upper :
+forall tmrcd1 tau1 alpha1,
+  fv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1) [<=] fv_tmrcd tmrcd1.
+Proof.
+pose proof fv_t_tysubst_t_upper_fv_tmrcd_tysubst_tmrcd_upper_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_tmrcd_tysubst_tmrcd_upper : lngen.
+
 (* begin hide *)
 
-Lemma ftv_t_tsubst_t_upper_mutual :
+Lemma ftv_t_tsubst_t_upper_ftv_tmrcd_tsubst_tmrcd_upper_mutual :
 (forall t1 t2 x1,
-  ftv_t (tsubst_t t2 x1 t1) [<=] ftv_t t2 `union` ftv_t t1).
+  ftv_t (tsubst_t t2 x1 t1) [<=] ftv_t t2 `union` ftv_t t1) /\
+(forall tmrcd1 t1 x1,
+  ftv_tmrcd (tsubst_tmrcd t1 x1 tmrcd1) [<=] ftv_t t1 `union` ftv_tmrcd tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -14974,18 +17142,29 @@ Lemma ftv_t_tsubst_t_upper :
 forall t1 t2 x1,
   ftv_t (tsubst_t t2 x1 t1) [<=] ftv_t t2 `union` ftv_t t1.
 Proof.
-pose proof ftv_t_tsubst_t_upper_mutual as H; intuition eauto.
+pose proof ftv_t_tsubst_t_upper_ftv_tmrcd_tsubst_tmrcd_upper_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_t_tsubst_t_upper : lngen.
 
+Lemma ftv_tmrcd_tsubst_tmrcd_upper :
+forall tmrcd1 t1 x1,
+  ftv_tmrcd (tsubst_tmrcd t1 x1 tmrcd1) [<=] ftv_t t1 `union` ftv_tmrcd tmrcd1.
+Proof.
+pose proof ftv_t_tsubst_t_upper_ftv_tmrcd_tsubst_tmrcd_upper_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_tmrcd_tsubst_tmrcd_upper : lngen.
+
 (* begin hide *)
 
-Lemma ftv_t_tysubst_t_upper_mutual :
+Lemma ftv_t_tysubst_t_upper_ftv_tmrcd_tysubst_tmrcd_upper_mutual :
 (forall t1 tau1 alpha1,
-  ftv_t (tysubst_t tau1 alpha1 t1) [<=] ftv_tau tau1 `union` remove alpha1 (ftv_t t1)).
+  ftv_t (tysubst_t tau1 alpha1 t1) [<=] ftv_tau tau1 `union` remove alpha1 (ftv_t t1)) /\
+(forall tmrcd1 tau1 alpha1,
+  ftv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1) [<=] ftv_tau tau1 `union` remove alpha1 (ftv_tmrcd tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp; fsetdec.
 Qed.
 
@@ -14995,94 +17174,19 @@ Lemma ftv_t_tysubst_t_upper :
 forall t1 tau1 alpha1,
   ftv_t (tysubst_t tau1 alpha1 t1) [<=] ftv_tau tau1 `union` remove alpha1 (ftv_t t1).
 Proof.
-pose proof ftv_t_tysubst_t_upper_mutual as H; intuition eauto.
+pose proof ftv_t_tysubst_t_upper_ftv_tmrcd_tysubst_tmrcd_upper_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve ftv_t_tysubst_t_upper : lngen.
 
-(* begin hide *)
-
-Lemma fv_v_tsubst_v_upper_mutual :
-(forall v1 t1 x1,
-  fv_v (tsubst_v t1 x1 v1) [<=] fv_t t1 `union` remove x1 (fv_v v1)).
+Lemma ftv_tmrcd_tysubst_tmrcd_upper :
+forall tmrcd1 tau1 alpha1,
+  ftv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1) [<=] ftv_tau tau1 `union` remove alpha1 (ftv_tmrcd tmrcd1).
 Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
+pose proof ftv_t_tysubst_t_upper_ftv_tmrcd_tysubst_tmrcd_upper_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-Lemma fv_v_tsubst_v_upper :
-forall v1 t1 x1,
-  fv_v (tsubst_v t1 x1 v1) [<=] fv_t t1 `union` remove x1 (fv_v v1).
-Proof.
-pose proof fv_v_tsubst_v_upper_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve fv_v_tsubst_v_upper : lngen.
-
-(* begin hide *)
-
-Lemma fv_v_tysubst_v_upper_mutual :
-(forall v1 tau1 alpha1,
-  fv_v (tysubst_v tau1 alpha1 v1) [<=] fv_v v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-Lemma fv_v_tysubst_v_upper :
-forall v1 tau1 alpha1,
-  fv_v (tysubst_v tau1 alpha1 v1) [<=] fv_v v1.
-Proof.
-pose proof fv_v_tysubst_v_upper_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve fv_v_tysubst_v_upper : lngen.
-
-(* begin hide *)
-
-Lemma ftv_v_tsubst_v_upper_mutual :
-(forall v1 t1 x1,
-  ftv_v (tsubst_v t1 x1 v1) [<=] ftv_t t1 `union` ftv_v v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-Lemma ftv_v_tsubst_v_upper :
-forall v1 t1 x1,
-  ftv_v (tsubst_v t1 x1 v1) [<=] ftv_t t1 `union` ftv_v v1.
-Proof.
-pose proof ftv_v_tsubst_v_upper_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve ftv_v_tsubst_v_upper : lngen.
-
-(* begin hide *)
-
-Lemma ftv_v_tysubst_v_upper_mutual :
-(forall v1 tau1 alpha1,
-  ftv_v (tysubst_v tau1 alpha1 v1) [<=] ftv_tau tau1 `union` remove alpha1 (ftv_v v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp; fsetdec.
-Qed.
-
-(* end hide *)
-
-Lemma ftv_v_tysubst_v_upper :
-forall v1 tau1 alpha1,
-  ftv_v (tysubst_v tau1 alpha1 v1) [<=] ftv_tau tau1 `union` remove alpha1 (ftv_v v1).
-Proof.
-pose proof ftv_v_tysubst_v_upper_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve ftv_v_tysubst_v_upper : lngen.
+#[export] Hint Resolve ftv_tmrcd_tysubst_tmrcd_upper : lngen.
 
 (* begin hide *)
 
@@ -15170,6 +17274,90 @@ Qed.
 
 (* begin hide *)
 
+Lemma fv_Krcd_tsubst_Krcd_upper_mutual :
+(forall Krcd1 t1 x1,
+  fv_Krcd (tsubst_Krcd t1 x1 Krcd1) [<=] fv_t t1 `union` remove x1 (fv_Krcd Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+Lemma fv_Krcd_tsubst_Krcd_upper :
+forall Krcd1 t1 x1,
+  fv_Krcd (tsubst_Krcd t1 x1 Krcd1) [<=] fv_t t1 `union` remove x1 (fv_Krcd Krcd1).
+Proof.
+pose proof fv_Krcd_tsubst_Krcd_upper_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_tsubst_Krcd_upper : lngen.
+
+(* begin hide *)
+
+Lemma fv_Krcd_tysubst_Krcd_upper_mutual :
+(forall Krcd1 tau1 alpha1,
+  fv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1) [<=] fv_Krcd Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+Lemma fv_Krcd_tysubst_Krcd_upper :
+forall Krcd1 tau1 alpha1,
+  fv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1) [<=] fv_Krcd Krcd1.
+Proof.
+pose proof fv_Krcd_tysubst_Krcd_upper_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve fv_Krcd_tysubst_Krcd_upper : lngen.
+
+(* begin hide *)
+
+Lemma ftv_Krcd_tsubst_Krcd_upper_mutual :
+(forall Krcd1 t1 x1,
+  ftv_Krcd (tsubst_Krcd t1 x1 Krcd1) [<=] ftv_t t1 `union` ftv_Krcd Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+Lemma ftv_Krcd_tsubst_Krcd_upper :
+forall Krcd1 t1 x1,
+  ftv_Krcd (tsubst_Krcd t1 x1 Krcd1) [<=] ftv_t t1 `union` ftv_Krcd Krcd1.
+Proof.
+pose proof ftv_Krcd_tsubst_Krcd_upper_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_tsubst_Krcd_upper : lngen.
+
+(* begin hide *)
+
+Lemma ftv_Krcd_tysubst_Krcd_upper_mutual :
+(forall Krcd1 tau1 alpha1,
+  ftv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1) [<=] ftv_tau tau1 `union` remove alpha1 (ftv_Krcd Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp; fsetdec.
+Qed.
+
+(* end hide *)
+
+Lemma ftv_Krcd_tysubst_Krcd_upper :
+forall Krcd1 tau1 alpha1,
+  ftv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1) [<=] ftv_tau tau1 `union` remove alpha1 (ftv_Krcd Krcd1).
+Proof.
+pose proof ftv_Krcd_tysubst_Krcd_upper_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve ftv_Krcd_tysubst_Krcd_upper : lngen.
+
+(* begin hide *)
+
 Lemma ftv_Tau_tysubst_Tau_upper_mutual :
 (forall Tau1 tau1 alpha1,
   ftv_Tau (tysubst_Tau tau1 alpha1 Tau1) [<=] ftv_tau tau1 `union` remove alpha1 (ftv_Tau Tau1)).
@@ -15210,7 +17398,6 @@ Qed.
 
 #[export] Hint Resolve ftv_PI_tysubst_PI_upper : lngen.
 
-
 (* *********************************************************************** *)
 (** * Theorems about [subst] *)
 
@@ -15219,14 +17406,19 @@ Ltac default_autorewrite ::= autorewrite with lngen.
 
 (* begin hide *)
 
-Lemma tysubst_tau_close_tau_wrt_tau_rec_mutual :
+Lemma tysubst_tau_close_tau_wrt_tau_rec_tysubst_tyrcd_close_tyrcd_wrt_tau_rec_mutual :
 (forall tau2 tau1 alpha1 alpha2 n1,
   degree_tau_wrt_tau n1 tau1 ->
   alpha1 <> alpha2 ->
   alpha2 `notin` ftv_tau tau1 ->
-  tysubst_tau tau1 alpha1 (close_tau_wrt_tau_rec n1 alpha2 tau2) = close_tau_wrt_tau_rec n1 alpha2 (tysubst_tau tau1 alpha1 tau2)).
+  tysubst_tau tau1 alpha1 (close_tau_wrt_tau_rec n1 alpha2 tau2) = close_tau_wrt_tau_rec n1 alpha2 (tysubst_tau tau1 alpha1 tau2)) /\
+(forall tyrcd1 tau1 alpha1 alpha2 n1,
+  degree_tau_wrt_tau n1 tau1 ->
+  alpha1 <> alpha2 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  tysubst_tyrcd tau1 alpha1 (close_tyrcd_wrt_tau_rec n1 alpha2 tyrcd1) = close_tyrcd_wrt_tau_rec n1 alpha2 (tysubst_tyrcd tau1 alpha1 tyrcd1)).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -15239,10 +17431,22 @@ forall tau2 tau1 alpha1 alpha2 n1,
   alpha2 `notin` ftv_tau tau1 ->
   tysubst_tau tau1 alpha1 (close_tau_wrt_tau_rec n1 alpha2 tau2) = close_tau_wrt_tau_rec n1 alpha2 (tysubst_tau tau1 alpha1 tau2).
 Proof.
-pose proof tysubst_tau_close_tau_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof tysubst_tau_close_tau_wrt_tau_rec_tysubst_tyrcd_close_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_tau_close_tau_wrt_tau_rec : lngen.
+
+Lemma tysubst_tyrcd_close_tyrcd_wrt_tau_rec :
+forall tyrcd1 tau1 alpha1 alpha2 n1,
+  degree_tau_wrt_tau n1 tau1 ->
+  alpha1 <> alpha2 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  tysubst_tyrcd tau1 alpha1 (close_tyrcd_wrt_tau_rec n1 alpha2 tyrcd1) = close_tyrcd_wrt_tau_rec n1 alpha2 (tysubst_tyrcd tau1 alpha1 tyrcd1).
+Proof.
+pose proof tysubst_tau_close_tau_wrt_tau_rec_tysubst_tyrcd_close_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_close_tyrcd_wrt_tau_rec : lngen.
 
 (* begin hide *)
 
@@ -15354,14 +17558,19 @@ Qed.
 
 (* begin hide *)
 
-Lemma tsubst_t_close_t_wrt_t_rec_mutual :
+Lemma tsubst_t_close_t_wrt_t_rec_tsubst_tmrcd_close_tmrcd_wrt_t_rec_mutual :
 (forall t2 t1 x1 x2 n1,
   degree_t_wrt_t n1 t1 ->
   x1 <> x2 ->
   x2 `notin` fv_t t1 ->
-  tsubst_t t1 x1 (close_t_wrt_t_rec n1 x2 t2) = close_t_wrt_t_rec n1 x2 (tsubst_t t1 x1 t2)).
+  tsubst_t t1 x1 (close_t_wrt_t_rec n1 x2 t2) = close_t_wrt_t_rec n1 x2 (tsubst_t t1 x1 t2)) /\
+(forall tmrcd1 t1 x1 x2 n1,
+  degree_t_wrt_t n1 t1 ->
+  x1 <> x2 ->
+  x2 `notin` fv_t t1 ->
+  tsubst_tmrcd t1 x1 (close_tmrcd_wrt_t_rec n1 x2 tmrcd1) = close_tmrcd_wrt_t_rec n1 x2 (tsubst_tmrcd t1 x1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -15374,20 +17583,36 @@ forall t2 t1 x1 x2 n1,
   x2 `notin` fv_t t1 ->
   tsubst_t t1 x1 (close_t_wrt_t_rec n1 x2 t2) = close_t_wrt_t_rec n1 x2 (tsubst_t t1 x1 t2).
 Proof.
-pose proof tsubst_t_close_t_wrt_t_rec_mutual as H; intuition eauto.
+pose proof tsubst_t_close_t_wrt_t_rec_tsubst_tmrcd_close_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tsubst_t_close_t_wrt_t_rec : lngen.
 
+Lemma tsubst_tmrcd_close_tmrcd_wrt_t_rec :
+forall tmrcd1 t1 x1 x2 n1,
+  degree_t_wrt_t n1 t1 ->
+  x1 <> x2 ->
+  x2 `notin` fv_t t1 ->
+  tsubst_tmrcd t1 x1 (close_tmrcd_wrt_t_rec n1 x2 tmrcd1) = close_tmrcd_wrt_t_rec n1 x2 (tsubst_tmrcd t1 x1 tmrcd1).
+Proof.
+pose proof tsubst_t_close_t_wrt_t_rec_tsubst_tmrcd_close_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_close_tmrcd_wrt_t_rec : lngen.
+
 (* begin hide *)
 
-Lemma tsubst_t_close_t_wrt_tau_rec_mutual :
+Lemma tsubst_t_close_t_wrt_tau_rec_tsubst_tmrcd_close_tmrcd_wrt_tau_rec_mutual :
 (forall t2 t1 alpha1 x1 n1,
   degree_t_wrt_tau n1 t1 ->
   x1 `notin` ftv_t t1 ->
-  tsubst_t t1 alpha1 (close_t_wrt_tau_rec n1 x1 t2) = close_t_wrt_tau_rec n1 x1 (tsubst_t t1 alpha1 t2)).
+  tsubst_t t1 alpha1 (close_t_wrt_tau_rec n1 x1 t2) = close_t_wrt_tau_rec n1 x1 (tsubst_t t1 alpha1 t2)) /\
+(forall tmrcd1 t1 alpha1 x1 n1,
+  degree_t_wrt_tau n1 t1 ->
+  x1 `notin` ftv_t t1 ->
+  tsubst_tmrcd t1 alpha1 (close_tmrcd_wrt_tau_rec n1 x1 tmrcd1) = close_tmrcd_wrt_tau_rec n1 x1 (tsubst_tmrcd t1 alpha1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -15399,18 +17624,31 @@ forall t2 t1 alpha1 x1 n1,
   x1 `notin` ftv_t t1 ->
   tsubst_t t1 alpha1 (close_t_wrt_tau_rec n1 x1 t2) = close_t_wrt_tau_rec n1 x1 (tsubst_t t1 alpha1 t2).
 Proof.
-pose proof tsubst_t_close_t_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof tsubst_t_close_t_wrt_tau_rec_tsubst_tmrcd_close_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tsubst_t_close_t_wrt_tau_rec : lngen.
 
+Lemma tsubst_tmrcd_close_tmrcd_wrt_tau_rec :
+forall tmrcd1 t1 alpha1 x1 n1,
+  degree_t_wrt_tau n1 t1 ->
+  x1 `notin` ftv_t t1 ->
+  tsubst_tmrcd t1 alpha1 (close_tmrcd_wrt_tau_rec n1 x1 tmrcd1) = close_tmrcd_wrt_tau_rec n1 x1 (tsubst_tmrcd t1 alpha1 tmrcd1).
+Proof.
+pose proof tsubst_t_close_t_wrt_tau_rec_tsubst_tmrcd_close_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_close_tmrcd_wrt_tau_rec : lngen.
+
 (* begin hide *)
 
-Lemma tysubst_t_close_t_wrt_t_rec_mutual :
+Lemma tysubst_t_close_t_wrt_t_rec_tysubst_tmrcd_close_tmrcd_wrt_t_rec_mutual :
 (forall t1 tau1 x1 alpha1 n1,
-  tysubst_t tau1 x1 (close_t_wrt_t_rec n1 alpha1 t1) = close_t_wrt_t_rec n1 alpha1 (tysubst_t tau1 x1 t1)).
+  tysubst_t tau1 x1 (close_t_wrt_t_rec n1 alpha1 t1) = close_t_wrt_t_rec n1 alpha1 (tysubst_t tau1 x1 t1)) /\
+(forall tmrcd1 tau1 x1 alpha1 n1,
+  tysubst_tmrcd tau1 x1 (close_tmrcd_wrt_t_rec n1 alpha1 tmrcd1) = close_tmrcd_wrt_t_rec n1 alpha1 (tysubst_tmrcd tau1 x1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -15420,21 +17658,35 @@ Lemma tysubst_t_close_t_wrt_t_rec :
 forall t1 tau1 x1 alpha1 n1,
   tysubst_t tau1 x1 (close_t_wrt_t_rec n1 alpha1 t1) = close_t_wrt_t_rec n1 alpha1 (tysubst_t tau1 x1 t1).
 Proof.
-pose proof tysubst_t_close_t_wrt_t_rec_mutual as H; intuition eauto.
+pose proof tysubst_t_close_t_wrt_t_rec_tysubst_tmrcd_close_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_t_close_t_wrt_t_rec : lngen.
 
+Lemma tysubst_tmrcd_close_tmrcd_wrt_t_rec :
+forall tmrcd1 tau1 x1 alpha1 n1,
+  tysubst_tmrcd tau1 x1 (close_tmrcd_wrt_t_rec n1 alpha1 tmrcd1) = close_tmrcd_wrt_t_rec n1 alpha1 (tysubst_tmrcd tau1 x1 tmrcd1).
+Proof.
+pose proof tysubst_t_close_t_wrt_t_rec_tysubst_tmrcd_close_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_tmrcd_close_tmrcd_wrt_t_rec : lngen.
+
 (* begin hide *)
 
-Lemma tysubst_t_close_t_wrt_tau_rec_mutual :
+Lemma tysubst_t_close_t_wrt_tau_rec_tysubst_tmrcd_close_tmrcd_wrt_tau_rec_mutual :
 (forall t1 tau1 alpha1 alpha2 n1,
   degree_tau_wrt_tau n1 tau1 ->
   alpha1 <> alpha2 ->
   alpha2 `notin` ftv_tau tau1 ->
-  tysubst_t tau1 alpha1 (close_t_wrt_tau_rec n1 alpha2 t1) = close_t_wrt_tau_rec n1 alpha2 (tysubst_t tau1 alpha1 t1)).
+  tysubst_t tau1 alpha1 (close_t_wrt_tau_rec n1 alpha2 t1) = close_t_wrt_tau_rec n1 alpha2 (tysubst_t tau1 alpha1 t1)) /\
+(forall tmrcd1 tau1 alpha1 alpha2 n1,
+  degree_tau_wrt_tau n1 tau1 ->
+  alpha1 <> alpha2 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  tysubst_tmrcd tau1 alpha1 (close_tmrcd_wrt_tau_rec n1 alpha2 tmrcd1) = close_tmrcd_wrt_tau_rec n1 alpha2 (tysubst_tmrcd tau1 alpha1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -15447,110 +17699,22 @@ forall t1 tau1 alpha1 alpha2 n1,
   alpha2 `notin` ftv_tau tau1 ->
   tysubst_t tau1 alpha1 (close_t_wrt_tau_rec n1 alpha2 t1) = close_t_wrt_tau_rec n1 alpha2 (tysubst_t tau1 alpha1 t1).
 Proof.
-pose proof tysubst_t_close_t_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof tysubst_t_close_t_wrt_tau_rec_tysubst_tmrcd_close_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_t_close_t_wrt_tau_rec : lngen.
 
-(* begin hide *)
-
-Lemma tsubst_v_close_v_wrt_t_rec_mutual :
-(forall v1 t1 x1 x2 n1,
-  degree_t_wrt_t n1 t1 ->
-  x1 <> x2 ->
-  x2 `notin` fv_t t1 ->
-  tsubst_v t1 x1 (close_v_wrt_t_rec n1 x2 v1) = close_v_wrt_t_rec n1 x2 (tsubst_v t1 x1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma tsubst_v_close_v_wrt_t_rec :
-forall v1 t1 x1 x2 n1,
-  degree_t_wrt_t n1 t1 ->
-  x1 <> x2 ->
-  x2 `notin` fv_t t1 ->
-  tsubst_v t1 x1 (close_v_wrt_t_rec n1 x2 v1) = close_v_wrt_t_rec n1 x2 (tsubst_v t1 x1 v1).
-Proof.
-pose proof tsubst_v_close_v_wrt_t_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tsubst_v_close_v_wrt_t_rec : lngen.
-
-(* begin hide *)
-
-Lemma tsubst_v_close_v_wrt_tau_rec_mutual :
-(forall v1 t1 alpha1 x1 n1,
-  degree_t_wrt_tau n1 t1 ->
-  x1 `notin` ftv_t t1 ->
-  tsubst_v t1 alpha1 (close_v_wrt_tau_rec n1 x1 v1) = close_v_wrt_tau_rec n1 x1 (tsubst_v t1 alpha1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma tsubst_v_close_v_wrt_tau_rec :
-forall v1 t1 alpha1 x1 n1,
-  degree_t_wrt_tau n1 t1 ->
-  x1 `notin` ftv_t t1 ->
-  tsubst_v t1 alpha1 (close_v_wrt_tau_rec n1 x1 v1) = close_v_wrt_tau_rec n1 x1 (tsubst_v t1 alpha1 v1).
-Proof.
-pose proof tsubst_v_close_v_wrt_tau_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tsubst_v_close_v_wrt_tau_rec : lngen.
-
-(* begin hide *)
-
-Lemma tysubst_v_close_v_wrt_t_rec_mutual :
-(forall v1 tau1 x1 alpha1 n1,
-  tysubst_v tau1 x1 (close_v_wrt_t_rec n1 alpha1 v1) = close_v_wrt_t_rec n1 alpha1 (tysubst_v tau1 x1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma tysubst_v_close_v_wrt_t_rec :
-forall v1 tau1 x1 alpha1 n1,
-  tysubst_v tau1 x1 (close_v_wrt_t_rec n1 alpha1 v1) = close_v_wrt_t_rec n1 alpha1 (tysubst_v tau1 x1 v1).
-Proof.
-pose proof tysubst_v_close_v_wrt_t_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tysubst_v_close_v_wrt_t_rec : lngen.
-
-(* begin hide *)
-
-Lemma tysubst_v_close_v_wrt_tau_rec_mutual :
-(forall v1 tau1 alpha1 alpha2 n1,
+Lemma tysubst_tmrcd_close_tmrcd_wrt_tau_rec :
+forall tmrcd1 tau1 alpha1 alpha2 n1,
   degree_tau_wrt_tau n1 tau1 ->
   alpha1 <> alpha2 ->
   alpha2 `notin` ftv_tau tau1 ->
-  tysubst_v tau1 alpha1 (close_v_wrt_tau_rec n1 alpha2 v1) = close_v_wrt_tau_rec n1 alpha2 (tysubst_v tau1 alpha1 v1)).
+  tysubst_tmrcd tau1 alpha1 (close_tmrcd_wrt_tau_rec n1 alpha2 tmrcd1) = close_tmrcd_wrt_tau_rec n1 alpha2 (tysubst_tmrcd tau1 alpha1 tmrcd1).
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof tysubst_t_close_t_wrt_tau_rec_tysubst_tmrcd_close_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-Lemma tysubst_v_close_v_wrt_tau_rec :
-forall v1 tau1 alpha1 alpha2 n1,
-  degree_tau_wrt_tau n1 tau1 ->
-  alpha1 <> alpha2 ->
-  alpha2 `notin` ftv_tau tau1 ->
-  tysubst_v tau1 alpha1 (close_v_wrt_tau_rec n1 alpha2 v1) = close_v_wrt_tau_rec n1 alpha2 (tysubst_v tau1 alpha1 v1).
-Proof.
-pose proof tysubst_v_close_v_wrt_tau_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tysubst_v_close_v_wrt_tau_rec : lngen.
+#[export] Hint Resolve tysubst_tmrcd_close_tmrcd_wrt_tau_rec : lngen.
 
 (* begin hide *)
 
@@ -15654,6 +17818,106 @@ Qed.
 
 (* begin hide *)
 
+Lemma tsubst_Krcd_close_Krcd_wrt_t_rec_mutual :
+(forall Krcd1 t1 x1 x2 n1,
+  degree_t_wrt_t n1 t1 ->
+  x1 <> x2 ->
+  x2 `notin` fv_t t1 ->
+  tsubst_Krcd t1 x1 (close_Krcd_wrt_t_rec n1 x2 Krcd1) = close_Krcd_wrt_t_rec n1 x2 (tsubst_Krcd t1 x1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tsubst_Krcd_close_Krcd_wrt_t_rec :
+forall Krcd1 t1 x1 x2 n1,
+  degree_t_wrt_t n1 t1 ->
+  x1 <> x2 ->
+  x2 `notin` fv_t t1 ->
+  tsubst_Krcd t1 x1 (close_Krcd_wrt_t_rec n1 x2 Krcd1) = close_Krcd_wrt_t_rec n1 x2 (tsubst_Krcd t1 x1 Krcd1).
+Proof.
+pose proof tsubst_Krcd_close_Krcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_close_Krcd_wrt_t_rec : lngen.
+
+(* begin hide *)
+
+Lemma tsubst_Krcd_close_Krcd_wrt_tau_rec_mutual :
+(forall Krcd1 t1 alpha1 x1 n1,
+  degree_t_wrt_tau n1 t1 ->
+  x1 `notin` ftv_t t1 ->
+  tsubst_Krcd t1 alpha1 (close_Krcd_wrt_tau_rec n1 x1 Krcd1) = close_Krcd_wrt_tau_rec n1 x1 (tsubst_Krcd t1 alpha1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tsubst_Krcd_close_Krcd_wrt_tau_rec :
+forall Krcd1 t1 alpha1 x1 n1,
+  degree_t_wrt_tau n1 t1 ->
+  x1 `notin` ftv_t t1 ->
+  tsubst_Krcd t1 alpha1 (close_Krcd_wrt_tau_rec n1 x1 Krcd1) = close_Krcd_wrt_tau_rec n1 x1 (tsubst_Krcd t1 alpha1 Krcd1).
+Proof.
+pose proof tsubst_Krcd_close_Krcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_close_Krcd_wrt_tau_rec : lngen.
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_close_Krcd_wrt_t_rec_mutual :
+(forall Krcd1 tau1 x1 alpha1 n1,
+  tysubst_Krcd tau1 x1 (close_Krcd_wrt_t_rec n1 alpha1 Krcd1) = close_Krcd_wrt_t_rec n1 alpha1 (tysubst_Krcd tau1 x1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tysubst_Krcd_close_Krcd_wrt_t_rec :
+forall Krcd1 tau1 x1 alpha1 n1,
+  tysubst_Krcd tau1 x1 (close_Krcd_wrt_t_rec n1 alpha1 Krcd1) = close_Krcd_wrt_t_rec n1 alpha1 (tysubst_Krcd tau1 x1 Krcd1).
+Proof.
+pose proof tysubst_Krcd_close_Krcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_close_Krcd_wrt_t_rec : lngen.
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_close_Krcd_wrt_tau_rec_mutual :
+(forall Krcd1 tau1 alpha1 alpha2 n1,
+  degree_tau_wrt_tau n1 tau1 ->
+  alpha1 <> alpha2 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  tysubst_Krcd tau1 alpha1 (close_Krcd_wrt_tau_rec n1 alpha2 Krcd1) = close_Krcd_wrt_tau_rec n1 alpha2 (tysubst_Krcd tau1 alpha1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tysubst_Krcd_close_Krcd_wrt_tau_rec :
+forall Krcd1 tau1 alpha1 alpha2 n1,
+  degree_tau_wrt_tau n1 tau1 ->
+  alpha1 <> alpha2 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  tysubst_Krcd tau1 alpha1 (close_Krcd_wrt_tau_rec n1 alpha2 Krcd1) = close_Krcd_wrt_tau_rec n1 alpha2 (tysubst_Krcd tau1 alpha1 Krcd1).
+Proof.
+pose proof tysubst_Krcd_close_Krcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_close_Krcd_wrt_tau_rec : lngen.
+
+(* begin hide *)
+
 Lemma tysubst_Tau_close_Tau_wrt_tau_rec_mutual :
 (forall Tau1 tau1 alpha1 alpha2 n1,
   degree_tau_wrt_tau n1 tau1 ->
@@ -15717,6 +17981,17 @@ Qed.
 
 #[export] Hint Resolve tysubst_tau_close_tau_wrt_tau : lngen.
 
+Lemma tysubst_tyrcd_close_tyrcd_wrt_tau :
+forall tyrcd1 tau1 alpha1 alpha2,
+  lc_tau tau1 ->  alpha1 <> alpha2 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  tysubst_tyrcd tau1 alpha1 (close_tyrcd_wrt_tau alpha2 tyrcd1) = close_tyrcd_wrt_tau alpha2 (tysubst_tyrcd tau1 alpha1 tyrcd1).
+Proof.
+unfold close_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_close_tyrcd_wrt_tau : lngen.
+
 Lemma tysubst_D_close_D_wrt_tau :
 forall D1 tau1 alpha1 alpha2,
   lc_tau tau1 ->  alpha1 <> alpha2 ->
@@ -15772,6 +18047,17 @@ Qed.
 
 #[export] Hint Resolve tsubst_t_close_t_wrt_t : lngen.
 
+Lemma tsubst_tmrcd_close_tmrcd_wrt_t :
+forall tmrcd1 t1 x1 x2,
+  lc_t t1 ->  x1 <> x2 ->
+  x2 `notin` fv_t t1 ->
+  tsubst_tmrcd t1 x1 (close_tmrcd_wrt_t x2 tmrcd1) = close_tmrcd_wrt_t x2 (tsubst_tmrcd t1 x1 tmrcd1).
+Proof.
+unfold close_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_close_tmrcd_wrt_t : lngen.
+
 Lemma tsubst_t_close_t_wrt_tau :
 forall t2 t1 alpha1 x1,
   lc_t t1 ->  x1 `notin` ftv_t t1 ->
@@ -15782,6 +18068,16 @@ Qed.
 
 #[export] Hint Resolve tsubst_t_close_t_wrt_tau : lngen.
 
+Lemma tsubst_tmrcd_close_tmrcd_wrt_tau :
+forall tmrcd1 t1 alpha1 x1,
+  lc_t t1 ->  x1 `notin` ftv_t t1 ->
+  tsubst_tmrcd t1 alpha1 (close_tmrcd_wrt_tau x1 tmrcd1) = close_tmrcd_wrt_tau x1 (tsubst_tmrcd t1 alpha1 tmrcd1).
+Proof.
+unfold close_tmrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_close_tmrcd_wrt_tau : lngen.
+
 Lemma tysubst_t_close_t_wrt_t :
 forall t1 tau1 x1 alpha1,
   lc_tau tau1 ->  tysubst_t tau1 x1 (close_t_wrt_t alpha1 t1) = close_t_wrt_t alpha1 (tysubst_t tau1 x1 t1).
@@ -15790,6 +18086,15 @@ unfold close_t_wrt_t; default_simp.
 Qed.
 
 #[export] Hint Resolve tysubst_t_close_t_wrt_t : lngen.
+
+Lemma tysubst_tmrcd_close_tmrcd_wrt_t :
+forall tmrcd1 tau1 x1 alpha1,
+  lc_tau tau1 ->  tysubst_tmrcd tau1 x1 (close_tmrcd_wrt_t alpha1 tmrcd1) = close_tmrcd_wrt_t alpha1 (tysubst_tmrcd tau1 x1 tmrcd1).
+Proof.
+unfold close_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_tmrcd_close_tmrcd_wrt_t : lngen.
 
 Lemma tysubst_t_close_t_wrt_tau :
 forall t1 tau1 alpha1 alpha2,
@@ -15802,46 +18107,16 @@ Qed.
 
 #[export] Hint Resolve tysubst_t_close_t_wrt_tau : lngen.
 
-Lemma tsubst_v_close_v_wrt_t :
-forall v1 t1 x1 x2,
-  lc_t t1 ->  x1 <> x2 ->
-  x2 `notin` fv_t t1 ->
-  tsubst_v t1 x1 (close_v_wrt_t x2 v1) = close_v_wrt_t x2 (tsubst_v t1 x1 v1).
-Proof.
-unfold close_v_wrt_t; default_simp.
-Qed.
-
-#[export] Hint Resolve tsubst_v_close_v_wrt_t : lngen.
-
-Lemma tsubst_v_close_v_wrt_tau :
-forall v1 t1 alpha1 x1,
-  lc_t t1 ->  x1 `notin` ftv_t t1 ->
-  tsubst_v t1 alpha1 (close_v_wrt_tau x1 v1) = close_v_wrt_tau x1 (tsubst_v t1 alpha1 v1).
-Proof.
-unfold close_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve tsubst_v_close_v_wrt_tau : lngen.
-
-Lemma tysubst_v_close_v_wrt_t :
-forall v1 tau1 x1 alpha1,
-  lc_tau tau1 ->  tysubst_v tau1 x1 (close_v_wrt_t alpha1 v1) = close_v_wrt_t alpha1 (tysubst_v tau1 x1 v1).
-Proof.
-unfold close_v_wrt_t; default_simp.
-Qed.
-
-#[export] Hint Resolve tysubst_v_close_v_wrt_t : lngen.
-
-Lemma tysubst_v_close_v_wrt_tau :
-forall v1 tau1 alpha1 alpha2,
+Lemma tysubst_tmrcd_close_tmrcd_wrt_tau :
+forall tmrcd1 tau1 alpha1 alpha2,
   lc_tau tau1 ->  alpha1 <> alpha2 ->
   alpha2 `notin` ftv_tau tau1 ->
-  tysubst_v tau1 alpha1 (close_v_wrt_tau alpha2 v1) = close_v_wrt_tau alpha2 (tysubst_v tau1 alpha1 v1).
+  tysubst_tmrcd tau1 alpha1 (close_tmrcd_wrt_tau alpha2 tmrcd1) = close_tmrcd_wrt_tau alpha2 (tysubst_tmrcd tau1 alpha1 tmrcd1).
 Proof.
-unfold close_v_wrt_tau; default_simp.
+unfold close_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve tysubst_v_close_v_wrt_tau : lngen.
+#[export] Hint Resolve tysubst_tmrcd_close_tmrcd_wrt_tau : lngen.
 
 Lemma tsubst_K_close_K_wrt_t :
 forall K1 t1 x1 x2,
@@ -15884,6 +18159,47 @@ Qed.
 
 #[export] Hint Resolve tysubst_K_close_K_wrt_tau : lngen.
 
+Lemma tsubst_Krcd_close_Krcd_wrt_t :
+forall Krcd1 t1 x1 x2,
+  lc_t t1 ->  x1 <> x2 ->
+  x2 `notin` fv_t t1 ->
+  tsubst_Krcd t1 x1 (close_Krcd_wrt_t x2 Krcd1) = close_Krcd_wrt_t x2 (tsubst_Krcd t1 x1 Krcd1).
+Proof.
+unfold close_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_close_Krcd_wrt_t : lngen.
+
+Lemma tsubst_Krcd_close_Krcd_wrt_tau :
+forall Krcd1 t1 alpha1 x1,
+  lc_t t1 ->  x1 `notin` ftv_t t1 ->
+  tsubst_Krcd t1 alpha1 (close_Krcd_wrt_tau x1 Krcd1) = close_Krcd_wrt_tau x1 (tsubst_Krcd t1 alpha1 Krcd1).
+Proof.
+unfold close_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_close_Krcd_wrt_tau : lngen.
+
+Lemma tysubst_Krcd_close_Krcd_wrt_t :
+forall Krcd1 tau1 x1 alpha1,
+  lc_tau tau1 ->  tysubst_Krcd tau1 x1 (close_Krcd_wrt_t alpha1 Krcd1) = close_Krcd_wrt_t alpha1 (tysubst_Krcd tau1 x1 Krcd1).
+Proof.
+unfold close_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_close_Krcd_wrt_t : lngen.
+
+Lemma tysubst_Krcd_close_Krcd_wrt_tau :
+forall Krcd1 tau1 alpha1 alpha2,
+  lc_tau tau1 ->  alpha1 <> alpha2 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  tysubst_Krcd tau1 alpha1 (close_Krcd_wrt_tau alpha2 Krcd1) = close_Krcd_wrt_tau alpha2 (tysubst_Krcd tau1 alpha1 Krcd1).
+Proof.
+unfold close_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_close_Krcd_wrt_tau : lngen.
+
 Lemma tysubst_Tau_close_Tau_wrt_tau :
 forall Tau1 tau1 alpha1 alpha2,
   lc_tau tau1 ->  alpha1 <> alpha2 ->
@@ -15908,13 +18224,17 @@ Qed.
 
 (* begin hide *)
 
-Lemma tysubst_tau_degree_tau_wrt_tau_mutual :
+Lemma tysubst_tau_degree_tau_wrt_tau_tysubst_tyrcd_degree_tyrcd_wrt_tau_mutual :
 (forall tau1 tau2 alpha1 n1,
   degree_tau_wrt_tau n1 tau1 ->
   degree_tau_wrt_tau n1 tau2 ->
-  degree_tau_wrt_tau n1 (tysubst_tau tau2 alpha1 tau1)).
+  degree_tau_wrt_tau n1 (tysubst_tau tau2 alpha1 tau1)) /\
+(forall tyrcd1 tau1 alpha1 n1,
+  degree_tyrcd_wrt_tau n1 tyrcd1 ->
+  degree_tau_wrt_tau n1 tau1 ->
+  degree_tyrcd_wrt_tau n1 (tysubst_tyrcd tau1 alpha1 tyrcd1)).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -15926,10 +18246,21 @@ forall tau1 tau2 alpha1 n1,
   degree_tau_wrt_tau n1 tau2 ->
   degree_tau_wrt_tau n1 (tysubst_tau tau2 alpha1 tau1).
 Proof.
-pose proof tysubst_tau_degree_tau_wrt_tau_mutual as H; intuition eauto.
+pose proof tysubst_tau_degree_tau_wrt_tau_tysubst_tyrcd_degree_tyrcd_wrt_tau_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_tau_degree_tau_wrt_tau : lngen.
+
+Lemma tysubst_tyrcd_degree_tyrcd_wrt_tau :
+forall tyrcd1 tau1 alpha1 n1,
+  degree_tyrcd_wrt_tau n1 tyrcd1 ->
+  degree_tau_wrt_tau n1 tau1 ->
+  degree_tyrcd_wrt_tau n1 (tysubst_tyrcd tau1 alpha1 tyrcd1).
+Proof.
+pose proof tysubst_tau_degree_tau_wrt_tau_tysubst_tyrcd_degree_tyrcd_wrt_tau_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_degree_tyrcd_wrt_tau : lngen.
 
 (* begin hide *)
 
@@ -16033,13 +18364,17 @@ Qed.
 
 (* begin hide *)
 
-Lemma tsubst_t_degree_t_wrt_t_mutual :
+Lemma tsubst_t_degree_t_wrt_t_tsubst_tmrcd_degree_tmrcd_wrt_t_mutual :
 (forall t1 t2 x1 n1,
   degree_t_wrt_t n1 t1 ->
   degree_t_wrt_t n1 t2 ->
-  degree_t_wrt_t n1 (tsubst_t t2 x1 t1)).
+  degree_t_wrt_t n1 (tsubst_t t2 x1 t1)) /\
+(forall tmrcd1 t1 x1 n1,
+  degree_tmrcd_wrt_t n1 tmrcd1 ->
+  degree_t_wrt_t n1 t1 ->
+  degree_tmrcd_wrt_t n1 (tsubst_tmrcd t1 x1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -16051,20 +18386,35 @@ forall t1 t2 x1 n1,
   degree_t_wrt_t n1 t2 ->
   degree_t_wrt_t n1 (tsubst_t t2 x1 t1).
 Proof.
-pose proof tsubst_t_degree_t_wrt_t_mutual as H; intuition eauto.
+pose proof tsubst_t_degree_t_wrt_t_tsubst_tmrcd_degree_tmrcd_wrt_t_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tsubst_t_degree_t_wrt_t : lngen.
 
+Lemma tsubst_tmrcd_degree_tmrcd_wrt_t :
+forall tmrcd1 t1 x1 n1,
+  degree_tmrcd_wrt_t n1 tmrcd1 ->
+  degree_t_wrt_t n1 t1 ->
+  degree_tmrcd_wrt_t n1 (tsubst_tmrcd t1 x1 tmrcd1).
+Proof.
+pose proof tsubst_t_degree_t_wrt_t_tsubst_tmrcd_degree_tmrcd_wrt_t_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_degree_tmrcd_wrt_t : lngen.
+
 (* begin hide *)
 
-Lemma tsubst_t_degree_t_wrt_tau_mutual :
+Lemma tsubst_t_degree_t_wrt_tau_tsubst_tmrcd_degree_tmrcd_wrt_tau_mutual :
 (forall t1 t2 x1 n1,
   degree_t_wrt_tau n1 t1 ->
   degree_t_wrt_tau n1 t2 ->
-  degree_t_wrt_tau n1 (tsubst_t t2 x1 t1)).
+  degree_t_wrt_tau n1 (tsubst_t t2 x1 t1)) /\
+(forall tmrcd1 t1 x1 n1,
+  degree_tmrcd_wrt_tau n1 tmrcd1 ->
+  degree_t_wrt_tau n1 t1 ->
+  degree_tmrcd_wrt_tau n1 (tsubst_tmrcd t1 x1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -16076,19 +18426,33 @@ forall t1 t2 x1 n1,
   degree_t_wrt_tau n1 t2 ->
   degree_t_wrt_tau n1 (tsubst_t t2 x1 t1).
 Proof.
-pose proof tsubst_t_degree_t_wrt_tau_mutual as H; intuition eauto.
+pose proof tsubst_t_degree_t_wrt_tau_tsubst_tmrcd_degree_tmrcd_wrt_tau_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tsubst_t_degree_t_wrt_tau : lngen.
 
+Lemma tsubst_tmrcd_degree_tmrcd_wrt_tau :
+forall tmrcd1 t1 x1 n1,
+  degree_tmrcd_wrt_tau n1 tmrcd1 ->
+  degree_t_wrt_tau n1 t1 ->
+  degree_tmrcd_wrt_tau n1 (tsubst_tmrcd t1 x1 tmrcd1).
+Proof.
+pose proof tsubst_t_degree_t_wrt_tau_tsubst_tmrcd_degree_tmrcd_wrt_tau_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_degree_tmrcd_wrt_tau : lngen.
+
 (* begin hide *)
 
-Lemma tysubst_t_degree_t_wrt_t_mutual :
+Lemma tysubst_t_degree_t_wrt_t_tysubst_tmrcd_degree_tmrcd_wrt_t_mutual :
 (forall t1 tau1 alpha1 n1,
   degree_t_wrt_t n1 t1 ->
-  degree_t_wrt_t n1 (tysubst_t tau1 alpha1 t1)).
+  degree_t_wrt_t n1 (tysubst_t tau1 alpha1 t1)) /\
+(forall tmrcd1 tau1 alpha1 n1,
+  degree_tmrcd_wrt_t n1 tmrcd1 ->
+  degree_tmrcd_wrt_t n1 (tysubst_tmrcd tau1 alpha1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -16099,20 +18463,34 @@ forall t1 tau1 alpha1 n1,
   degree_t_wrt_t n1 t1 ->
   degree_t_wrt_t n1 (tysubst_t tau1 alpha1 t1).
 Proof.
-pose proof tysubst_t_degree_t_wrt_t_mutual as H; intuition eauto.
+pose proof tysubst_t_degree_t_wrt_t_tysubst_tmrcd_degree_tmrcd_wrt_t_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_t_degree_t_wrt_t : lngen.
 
+Lemma tysubst_tmrcd_degree_tmrcd_wrt_t :
+forall tmrcd1 tau1 alpha1 n1,
+  degree_tmrcd_wrt_t n1 tmrcd1 ->
+  degree_tmrcd_wrt_t n1 (tysubst_tmrcd tau1 alpha1 tmrcd1).
+Proof.
+pose proof tysubst_t_degree_t_wrt_t_tysubst_tmrcd_degree_tmrcd_wrt_t_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_tmrcd_degree_tmrcd_wrt_t : lngen.
+
 (* begin hide *)
 
-Lemma tysubst_t_degree_t_wrt_tau_mutual :
+Lemma tysubst_t_degree_t_wrt_tau_tysubst_tmrcd_degree_tmrcd_wrt_tau_mutual :
 (forall t1 tau1 alpha1 n1,
   degree_t_wrt_tau n1 t1 ->
   degree_tau_wrt_tau n1 tau1 ->
-  degree_t_wrt_tau n1 (tysubst_t tau1 alpha1 t1)).
+  degree_t_wrt_tau n1 (tysubst_t tau1 alpha1 t1)) /\
+(forall tmrcd1 tau1 alpha1 n1,
+  degree_tmrcd_wrt_tau n1 tmrcd1 ->
+  degree_tau_wrt_tau n1 tau1 ->
+  degree_tmrcd_wrt_tau n1 (tysubst_tmrcd tau1 alpha1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -16124,108 +18502,21 @@ forall t1 tau1 alpha1 n1,
   degree_tau_wrt_tau n1 tau1 ->
   degree_t_wrt_tau n1 (tysubst_t tau1 alpha1 t1).
 Proof.
-pose proof tysubst_t_degree_t_wrt_tau_mutual as H; intuition eauto.
+pose proof tysubst_t_degree_t_wrt_tau_tysubst_tmrcd_degree_tmrcd_wrt_tau_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_t_degree_t_wrt_tau : lngen.
 
-(* begin hide *)
-
-Lemma tsubst_v_degree_v_wrt_t_mutual :
-(forall v1 t1 x1 n1,
-  degree_v_wrt_t n1 v1 ->
-  degree_t_wrt_t n1 t1 ->
-  degree_v_wrt_t n1 (tsubst_v t1 x1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma tsubst_v_degree_v_wrt_t :
-forall v1 t1 x1 n1,
-  degree_v_wrt_t n1 v1 ->
-  degree_t_wrt_t n1 t1 ->
-  degree_v_wrt_t n1 (tsubst_v t1 x1 v1).
-Proof.
-pose proof tsubst_v_degree_v_wrt_t_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tsubst_v_degree_v_wrt_t : lngen.
-
-(* begin hide *)
-
-Lemma tsubst_v_degree_v_wrt_tau_mutual :
-(forall v1 t1 x1 n1,
-  degree_v_wrt_tau n1 v1 ->
-  degree_t_wrt_tau n1 t1 ->
-  degree_v_wrt_tau n1 (tsubst_v t1 x1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma tsubst_v_degree_v_wrt_tau :
-forall v1 t1 x1 n1,
-  degree_v_wrt_tau n1 v1 ->
-  degree_t_wrt_tau n1 t1 ->
-  degree_v_wrt_tau n1 (tsubst_v t1 x1 v1).
-Proof.
-pose proof tsubst_v_degree_v_wrt_tau_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tsubst_v_degree_v_wrt_tau : lngen.
-
-(* begin hide *)
-
-Lemma tysubst_v_degree_v_wrt_t_mutual :
-(forall v1 tau1 alpha1 n1,
-  degree_v_wrt_t n1 v1 ->
-  degree_v_wrt_t n1 (tysubst_v tau1 alpha1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma tysubst_v_degree_v_wrt_t :
-forall v1 tau1 alpha1 n1,
-  degree_v_wrt_t n1 v1 ->
-  degree_v_wrt_t n1 (tysubst_v tau1 alpha1 v1).
-Proof.
-pose proof tysubst_v_degree_v_wrt_t_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tysubst_v_degree_v_wrt_t : lngen.
-
-(* begin hide *)
-
-Lemma tysubst_v_degree_v_wrt_tau_mutual :
-(forall v1 tau1 alpha1 n1,
-  degree_v_wrt_tau n1 v1 ->
+Lemma tysubst_tmrcd_degree_tmrcd_wrt_tau :
+forall tmrcd1 tau1 alpha1 n1,
+  degree_tmrcd_wrt_tau n1 tmrcd1 ->
   degree_tau_wrt_tau n1 tau1 ->
-  degree_v_wrt_tau n1 (tysubst_v tau1 alpha1 v1)).
+  degree_tmrcd_wrt_tau n1 (tysubst_tmrcd tau1 alpha1 tmrcd1).
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof tysubst_t_degree_t_wrt_tau_tysubst_tmrcd_degree_tmrcd_wrt_tau_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-Lemma tysubst_v_degree_v_wrt_tau :
-forall v1 tau1 alpha1 n1,
-  degree_v_wrt_tau n1 v1 ->
-  degree_tau_wrt_tau n1 tau1 ->
-  degree_v_wrt_tau n1 (tysubst_v tau1 alpha1 v1).
-Proof.
-pose proof tysubst_v_degree_v_wrt_tau_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tysubst_v_degree_v_wrt_tau : lngen.
+#[export] Hint Resolve tysubst_tmrcd_degree_tmrcd_wrt_tau : lngen.
 
 (* begin hide *)
 
@@ -16327,6 +18618,104 @@ Qed.
 
 (* begin hide *)
 
+Lemma tsubst_Krcd_degree_Krcd_wrt_t_mutual :
+(forall Krcd1 t1 x1 n1,
+  degree_Krcd_wrt_t n1 Krcd1 ->
+  degree_t_wrt_t n1 t1 ->
+  degree_Krcd_wrt_t n1 (tsubst_Krcd t1 x1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tsubst_Krcd_degree_Krcd_wrt_t :
+forall Krcd1 t1 x1 n1,
+  degree_Krcd_wrt_t n1 Krcd1 ->
+  degree_t_wrt_t n1 t1 ->
+  degree_Krcd_wrt_t n1 (tsubst_Krcd t1 x1 Krcd1).
+Proof.
+pose proof tsubst_Krcd_degree_Krcd_wrt_t_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_degree_Krcd_wrt_t : lngen.
+
+(* begin hide *)
+
+Lemma tsubst_Krcd_degree_Krcd_wrt_tau_mutual :
+(forall Krcd1 t1 x1 n1,
+  degree_Krcd_wrt_tau n1 Krcd1 ->
+  degree_t_wrt_tau n1 t1 ->
+  degree_Krcd_wrt_tau n1 (tsubst_Krcd t1 x1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tsubst_Krcd_degree_Krcd_wrt_tau :
+forall Krcd1 t1 x1 n1,
+  degree_Krcd_wrt_tau n1 Krcd1 ->
+  degree_t_wrt_tau n1 t1 ->
+  degree_Krcd_wrt_tau n1 (tsubst_Krcd t1 x1 Krcd1).
+Proof.
+pose proof tsubst_Krcd_degree_Krcd_wrt_tau_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_degree_Krcd_wrt_tau : lngen.
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_degree_Krcd_wrt_t_mutual :
+(forall Krcd1 tau1 alpha1 n1,
+  degree_Krcd_wrt_t n1 Krcd1 ->
+  degree_Krcd_wrt_t n1 (tysubst_Krcd tau1 alpha1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tysubst_Krcd_degree_Krcd_wrt_t :
+forall Krcd1 tau1 alpha1 n1,
+  degree_Krcd_wrt_t n1 Krcd1 ->
+  degree_Krcd_wrt_t n1 (tysubst_Krcd tau1 alpha1 Krcd1).
+Proof.
+pose proof tysubst_Krcd_degree_Krcd_wrt_t_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_degree_Krcd_wrt_t : lngen.
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_degree_Krcd_wrt_tau_mutual :
+(forall Krcd1 tau1 alpha1 n1,
+  degree_Krcd_wrt_tau n1 Krcd1 ->
+  degree_tau_wrt_tau n1 tau1 ->
+  degree_Krcd_wrt_tau n1 (tysubst_Krcd tau1 alpha1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tysubst_Krcd_degree_Krcd_wrt_tau :
+forall Krcd1 tau1 alpha1 n1,
+  degree_Krcd_wrt_tau n1 Krcd1 ->
+  degree_tau_wrt_tau n1 tau1 ->
+  degree_Krcd_wrt_tau n1 (tysubst_Krcd tau1 alpha1 Krcd1).
+Proof.
+pose proof tysubst_Krcd_degree_Krcd_wrt_tau_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_degree_Krcd_wrt_tau : lngen.
+
+(* begin hide *)
+
 Lemma tysubst_Tau_degree_Tau_wrt_tau_mutual :
 (forall Tau1 tau1 alpha1 n1,
   degree_Tau_wrt_tau n1 Tau1 ->
@@ -16377,12 +18766,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma tysubst_tau_fresh_eq_mutual :
+Lemma tysubst_tau_fresh_eq_tysubst_tyrcd_fresh_eq_mutual :
 (forall tau2 tau1 alpha1,
   alpha1 `notin` ftv_tau tau2 ->
-  tysubst_tau tau1 alpha1 tau2 = tau2).
+  tysubst_tau tau1 alpha1 tau2 = tau2) /\
+(forall tyrcd1 tau1 alpha1,
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  tysubst_tyrcd tau1 alpha1 tyrcd1 = tyrcd1).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -16393,11 +18785,22 @@ forall tau2 tau1 alpha1,
   alpha1 `notin` ftv_tau tau2 ->
   tysubst_tau tau1 alpha1 tau2 = tau2.
 Proof.
-pose proof tysubst_tau_fresh_eq_mutual as H; intuition eauto.
+pose proof tysubst_tau_fresh_eq_tysubst_tyrcd_fresh_eq_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_tau_fresh_eq : lngen.
 #[export] Hint Rewrite tysubst_tau_fresh_eq using solve [auto] : lngen.
+
+Lemma tysubst_tyrcd_fresh_eq :
+forall tyrcd1 tau1 alpha1,
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  tysubst_tyrcd tau1 alpha1 tyrcd1 = tyrcd1.
+Proof.
+pose proof tysubst_tau_fresh_eq_tysubst_tyrcd_fresh_eq_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_fresh_eq : lngen.
+#[export] Hint Rewrite tysubst_tyrcd_fresh_eq using solve [auto] : lngen.
 
 (* begin hide *)
 
@@ -16497,12 +18900,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma tsubst_t_fresh_eq_mutual :
+Lemma tsubst_t_fresh_eq_tsubst_tmrcd_fresh_eq_mutual :
 (forall t2 t1 x1,
   x1 `notin` fv_t t2 ->
-  tsubst_t t1 x1 t2 = t2).
+  tsubst_t t1 x1 t2 = t2) /\
+(forall tmrcd1 t1 x1,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  tsubst_tmrcd t1 x1 tmrcd1 = tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -16513,20 +18919,34 @@ forall t2 t1 x1,
   x1 `notin` fv_t t2 ->
   tsubst_t t1 x1 t2 = t2.
 Proof.
-pose proof tsubst_t_fresh_eq_mutual as H; intuition eauto.
+pose proof tsubst_t_fresh_eq_tsubst_tmrcd_fresh_eq_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tsubst_t_fresh_eq : lngen.
 #[export] Hint Rewrite tsubst_t_fresh_eq using solve [auto] : lngen.
 
+Lemma tsubst_tmrcd_fresh_eq :
+forall tmrcd1 t1 x1,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  tsubst_tmrcd t1 x1 tmrcd1 = tmrcd1.
+Proof.
+pose proof tsubst_t_fresh_eq_tsubst_tmrcd_fresh_eq_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_fresh_eq : lngen.
+#[export] Hint Rewrite tsubst_tmrcd_fresh_eq using solve [auto] : lngen.
+
 (* begin hide *)
 
-Lemma tysubst_t_fresh_eq_mutual :
+Lemma tysubst_t_fresh_eq_tysubst_tmrcd_fresh_eq_mutual :
 (forall t1 tau1 alpha1,
   alpha1 `notin` ftv_t t1 ->
-  tysubst_t tau1 alpha1 t1 = t1).
+  tysubst_t tau1 alpha1 t1 = t1) /\
+(forall tmrcd1 tau1 alpha1,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  tysubst_tmrcd tau1 alpha1 tmrcd1 = tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -16537,59 +18957,22 @@ forall t1 tau1 alpha1,
   alpha1 `notin` ftv_t t1 ->
   tysubst_t tau1 alpha1 t1 = t1.
 Proof.
-pose proof tysubst_t_fresh_eq_mutual as H; intuition eauto.
+pose proof tysubst_t_fresh_eq_tysubst_tmrcd_fresh_eq_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_t_fresh_eq : lngen.
 #[export] Hint Rewrite tysubst_t_fresh_eq using solve [auto] : lngen.
 
-(* begin hide *)
-
-Lemma tsubst_v_fresh_eq_mutual :
-(forall v1 t1 x1,
-  x1 `notin` fv_v v1 ->
-  tsubst_v t1 x1 v1 = v1).
+Lemma tysubst_tmrcd_fresh_eq :
+forall tmrcd1 tau1 alpha1,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  tysubst_tmrcd tau1 alpha1 tmrcd1 = tmrcd1.
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof tysubst_t_fresh_eq_tysubst_tmrcd_fresh_eq_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-Lemma tsubst_v_fresh_eq :
-forall v1 t1 x1,
-  x1 `notin` fv_v v1 ->
-  tsubst_v t1 x1 v1 = v1.
-Proof.
-pose proof tsubst_v_fresh_eq_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tsubst_v_fresh_eq : lngen.
-#[export] Hint Rewrite tsubst_v_fresh_eq using solve [auto] : lngen.
-
-(* begin hide *)
-
-Lemma tysubst_v_fresh_eq_mutual :
-(forall v1 tau1 alpha1,
-  alpha1 `notin` ftv_v v1 ->
-  tysubst_v tau1 alpha1 v1 = v1).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma tysubst_v_fresh_eq :
-forall v1 tau1 alpha1,
-  alpha1 `notin` ftv_v v1 ->
-  tysubst_v tau1 alpha1 v1 = v1.
-Proof.
-pose proof tysubst_v_fresh_eq_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tysubst_v_fresh_eq : lngen.
-#[export] Hint Rewrite tysubst_v_fresh_eq using solve [auto] : lngen.
+#[export] Hint Resolve tysubst_tmrcd_fresh_eq : lngen.
+#[export] Hint Rewrite tysubst_tmrcd_fresh_eq using solve [auto] : lngen.
 
 (* begin hide *)
 
@@ -16641,6 +19024,54 @@ Qed.
 
 (* begin hide *)
 
+Lemma tsubst_Krcd_fresh_eq_mutual :
+(forall Krcd1 t1 x1,
+  x1 `notin` fv_Krcd Krcd1 ->
+  tsubst_Krcd t1 x1 Krcd1 = Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tsubst_Krcd_fresh_eq :
+forall Krcd1 t1 x1,
+  x1 `notin` fv_Krcd Krcd1 ->
+  tsubst_Krcd t1 x1 Krcd1 = Krcd1.
+Proof.
+pose proof tsubst_Krcd_fresh_eq_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_fresh_eq : lngen.
+#[export] Hint Rewrite tsubst_Krcd_fresh_eq using solve [auto] : lngen.
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_fresh_eq_mutual :
+(forall Krcd1 tau1 alpha1,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  tysubst_Krcd tau1 alpha1 Krcd1 = Krcd1).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tysubst_Krcd_fresh_eq :
+forall Krcd1 tau1 alpha1,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  tysubst_Krcd tau1 alpha1 Krcd1 = Krcd1.
+Proof.
+pose proof tysubst_Krcd_fresh_eq_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_fresh_eq : lngen.
+#[export] Hint Rewrite tysubst_Krcd_fresh_eq using solve [auto] : lngen.
+
+(* begin hide *)
+
 Lemma tysubst_Tau_fresh_eq_mutual :
 (forall Tau1 tau1 alpha1,
   alpha1 `notin` ftv_Tau Tau1 ->
@@ -16689,12 +19120,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma tysubst_tau_fresh_same_mutual :
+Lemma tysubst_tau_fresh_same_tysubst_tyrcd_fresh_same_mutual :
 (forall tau2 tau1 alpha1,
   alpha1 `notin` ftv_tau tau1 ->
-  alpha1 `notin` ftv_tau (tysubst_tau tau1 alpha1 tau2)).
+  alpha1 `notin` ftv_tau (tysubst_tau tau1 alpha1 tau2)) /\
+(forall tyrcd1 tau1 alpha1,
+  alpha1 `notin` ftv_tau tau1 ->
+  alpha1 `notin` ftv_tyrcd (tysubst_tyrcd tau1 alpha1 tyrcd1)).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -16705,10 +19139,20 @@ forall tau2 tau1 alpha1,
   alpha1 `notin` ftv_tau tau1 ->
   alpha1 `notin` ftv_tau (tysubst_tau tau1 alpha1 tau2).
 Proof.
-pose proof tysubst_tau_fresh_same_mutual as H; intuition eauto.
+pose proof tysubst_tau_fresh_same_tysubst_tyrcd_fresh_same_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_tau_fresh_same : lngen.
+
+Lemma tysubst_tyrcd_fresh_same :
+forall tyrcd1 tau1 alpha1,
+  alpha1 `notin` ftv_tau tau1 ->
+  alpha1 `notin` ftv_tyrcd (tysubst_tyrcd tau1 alpha1 tyrcd1).
+Proof.
+pose proof tysubst_tau_fresh_same_tysubst_tyrcd_fresh_same_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_fresh_same : lngen.
 
 (* begin hide *)
 
@@ -16804,12 +19248,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma tsubst_t_fresh_same_mutual :
+Lemma tsubst_t_fresh_same_tsubst_tmrcd_fresh_same_mutual :
 (forall t2 t1 x1,
   x1 `notin` fv_t t1 ->
-  x1 `notin` fv_t (tsubst_t t1 x1 t2)).
+  x1 `notin` fv_t (tsubst_t t1 x1 t2)) /\
+(forall tmrcd1 t1 x1,
+  x1 `notin` fv_t t1 ->
+  x1 `notin` fv_tmrcd (tsubst_tmrcd t1 x1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -16820,19 +19267,32 @@ forall t2 t1 x1,
   x1 `notin` fv_t t1 ->
   x1 `notin` fv_t (tsubst_t t1 x1 t2).
 Proof.
-pose proof tsubst_t_fresh_same_mutual as H; intuition eauto.
+pose proof tsubst_t_fresh_same_tsubst_tmrcd_fresh_same_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tsubst_t_fresh_same : lngen.
 
+Lemma tsubst_tmrcd_fresh_same :
+forall tmrcd1 t1 x1,
+  x1 `notin` fv_t t1 ->
+  x1 `notin` fv_tmrcd (tsubst_tmrcd t1 x1 tmrcd1).
+Proof.
+pose proof tsubst_t_fresh_same_tsubst_tmrcd_fresh_same_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_fresh_same : lngen.
+
 (* begin hide *)
 
-Lemma tysubst_t_fresh_same_mutual :
+Lemma tysubst_t_fresh_same_tysubst_tmrcd_fresh_same_mutual :
 (forall t1 tau1 alpha1,
   alpha1 `notin` ftv_tau tau1 ->
-  alpha1 `notin` ftv_t (tysubst_t tau1 alpha1 t1)).
+  alpha1 `notin` ftv_t (tysubst_t tau1 alpha1 t1)) /\
+(forall tmrcd1 tau1 alpha1,
+  alpha1 `notin` ftv_tau tau1 ->
+  alpha1 `notin` ftv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -16843,56 +19303,20 @@ forall t1 tau1 alpha1,
   alpha1 `notin` ftv_tau tau1 ->
   alpha1 `notin` ftv_t (tysubst_t tau1 alpha1 t1).
 Proof.
-pose proof tysubst_t_fresh_same_mutual as H; intuition eauto.
+pose proof tysubst_t_fresh_same_tysubst_tmrcd_fresh_same_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_t_fresh_same : lngen.
 
-(* begin hide *)
-
-Lemma tsubst_v_fresh_same_mutual :
-(forall v1 t1 x1,
-  x1 `notin` fv_t t1 ->
-  x1 `notin` fv_v (tsubst_v t1 x1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma tsubst_v_fresh_same :
-forall v1 t1 x1,
-  x1 `notin` fv_t t1 ->
-  x1 `notin` fv_v (tsubst_v t1 x1 v1).
-Proof.
-pose proof tsubst_v_fresh_same_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tsubst_v_fresh_same : lngen.
-
-(* begin hide *)
-
-Lemma tysubst_v_fresh_same_mutual :
-(forall v1 tau1 alpha1,
+Lemma tysubst_tmrcd_fresh_same :
+forall tmrcd1 tau1 alpha1,
   alpha1 `notin` ftv_tau tau1 ->
-  alpha1 `notin` ftv_v (tysubst_v tau1 alpha1 v1)).
+  alpha1 `notin` ftv_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1).
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof tysubst_t_fresh_same_tysubst_tmrcd_fresh_same_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-Lemma tysubst_v_fresh_same :
-forall v1 tau1 alpha1,
-  alpha1 `notin` ftv_tau tau1 ->
-  alpha1 `notin` ftv_v (tysubst_v tau1 alpha1 v1).
-Proof.
-pose proof tysubst_v_fresh_same_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tysubst_v_fresh_same : lngen.
+#[export] Hint Resolve tysubst_tmrcd_fresh_same : lngen.
 
 (* begin hide *)
 
@@ -16942,6 +19366,52 @@ Qed.
 
 (* begin hide *)
 
+Lemma tsubst_Krcd_fresh_same_mutual :
+(forall Krcd1 t1 x1,
+  x1 `notin` fv_t t1 ->
+  x1 `notin` fv_Krcd (tsubst_Krcd t1 x1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tsubst_Krcd_fresh_same :
+forall Krcd1 t1 x1,
+  x1 `notin` fv_t t1 ->
+  x1 `notin` fv_Krcd (tsubst_Krcd t1 x1 Krcd1).
+Proof.
+pose proof tsubst_Krcd_fresh_same_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_fresh_same : lngen.
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_fresh_same_mutual :
+(forall Krcd1 tau1 alpha1,
+  alpha1 `notin` ftv_tau tau1 ->
+  alpha1 `notin` ftv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tysubst_Krcd_fresh_same :
+forall Krcd1 tau1 alpha1,
+  alpha1 `notin` ftv_tau tau1 ->
+  alpha1 `notin` ftv_Krcd (tysubst_Krcd tau1 alpha1 Krcd1).
+Proof.
+pose proof tysubst_Krcd_fresh_same_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_fresh_same : lngen.
+
+(* begin hide *)
+
 Lemma tysubst_Tau_fresh_same_mutual :
 (forall Tau1 tau1 alpha1,
   alpha1 `notin` ftv_tau tau1 ->
@@ -16988,13 +19458,17 @@ Qed.
 
 (* begin hide *)
 
-Lemma tysubst_tau_fresh_mutual :
+Lemma tysubst_tau_fresh_tysubst_tyrcd_fresh_mutual :
 (forall tau2 tau1 alpha1 alpha2,
   alpha1 `notin` ftv_tau tau2 ->
   alpha1 `notin` ftv_tau tau1 ->
-  alpha1 `notin` ftv_tau (tysubst_tau tau1 alpha2 tau2)).
+  alpha1 `notin` ftv_tau (tysubst_tau tau1 alpha2 tau2)) /\
+(forall tyrcd1 tau1 alpha1 alpha2,
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  alpha1 `notin` ftv_tau tau1 ->
+  alpha1 `notin` ftv_tyrcd (tysubst_tyrcd tau1 alpha2 tyrcd1)).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -17006,10 +19480,21 @@ forall tau2 tau1 alpha1 alpha2,
   alpha1 `notin` ftv_tau tau1 ->
   alpha1 `notin` ftv_tau (tysubst_tau tau1 alpha2 tau2).
 Proof.
-pose proof tysubst_tau_fresh_mutual as H; intuition eauto.
+pose proof tysubst_tau_fresh_tysubst_tyrcd_fresh_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_tau_fresh : lngen.
+
+Lemma tysubst_tyrcd_fresh :
+forall tyrcd1 tau1 alpha1 alpha2,
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  alpha1 `notin` ftv_tau tau1 ->
+  alpha1 `notin` ftv_tyrcd (tysubst_tyrcd tau1 alpha2 tyrcd1).
+Proof.
+pose proof tysubst_tau_fresh_tysubst_tyrcd_fresh_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_fresh : lngen.
 
 (* begin hide *)
 
@@ -17113,13 +19598,17 @@ Qed.
 
 (* begin hide *)
 
-Lemma tsubst_t_fresh_mutual :
+Lemma tsubst_t_fresh_tsubst_tmrcd_fresh_mutual :
 (forall t2 t1 x1 x2,
   x1 `notin` fv_t t2 ->
   x1 `notin` fv_t t1 ->
-  x1 `notin` fv_t (tsubst_t t1 x2 t2)).
+  x1 `notin` fv_t (tsubst_t t1 x2 t2)) /\
+(forall tmrcd1 t1 x1 x2,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  x1 `notin` fv_t t1 ->
+  x1 `notin` fv_tmrcd (tsubst_tmrcd t1 x2 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -17131,20 +19620,35 @@ forall t2 t1 x1 x2,
   x1 `notin` fv_t t1 ->
   x1 `notin` fv_t (tsubst_t t1 x2 t2).
 Proof.
-pose proof tsubst_t_fresh_mutual as H; intuition eauto.
+pose proof tsubst_t_fresh_tsubst_tmrcd_fresh_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tsubst_t_fresh : lngen.
 
+Lemma tsubst_tmrcd_fresh :
+forall tmrcd1 t1 x1 x2,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  x1 `notin` fv_t t1 ->
+  x1 `notin` fv_tmrcd (tsubst_tmrcd t1 x2 tmrcd1).
+Proof.
+pose proof tsubst_t_fresh_tsubst_tmrcd_fresh_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_fresh : lngen.
+
 (* begin hide *)
 
-Lemma tysubst_t_fresh_mutual :
+Lemma tysubst_t_fresh_tysubst_tmrcd_fresh_mutual :
 (forall t1 tau1 alpha1 alpha2,
   alpha1 `notin` ftv_t t1 ->
   alpha1 `notin` ftv_tau tau1 ->
-  alpha1 `notin` ftv_t (tysubst_t tau1 alpha2 t1)).
+  alpha1 `notin` ftv_t (tysubst_t tau1 alpha2 t1)) /\
+(forall tmrcd1 tau1 alpha1 alpha2,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  alpha1 `notin` ftv_tau tau1 ->
+  alpha1 `notin` ftv_tmrcd (tysubst_tmrcd tau1 alpha2 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -17156,60 +19660,21 @@ forall t1 tau1 alpha1 alpha2,
   alpha1 `notin` ftv_tau tau1 ->
   alpha1 `notin` ftv_t (tysubst_t tau1 alpha2 t1).
 Proof.
-pose proof tysubst_t_fresh_mutual as H; intuition eauto.
+pose proof tysubst_t_fresh_tysubst_tmrcd_fresh_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_t_fresh : lngen.
 
-(* begin hide *)
-
-Lemma tsubst_v_fresh_mutual :
-(forall v1 t1 x1 x2,
-  x1 `notin` fv_v v1 ->
-  x1 `notin` fv_t t1 ->
-  x1 `notin` fv_v (tsubst_v t1 x2 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma tsubst_v_fresh :
-forall v1 t1 x1 x2,
-  x1 `notin` fv_v v1 ->
-  x1 `notin` fv_t t1 ->
-  x1 `notin` fv_v (tsubst_v t1 x2 v1).
-Proof.
-pose proof tsubst_v_fresh_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tsubst_v_fresh : lngen.
-
-(* begin hide *)
-
-Lemma tysubst_v_fresh_mutual :
-(forall v1 tau1 alpha1 alpha2,
-  alpha1 `notin` ftv_v v1 ->
+Lemma tysubst_tmrcd_fresh :
+forall tmrcd1 tau1 alpha1 alpha2,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
   alpha1 `notin` ftv_tau tau1 ->
-  alpha1 `notin` ftv_v (tysubst_v tau1 alpha2 v1)).
+  alpha1 `notin` ftv_tmrcd (tysubst_tmrcd tau1 alpha2 tmrcd1).
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof tysubst_t_fresh_tysubst_tmrcd_fresh_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-Lemma tysubst_v_fresh :
-forall v1 tau1 alpha1 alpha2,
-  alpha1 `notin` ftv_v v1 ->
-  alpha1 `notin` ftv_tau tau1 ->
-  alpha1 `notin` ftv_v (tysubst_v tau1 alpha2 v1).
-Proof.
-pose proof tysubst_v_fresh_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tysubst_v_fresh : lngen.
+#[export] Hint Resolve tysubst_tmrcd_fresh : lngen.
 
 (* begin hide *)
 
@@ -17260,6 +19725,56 @@ pose proof tysubst_K_fresh_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_K_fresh : lngen.
+
+(* begin hide *)
+
+Lemma tsubst_Krcd_fresh_mutual :
+(forall Krcd1 t1 x1 x2,
+  x1 `notin` fv_Krcd Krcd1 ->
+  x1 `notin` fv_t t1 ->
+  x1 `notin` fv_Krcd (tsubst_Krcd t1 x2 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tsubst_Krcd_fresh :
+forall Krcd1 t1 x1 x2,
+  x1 `notin` fv_Krcd Krcd1 ->
+  x1 `notin` fv_t t1 ->
+  x1 `notin` fv_Krcd (tsubst_Krcd t1 x2 Krcd1).
+Proof.
+pose proof tsubst_Krcd_fresh_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_fresh : lngen.
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_fresh_mutual :
+(forall Krcd1 tau1 alpha1 alpha2,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  alpha1 `notin` ftv_tau tau1 ->
+  alpha1 `notin` ftv_Krcd (tysubst_Krcd tau1 alpha2 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tysubst_Krcd_fresh :
+forall Krcd1 tau1 alpha1 alpha2,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  alpha1 `notin` ftv_tau tau1 ->
+  alpha1 `notin` ftv_Krcd (tysubst_Krcd tau1 alpha2 Krcd1).
+Proof.
+pose proof tysubst_Krcd_fresh_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_fresh : lngen.
 
 (* begin hide *)
 
@@ -17322,6 +19837,17 @@ Qed.
 
 #[export] Hint Resolve tysubst_tau_lc_tau : lngen.
 
+Lemma tysubst_tyrcd_lc_tyrcd :
+forall tyrcd1 tau1 alpha1,
+  lc_tyrcd tyrcd1 ->
+  lc_tau tau1 ->
+  lc_tyrcd (tysubst_tyrcd tau1 alpha1 tyrcd1).
+Proof.
+default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_lc_tyrcd : lngen.
+
 Lemma tysubst_D_lc_D :
 forall D1 tau1 alpha1,
   lc_D D1 ->
@@ -17377,6 +19903,17 @@ Qed.
 
 #[export] Hint Resolve tsubst_t_lc_t : lngen.
 
+Lemma tsubst_tmrcd_lc_tmrcd :
+forall tmrcd1 t1 x1,
+  lc_tmrcd tmrcd1 ->
+  lc_t t1 ->
+  lc_tmrcd (tsubst_tmrcd t1 x1 tmrcd1).
+Proof.
+default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_lc_tmrcd : lngen.
+
 Lemma tysubst_t_lc_t :
 forall t1 tau1 alpha1,
   lc_t t1 ->
@@ -17388,27 +19925,16 @@ Qed.
 
 #[export] Hint Resolve tysubst_t_lc_t : lngen.
 
-Lemma tsubst_v_lc_v :
-forall v1 t1 x1,
-  lc_v v1 ->
-  lc_t t1 ->
-  lc_v (tsubst_v t1 x1 v1).
-Proof.
-default_simp.
-Qed.
-
-#[export] Hint Resolve tsubst_v_lc_v : lngen.
-
-Lemma tysubst_v_lc_v :
-forall v1 tau1 alpha1,
-  lc_v v1 ->
+Lemma tysubst_tmrcd_lc_tmrcd :
+forall tmrcd1 tau1 alpha1,
+  lc_tmrcd tmrcd1 ->
   lc_tau tau1 ->
-  lc_v (tysubst_v tau1 alpha1 v1).
+  lc_tmrcd (tysubst_tmrcd tau1 alpha1 tmrcd1).
 Proof.
 default_simp.
 Qed.
 
-#[export] Hint Resolve tysubst_v_lc_v : lngen.
+#[export] Hint Resolve tysubst_tmrcd_lc_tmrcd : lngen.
 
 Lemma tsubst_K_lc_K :
 forall K1 t1 x1,
@@ -17431,6 +19957,28 @@ default_simp.
 Qed.
 
 #[export] Hint Resolve tysubst_K_lc_K : lngen.
+
+Lemma tsubst_Krcd_lc_Krcd :
+forall Krcd1 t1 x1,
+  lc_Krcd Krcd1 ->
+  lc_t t1 ->
+  lc_Krcd (tsubst_Krcd t1 x1 Krcd1).
+Proof.
+default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_lc_Krcd : lngen.
+
+Lemma tysubst_Krcd_lc_Krcd :
+forall Krcd1 tau1 alpha1,
+  lc_Krcd Krcd1 ->
+  lc_tau tau1 ->
+  lc_Krcd (tysubst_Krcd tau1 alpha1 Krcd1).
+Proof.
+default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_lc_Krcd : lngen.
 
 Lemma tysubst_Tau_lc_Tau :
 forall Tau1 tau1 alpha1,
@@ -17456,12 +20004,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma tysubst_tau_open_tau_wrt_tau_rec_mutual :
+Lemma tysubst_tau_open_tau_wrt_tau_rec_tysubst_tyrcd_open_tyrcd_wrt_tau_rec_mutual :
 (forall tau3 tau1 tau2 alpha1 n1,
   lc_tau tau1 ->
-  tysubst_tau tau1 alpha1 (open_tau_wrt_tau_rec n1 tau2 tau3) = open_tau_wrt_tau_rec n1 (tysubst_tau tau1 alpha1 tau2) (tysubst_tau tau1 alpha1 tau3)).
+  tysubst_tau tau1 alpha1 (open_tau_wrt_tau_rec n1 tau2 tau3) = open_tau_wrt_tau_rec n1 (tysubst_tau tau1 alpha1 tau2) (tysubst_tau tau1 alpha1 tau3)) /\
+(forall tyrcd1 tau1 tau2 alpha1 n1,
+  lc_tau tau1 ->
+  tysubst_tyrcd tau1 alpha1 (open_tyrcd_wrt_tau_rec n1 tau2 tyrcd1) = open_tyrcd_wrt_tau_rec n1 (tysubst_tau tau1 alpha1 tau2) (tysubst_tyrcd tau1 alpha1 tyrcd1)).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -17474,10 +20025,24 @@ forall tau3 tau1 tau2 alpha1 n1,
   lc_tau tau1 ->
   tysubst_tau tau1 alpha1 (open_tau_wrt_tau_rec n1 tau2 tau3) = open_tau_wrt_tau_rec n1 (tysubst_tau tau1 alpha1 tau2) (tysubst_tau tau1 alpha1 tau3).
 Proof.
-pose proof tysubst_tau_open_tau_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof tysubst_tau_open_tau_wrt_tau_rec_tysubst_tyrcd_open_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_tau_open_tau_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_tyrcd_open_tyrcd_wrt_tau_rec :
+forall tyrcd1 tau1 tau2 alpha1 n1,
+  lc_tau tau1 ->
+  tysubst_tyrcd tau1 alpha1 (open_tyrcd_wrt_tau_rec n1 tau2 tyrcd1) = open_tyrcd_wrt_tau_rec n1 (tysubst_tau tau1 alpha1 tau2) (tysubst_tyrcd tau1 alpha1 tyrcd1).
+Proof.
+pose proof tysubst_tau_open_tau_wrt_tau_rec_tysubst_tyrcd_open_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_open_tyrcd_wrt_tau_rec : lngen.
 
 (* end hide *)
 
@@ -17591,12 +20156,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma tsubst_t_open_t_wrt_t_rec_mutual :
+Lemma tsubst_t_open_t_wrt_t_rec_tsubst_tmrcd_open_tmrcd_wrt_t_rec_mutual :
 (forall t3 t1 t2 x1 n1,
   lc_t t1 ->
-  tsubst_t t1 x1 (open_t_wrt_t_rec n1 t2 t3) = open_t_wrt_t_rec n1 (tsubst_t t1 x1 t2) (tsubst_t t1 x1 t3)).
+  tsubst_t t1 x1 (open_t_wrt_t_rec n1 t2 t3) = open_t_wrt_t_rec n1 (tsubst_t t1 x1 t2) (tsubst_t t1 x1 t3)) /\
+(forall tmrcd1 t1 t2 x1 n1,
+  lc_t t1 ->
+  tsubst_tmrcd t1 x1 (open_tmrcd_wrt_t_rec n1 t2 tmrcd1) = open_tmrcd_wrt_t_rec n1 (tsubst_t t1 x1 t2) (tsubst_tmrcd t1 x1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -17609,7 +20177,7 @@ forall t3 t1 t2 x1 n1,
   lc_t t1 ->
   tsubst_t t1 x1 (open_t_wrt_t_rec n1 t2 t3) = open_t_wrt_t_rec n1 (tsubst_t t1 x1 t2) (tsubst_t t1 x1 t3).
 Proof.
-pose proof tsubst_t_open_t_wrt_t_rec_mutual as H; intuition eauto.
+pose proof tsubst_t_open_t_wrt_t_rec_tsubst_tmrcd_open_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tsubst_t_open_t_wrt_t_rec : lngen.
@@ -17618,12 +20186,29 @@ Qed.
 
 (* begin hide *)
 
-Lemma tsubst_t_open_t_wrt_tau_rec_mutual :
+Lemma tsubst_tmrcd_open_tmrcd_wrt_t_rec :
+forall tmrcd1 t1 t2 x1 n1,
+  lc_t t1 ->
+  tsubst_tmrcd t1 x1 (open_tmrcd_wrt_t_rec n1 t2 tmrcd1) = open_tmrcd_wrt_t_rec n1 (tsubst_t t1 x1 t2) (tsubst_tmrcd t1 x1 tmrcd1).
+Proof.
+pose proof tsubst_t_open_t_wrt_t_rec_tsubst_tmrcd_open_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_open_tmrcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tsubst_t_open_t_wrt_tau_rec_tsubst_tmrcd_open_tmrcd_wrt_tau_rec_mutual :
 (forall t2 t1 tau1 x1 n1,
   lc_t t1 ->
-  tsubst_t t1 x1 (open_t_wrt_tau_rec n1 tau1 t2) = open_t_wrt_tau_rec n1 tau1 (tsubst_t t1 x1 t2)).
+  tsubst_t t1 x1 (open_t_wrt_tau_rec n1 tau1 t2) = open_t_wrt_tau_rec n1 tau1 (tsubst_t t1 x1 t2)) /\
+(forall tmrcd1 t1 tau1 x1 n1,
+  lc_t t1 ->
+  tsubst_tmrcd t1 x1 (open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1) = open_tmrcd_wrt_tau_rec n1 tau1 (tsubst_tmrcd t1 x1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -17636,7 +20221,7 @@ forall t2 t1 tau1 x1 n1,
   lc_t t1 ->
   tsubst_t t1 x1 (open_t_wrt_tau_rec n1 tau1 t2) = open_t_wrt_tau_rec n1 tau1 (tsubst_t t1 x1 t2).
 Proof.
-pose proof tsubst_t_open_t_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof tsubst_t_open_t_wrt_tau_rec_tsubst_tmrcd_open_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tsubst_t_open_t_wrt_tau_rec : lngen.
@@ -17645,11 +20230,27 @@ Qed.
 
 (* begin hide *)
 
-Lemma tysubst_t_open_t_wrt_t_rec_mutual :
-(forall t2 tau1 t1 alpha1 n1,
-  tysubst_t tau1 alpha1 (open_t_wrt_t_rec n1 t1 t2) = open_t_wrt_t_rec n1 (tysubst_t tau1 alpha1 t1) (tysubst_t tau1 alpha1 t2)).
+Lemma tsubst_tmrcd_open_tmrcd_wrt_tau_rec :
+forall tmrcd1 t1 tau1 x1 n1,
+  lc_t t1 ->
+  tsubst_tmrcd t1 x1 (open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1) = open_tmrcd_wrt_tau_rec n1 tau1 (tsubst_tmrcd t1 x1 tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+pose proof tsubst_t_open_t_wrt_tau_rec_tsubst_tmrcd_open_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_open_tmrcd_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_t_open_t_wrt_t_rec_tysubst_tmrcd_open_tmrcd_wrt_t_rec_mutual :
+(forall t2 tau1 t1 alpha1 n1,
+  tysubst_t tau1 alpha1 (open_t_wrt_t_rec n1 t1 t2) = open_t_wrt_t_rec n1 (tysubst_t tau1 alpha1 t1) (tysubst_t tau1 alpha1 t2)) /\
+(forall tmrcd1 tau1 t1 alpha1 n1,
+  tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_t_rec n1 t1 tmrcd1) = open_tmrcd_wrt_t_rec n1 (tysubst_t tau1 alpha1 t1) (tysubst_tmrcd tau1 alpha1 tmrcd1)).
+Proof.
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -17661,7 +20262,7 @@ Lemma tysubst_t_open_t_wrt_t_rec :
 forall t2 tau1 t1 alpha1 n1,
   tysubst_t tau1 alpha1 (open_t_wrt_t_rec n1 t1 t2) = open_t_wrt_t_rec n1 (tysubst_t tau1 alpha1 t1) (tysubst_t tau1 alpha1 t2).
 Proof.
-pose proof tysubst_t_open_t_wrt_t_rec_mutual as H; intuition eauto.
+pose proof tysubst_t_open_t_wrt_t_rec_tysubst_tmrcd_open_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_t_open_t_wrt_t_rec : lngen.
@@ -17670,12 +20271,28 @@ Qed.
 
 (* begin hide *)
 
-Lemma tysubst_t_open_t_wrt_tau_rec_mutual :
+Lemma tysubst_tmrcd_open_tmrcd_wrt_t_rec :
+forall tmrcd1 tau1 t1 alpha1 n1,
+  tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_t_rec n1 t1 tmrcd1) = open_tmrcd_wrt_t_rec n1 (tysubst_t tau1 alpha1 t1) (tysubst_tmrcd tau1 alpha1 tmrcd1).
+Proof.
+pose proof tysubst_t_open_t_wrt_t_rec_tysubst_tmrcd_open_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_tmrcd_open_tmrcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_t_open_t_wrt_tau_rec_tysubst_tmrcd_open_tmrcd_wrt_tau_rec_mutual :
 (forall t1 tau1 tau2 alpha1 n1,
   lc_tau tau1 ->
-  tysubst_t tau1 alpha1 (open_t_wrt_tau_rec n1 tau2 t1) = open_t_wrt_tau_rec n1 (tysubst_tau tau1 alpha1 tau2) (tysubst_t tau1 alpha1 t1)).
+  tysubst_t tau1 alpha1 (open_t_wrt_tau_rec n1 tau2 t1) = open_t_wrt_tau_rec n1 (tysubst_tau tau1 alpha1 tau2) (tysubst_t tau1 alpha1 t1)) /\
+(forall tmrcd1 tau1 tau2 alpha1 n1,
+  lc_tau tau1 ->
+  tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_tau_rec n1 tau2 tmrcd1) = open_tmrcd_wrt_tau_rec n1 (tysubst_tau tau1 alpha1 tau2) (tysubst_tmrcd tau1 alpha1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -17688,7 +20305,7 @@ forall t1 tau1 tau2 alpha1 n1,
   lc_tau tau1 ->
   tysubst_t tau1 alpha1 (open_t_wrt_tau_rec n1 tau2 t1) = open_t_wrt_tau_rec n1 (tysubst_tau tau1 alpha1 tau2) (tysubst_t tau1 alpha1 t1).
 Proof.
-pose proof tysubst_t_open_t_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof tysubst_t_open_t_wrt_tau_rec_tysubst_tmrcd_open_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_t_open_t_wrt_tau_rec : lngen.
@@ -17697,107 +20314,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma tsubst_v_open_v_wrt_t_rec_mutual :
-(forall v1 t1 t2 x1 n1,
-  lc_t t1 ->
-  tsubst_v t1 x1 (open_v_wrt_t_rec n1 t2 v1) = open_v_wrt_t_rec n1 (tsubst_t t1 x1 t2) (tsubst_v t1 x1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tsubst_v_open_v_wrt_t_rec :
-forall v1 t1 t2 x1 n1,
-  lc_t t1 ->
-  tsubst_v t1 x1 (open_v_wrt_t_rec n1 t2 v1) = open_v_wrt_t_rec n1 (tsubst_t t1 x1 t2) (tsubst_v t1 x1 v1).
-Proof.
-pose proof tsubst_v_open_v_wrt_t_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tsubst_v_open_v_wrt_t_rec : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tsubst_v_open_v_wrt_tau_rec_mutual :
-(forall v1 t1 tau1 x1 n1,
-  lc_t t1 ->
-  tsubst_v t1 x1 (open_v_wrt_tau_rec n1 tau1 v1) = open_v_wrt_tau_rec n1 tau1 (tsubst_v t1 x1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tsubst_v_open_v_wrt_tau_rec :
-forall v1 t1 tau1 x1 n1,
-  lc_t t1 ->
-  tsubst_v t1 x1 (open_v_wrt_tau_rec n1 tau1 v1) = open_v_wrt_tau_rec n1 tau1 (tsubst_v t1 x1 v1).
-Proof.
-pose proof tsubst_v_open_v_wrt_tau_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tsubst_v_open_v_wrt_tau_rec : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tysubst_v_open_v_wrt_t_rec_mutual :
-(forall v1 tau1 t1 alpha1 n1,
-  tysubst_v tau1 alpha1 (open_v_wrt_t_rec n1 t1 v1) = open_v_wrt_t_rec n1 (tysubst_t tau1 alpha1 t1) (tysubst_v tau1 alpha1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tysubst_v_open_v_wrt_t_rec :
-forall v1 tau1 t1 alpha1 n1,
-  tysubst_v tau1 alpha1 (open_v_wrt_t_rec n1 t1 v1) = open_v_wrt_t_rec n1 (tysubst_t tau1 alpha1 t1) (tysubst_v tau1 alpha1 v1).
-Proof.
-pose proof tysubst_v_open_v_wrt_t_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tysubst_v_open_v_wrt_t_rec : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tysubst_v_open_v_wrt_tau_rec_mutual :
-(forall v1 tau1 tau2 alpha1 n1,
+Lemma tysubst_tmrcd_open_tmrcd_wrt_tau_rec :
+forall tmrcd1 tau1 tau2 alpha1 n1,
   lc_tau tau1 ->
-  tysubst_v tau1 alpha1 (open_v_wrt_tau_rec n1 tau2 v1) = open_v_wrt_tau_rec n1 (tysubst_tau tau1 alpha1 tau2) (tysubst_v tau1 alpha1 v1)).
+  tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_tau_rec n1 tau2 tmrcd1) = open_tmrcd_wrt_tau_rec n1 (tysubst_tau tau1 alpha1 tau2) (tysubst_tmrcd tau1 alpha1 tmrcd1).
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof tysubst_t_open_t_wrt_tau_rec_tysubst_tmrcd_open_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tysubst_v_open_v_wrt_tau_rec :
-forall v1 tau1 tau2 alpha1 n1,
-  lc_tau tau1 ->
-  tysubst_v tau1 alpha1 (open_v_wrt_tau_rec n1 tau2 v1) = open_v_wrt_tau_rec n1 (tysubst_tau tau1 alpha1 tau2) (tysubst_v tau1 alpha1 v1).
-Proof.
-pose proof tysubst_v_open_v_wrt_tau_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tysubst_v_open_v_wrt_tau_rec : lngen.
+#[export] Hint Resolve tysubst_tmrcd_open_tmrcd_wrt_tau_rec : lngen.
 
 (* end hide *)
 
@@ -17909,6 +20434,112 @@ Qed.
 
 (* begin hide *)
 
+Lemma tsubst_Krcd_open_Krcd_wrt_t_rec_mutual :
+(forall Krcd1 t1 t2 x1 n1,
+  lc_t t1 ->
+  tsubst_Krcd t1 x1 (open_Krcd_wrt_t_rec n1 t2 Krcd1) = open_Krcd_wrt_t_rec n1 (tsubst_t t1 x1 t2) (tsubst_Krcd t1 x1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tsubst_Krcd_open_Krcd_wrt_t_rec :
+forall Krcd1 t1 t2 x1 n1,
+  lc_t t1 ->
+  tsubst_Krcd t1 x1 (open_Krcd_wrt_t_rec n1 t2 Krcd1) = open_Krcd_wrt_t_rec n1 (tsubst_t t1 x1 t2) (tsubst_Krcd t1 x1 Krcd1).
+Proof.
+pose proof tsubst_Krcd_open_Krcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_open_Krcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tsubst_Krcd_open_Krcd_wrt_tau_rec_mutual :
+(forall Krcd1 t1 tau1 x1 n1,
+  lc_t t1 ->
+  tsubst_Krcd t1 x1 (open_Krcd_wrt_tau_rec n1 tau1 Krcd1) = open_Krcd_wrt_tau_rec n1 tau1 (tsubst_Krcd t1 x1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tsubst_Krcd_open_Krcd_wrt_tau_rec :
+forall Krcd1 t1 tau1 x1 n1,
+  lc_t t1 ->
+  tsubst_Krcd t1 x1 (open_Krcd_wrt_tau_rec n1 tau1 Krcd1) = open_Krcd_wrt_tau_rec n1 tau1 (tsubst_Krcd t1 x1 Krcd1).
+Proof.
+pose proof tsubst_Krcd_open_Krcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_open_Krcd_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_open_Krcd_wrt_t_rec_mutual :
+(forall Krcd1 tau1 t1 alpha1 n1,
+  tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_t_rec n1 t1 Krcd1) = open_Krcd_wrt_t_rec n1 (tysubst_t tau1 alpha1 t1) (tysubst_Krcd tau1 alpha1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_open_Krcd_wrt_t_rec :
+forall Krcd1 tau1 t1 alpha1 n1,
+  tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_t_rec n1 t1 Krcd1) = open_Krcd_wrt_t_rec n1 (tysubst_t tau1 alpha1 t1) (tysubst_Krcd tau1 alpha1 Krcd1).
+Proof.
+pose proof tysubst_Krcd_open_Krcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_open_Krcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_open_Krcd_wrt_tau_rec_mutual :
+(forall Krcd1 tau1 tau2 alpha1 n1,
+  lc_tau tau1 ->
+  tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_tau_rec n1 tau2 Krcd1) = open_Krcd_wrt_tau_rec n1 (tysubst_tau tau1 alpha1 tau2) (tysubst_Krcd tau1 alpha1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_open_Krcd_wrt_tau_rec :
+forall Krcd1 tau1 tau2 alpha1 n1,
+  lc_tau tau1 ->
+  tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_tau_rec n1 tau2 Krcd1) = open_Krcd_wrt_tau_rec n1 (tysubst_tau tau1 alpha1 tau2) (tysubst_Krcd tau1 alpha1 Krcd1).
+Proof.
+pose proof tysubst_Krcd_open_Krcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_open_Krcd_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
 Lemma tysubst_Tau_open_Tau_wrt_tau_rec_mutual :
 (forall Tau1 tau1 tau2 alpha1 n1,
   lc_tau tau1 ->
@@ -17971,6 +20602,16 @@ Qed.
 
 #[export] Hint Resolve tysubst_tau_open_tau_wrt_tau : lngen.
 
+Lemma tysubst_tyrcd_open_tyrcd_wrt_tau :
+forall tyrcd1 tau1 tau2 alpha1,
+  lc_tau tau1 ->
+  tysubst_tyrcd tau1 alpha1 (open_tyrcd_wrt_tau tyrcd1 tau2) = open_tyrcd_wrt_tau (tysubst_tyrcd tau1 alpha1 tyrcd1) (tysubst_tau tau1 alpha1 tau2).
+Proof.
+unfold open_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_open_tyrcd_wrt_tau : lngen.
+
 Lemma tysubst_D_open_D_wrt_tau :
 forall D1 tau1 tau2 alpha1,
   lc_tau tau1 ->
@@ -18021,6 +20662,16 @@ Qed.
 
 #[export] Hint Resolve tsubst_t_open_t_wrt_t : lngen.
 
+Lemma tsubst_tmrcd_open_tmrcd_wrt_t :
+forall tmrcd1 t1 t2 x1,
+  lc_t t1 ->
+  tsubst_tmrcd t1 x1 (open_tmrcd_wrt_t tmrcd1 t2) = open_tmrcd_wrt_t (tsubst_tmrcd t1 x1 tmrcd1) (tsubst_t t1 x1 t2).
+Proof.
+unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_open_tmrcd_wrt_t : lngen.
+
 Lemma tsubst_t_open_t_wrt_tau :
 forall t2 t1 tau1 x1,
   lc_t t1 ->
@@ -18031,6 +20682,16 @@ Qed.
 
 #[export] Hint Resolve tsubst_t_open_t_wrt_tau : lngen.
 
+Lemma tsubst_tmrcd_open_tmrcd_wrt_tau :
+forall tmrcd1 t1 tau1 x1,
+  lc_t t1 ->
+  tsubst_tmrcd t1 x1 (open_tmrcd_wrt_tau tmrcd1 tau1) = open_tmrcd_wrt_tau (tsubst_tmrcd t1 x1 tmrcd1) tau1.
+Proof.
+unfold open_tmrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_open_tmrcd_wrt_tau : lngen.
+
 Lemma tysubst_t_open_t_wrt_t :
 forall t2 tau1 t1 alpha1,
   tysubst_t tau1 alpha1 (open_t_wrt_t t2 t1) = open_t_wrt_t (tysubst_t tau1 alpha1 t2) (tysubst_t tau1 alpha1 t1).
@@ -18039,6 +20700,15 @@ unfold open_t_wrt_t; default_simp.
 Qed.
 
 #[export] Hint Resolve tysubst_t_open_t_wrt_t : lngen.
+
+Lemma tysubst_tmrcd_open_tmrcd_wrt_t :
+forall tmrcd1 tau1 t1 alpha1,
+  tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_t tmrcd1 t1) = open_tmrcd_wrt_t (tysubst_tmrcd tau1 alpha1 tmrcd1) (tysubst_t tau1 alpha1 t1).
+Proof.
+unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_tmrcd_open_tmrcd_wrt_t : lngen.
 
 Lemma tysubst_t_open_t_wrt_tau :
 forall t1 tau1 tau2 alpha1,
@@ -18050,44 +20720,15 @@ Qed.
 
 #[export] Hint Resolve tysubst_t_open_t_wrt_tau : lngen.
 
-Lemma tsubst_v_open_v_wrt_t :
-forall v1 t1 t2 x1,
-  lc_t t1 ->
-  tsubst_v t1 x1 (open_v_wrt_t v1 t2) = open_v_wrt_t (tsubst_v t1 x1 v1) (tsubst_t t1 x1 t2).
-Proof.
-unfold open_v_wrt_t; default_simp.
-Qed.
-
-#[export] Hint Resolve tsubst_v_open_v_wrt_t : lngen.
-
-Lemma tsubst_v_open_v_wrt_tau :
-forall v1 t1 tau1 x1,
-  lc_t t1 ->
-  tsubst_v t1 x1 (open_v_wrt_tau v1 tau1) = open_v_wrt_tau (tsubst_v t1 x1 v1) tau1.
-Proof.
-unfold open_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve tsubst_v_open_v_wrt_tau : lngen.
-
-Lemma tysubst_v_open_v_wrt_t :
-forall v1 tau1 t1 alpha1,
-  tysubst_v tau1 alpha1 (open_v_wrt_t v1 t1) = open_v_wrt_t (tysubst_v tau1 alpha1 v1) (tysubst_t tau1 alpha1 t1).
-Proof.
-unfold open_v_wrt_t; default_simp.
-Qed.
-
-#[export] Hint Resolve tysubst_v_open_v_wrt_t : lngen.
-
-Lemma tysubst_v_open_v_wrt_tau :
-forall v1 tau1 tau2 alpha1,
+Lemma tysubst_tmrcd_open_tmrcd_wrt_tau :
+forall tmrcd1 tau1 tau2 alpha1,
   lc_tau tau1 ->
-  tysubst_v tau1 alpha1 (open_v_wrt_tau v1 tau2) = open_v_wrt_tau (tysubst_v tau1 alpha1 v1) (tysubst_tau tau1 alpha1 tau2).
+  tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_tau tmrcd1 tau2) = open_tmrcd_wrt_tau (tysubst_tmrcd tau1 alpha1 tmrcd1) (tysubst_tau tau1 alpha1 tau2).
 Proof.
-unfold open_v_wrt_tau; default_simp.
+unfold open_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve tysubst_v_open_v_wrt_tau : lngen.
+#[export] Hint Resolve tysubst_tmrcd_open_tmrcd_wrt_tau : lngen.
 
 Lemma tsubst_K_open_K_wrt_t :
 forall K1 t1 t2 x1,
@@ -18128,6 +20769,45 @@ Qed.
 
 #[export] Hint Resolve tysubst_K_open_K_wrt_tau : lngen.
 
+Lemma tsubst_Krcd_open_Krcd_wrt_t :
+forall Krcd1 t1 t2 x1,
+  lc_t t1 ->
+  tsubst_Krcd t1 x1 (open_Krcd_wrt_t Krcd1 t2) = open_Krcd_wrt_t (tsubst_Krcd t1 x1 Krcd1) (tsubst_t t1 x1 t2).
+Proof.
+unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_open_Krcd_wrt_t : lngen.
+
+Lemma tsubst_Krcd_open_Krcd_wrt_tau :
+forall Krcd1 t1 tau1 x1,
+  lc_t t1 ->
+  tsubst_Krcd t1 x1 (open_Krcd_wrt_tau Krcd1 tau1) = open_Krcd_wrt_tau (tsubst_Krcd t1 x1 Krcd1) tau1.
+Proof.
+unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_open_Krcd_wrt_tau : lngen.
+
+Lemma tysubst_Krcd_open_Krcd_wrt_t :
+forall Krcd1 tau1 t1 alpha1,
+  tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_t Krcd1 t1) = open_Krcd_wrt_t (tysubst_Krcd tau1 alpha1 Krcd1) (tysubst_t tau1 alpha1 t1).
+Proof.
+unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_open_Krcd_wrt_t : lngen.
+
+Lemma tysubst_Krcd_open_Krcd_wrt_tau :
+forall Krcd1 tau1 tau2 alpha1,
+  lc_tau tau1 ->
+  tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_tau Krcd1 tau2) = open_Krcd_wrt_tau (tysubst_Krcd tau1 alpha1 Krcd1) (tysubst_tau tau1 alpha1 tau2).
+Proof.
+unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_open_Krcd_wrt_tau : lngen.
+
 Lemma tysubst_Tau_open_Tau_wrt_tau :
 forall Tau1 tau1 tau2 alpha1,
   lc_tau tau1 ->
@@ -18158,6 +20838,17 @@ intros; rewrite tysubst_tau_open_tau_wrt_tau; default_simp.
 Qed.
 
 #[export] Hint Resolve tysubst_tau_open_tau_wrt_tau_var : lngen.
+
+Lemma tysubst_tyrcd_open_tyrcd_wrt_tau_var :
+forall tyrcd1 tau1 alpha1 alpha2,
+  alpha1 <> alpha2 ->
+  lc_tau tau1 ->
+  open_tyrcd_wrt_tau (tysubst_tyrcd tau1 alpha1 tyrcd1) (tau_var_f alpha2) = tysubst_tyrcd tau1 alpha1 (open_tyrcd_wrt_tau tyrcd1 (tau_var_f alpha2)).
+Proof.
+intros; rewrite tysubst_tyrcd_open_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_open_tyrcd_wrt_tau_var : lngen.
 
 Lemma tysubst_D_open_D_wrt_tau_var :
 forall D1 tau1 alpha1 alpha2,
@@ -18214,6 +20905,17 @@ Qed.
 
 #[export] Hint Resolve tsubst_t_open_t_wrt_t_var : lngen.
 
+Lemma tsubst_tmrcd_open_tmrcd_wrt_t_var :
+forall tmrcd1 t1 x1 x2,
+  x1 <> x2 ->
+  lc_t t1 ->
+  open_tmrcd_wrt_t (tsubst_tmrcd t1 x1 tmrcd1) (t_var_f x2) = tsubst_tmrcd t1 x1 (open_tmrcd_wrt_t tmrcd1 (t_var_f x2)).
+Proof.
+intros; rewrite tsubst_tmrcd_open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_open_tmrcd_wrt_t_var : lngen.
+
 Lemma tsubst_t_open_t_wrt_tau_var :
 forall t2 t1 x1 alpha1,
   lc_t t1 ->
@@ -18224,6 +20926,16 @@ Qed.
 
 #[export] Hint Resolve tsubst_t_open_t_wrt_tau_var : lngen.
 
+Lemma tsubst_tmrcd_open_tmrcd_wrt_tau_var :
+forall tmrcd1 t1 x1 alpha1,
+  lc_t t1 ->
+  open_tmrcd_wrt_tau (tsubst_tmrcd t1 x1 tmrcd1) (tau_var_f alpha1) = tsubst_tmrcd t1 x1 (open_tmrcd_wrt_tau tmrcd1 (tau_var_f alpha1)).
+Proof.
+intros; rewrite tsubst_tmrcd_open_tmrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_open_tmrcd_wrt_tau_var : lngen.
+
 Lemma tysubst_t_open_t_wrt_t_var :
 forall t1 tau1 alpha1 x1,
   open_t_wrt_t (tysubst_t tau1 alpha1 t1) (t_var_f x1) = tysubst_t tau1 alpha1 (open_t_wrt_t t1 (t_var_f x1)).
@@ -18232,6 +20944,15 @@ intros; rewrite tysubst_t_open_t_wrt_t; default_simp.
 Qed.
 
 #[export] Hint Resolve tysubst_t_open_t_wrt_t_var : lngen.
+
+Lemma tysubst_tmrcd_open_tmrcd_wrt_t_var :
+forall tmrcd1 tau1 alpha1 x1,
+  open_tmrcd_wrt_t (tysubst_tmrcd tau1 alpha1 tmrcd1) (t_var_f x1) = tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_t tmrcd1 (t_var_f x1)).
+Proof.
+intros; rewrite tysubst_tmrcd_open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_tmrcd_open_tmrcd_wrt_t_var : lngen.
 
 Lemma tysubst_t_open_t_wrt_tau_var :
 forall t1 tau1 alpha1 alpha2,
@@ -18244,46 +20965,16 @@ Qed.
 
 #[export] Hint Resolve tysubst_t_open_t_wrt_tau_var : lngen.
 
-Lemma tsubst_v_open_v_wrt_t_var :
-forall v1 t1 x1 x2,
-  x1 <> x2 ->
-  lc_t t1 ->
-  open_v_wrt_t (tsubst_v t1 x1 v1) (t_var_f x2) = tsubst_v t1 x1 (open_v_wrt_t v1 (t_var_f x2)).
-Proof.
-intros; rewrite tsubst_v_open_v_wrt_t; default_simp.
-Qed.
-
-#[export] Hint Resolve tsubst_v_open_v_wrt_t_var : lngen.
-
-Lemma tsubst_v_open_v_wrt_tau_var :
-forall v1 t1 x1 alpha1,
-  lc_t t1 ->
-  open_v_wrt_tau (tsubst_v t1 x1 v1) (tau_var_f alpha1) = tsubst_v t1 x1 (open_v_wrt_tau v1 (tau_var_f alpha1)).
-Proof.
-intros; rewrite tsubst_v_open_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve tsubst_v_open_v_wrt_tau_var : lngen.
-
-Lemma tysubst_v_open_v_wrt_t_var :
-forall v1 tau1 alpha1 x1,
-  open_v_wrt_t (tysubst_v tau1 alpha1 v1) (t_var_f x1) = tysubst_v tau1 alpha1 (open_v_wrt_t v1 (t_var_f x1)).
-Proof.
-intros; rewrite tysubst_v_open_v_wrt_t; default_simp.
-Qed.
-
-#[export] Hint Resolve tysubst_v_open_v_wrt_t_var : lngen.
-
-Lemma tysubst_v_open_v_wrt_tau_var :
-forall v1 tau1 alpha1 alpha2,
+Lemma tysubst_tmrcd_open_tmrcd_wrt_tau_var :
+forall tmrcd1 tau1 alpha1 alpha2,
   alpha1 <> alpha2 ->
   lc_tau tau1 ->
-  open_v_wrt_tau (tysubst_v tau1 alpha1 v1) (tau_var_f alpha2) = tysubst_v tau1 alpha1 (open_v_wrt_tau v1 (tau_var_f alpha2)).
+  open_tmrcd_wrt_tau (tysubst_tmrcd tau1 alpha1 tmrcd1) (tau_var_f alpha2) = tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_tau tmrcd1 (tau_var_f alpha2)).
 Proof.
-intros; rewrite tysubst_v_open_v_wrt_tau; default_simp.
+intros; rewrite tysubst_tmrcd_open_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve tysubst_v_open_v_wrt_tau_var : lngen.
+#[export] Hint Resolve tysubst_tmrcd_open_tmrcd_wrt_tau_var : lngen.
 
 Lemma tsubst_K_open_K_wrt_t_var :
 forall K1 t1 x1 x2,
@@ -18326,6 +21017,47 @@ Qed.
 
 #[export] Hint Resolve tysubst_K_open_K_wrt_tau_var : lngen.
 
+Lemma tsubst_Krcd_open_Krcd_wrt_t_var :
+forall Krcd1 t1 x1 x2,
+  x1 <> x2 ->
+  lc_t t1 ->
+  open_Krcd_wrt_t (tsubst_Krcd t1 x1 Krcd1) (t_var_f x2) = tsubst_Krcd t1 x1 (open_Krcd_wrt_t Krcd1 (t_var_f x2)).
+Proof.
+intros; rewrite tsubst_Krcd_open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_open_Krcd_wrt_t_var : lngen.
+
+Lemma tsubst_Krcd_open_Krcd_wrt_tau_var :
+forall Krcd1 t1 x1 alpha1,
+  lc_t t1 ->
+  open_Krcd_wrt_tau (tsubst_Krcd t1 x1 Krcd1) (tau_var_f alpha1) = tsubst_Krcd t1 x1 (open_Krcd_wrt_tau Krcd1 (tau_var_f alpha1)).
+Proof.
+intros; rewrite tsubst_Krcd_open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_open_Krcd_wrt_tau_var : lngen.
+
+Lemma tysubst_Krcd_open_Krcd_wrt_t_var :
+forall Krcd1 tau1 alpha1 x1,
+  open_Krcd_wrt_t (tysubst_Krcd tau1 alpha1 Krcd1) (t_var_f x1) = tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_t Krcd1 (t_var_f x1)).
+Proof.
+intros; rewrite tysubst_Krcd_open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_open_Krcd_wrt_t_var : lngen.
+
+Lemma tysubst_Krcd_open_Krcd_wrt_tau_var :
+forall Krcd1 tau1 alpha1 alpha2,
+  alpha1 <> alpha2 ->
+  lc_tau tau1 ->
+  open_Krcd_wrt_tau (tysubst_Krcd tau1 alpha1 Krcd1) (tau_var_f alpha2) = tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_tau Krcd1 (tau_var_f alpha2)).
+Proof.
+intros; rewrite tysubst_Krcd_open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_open_Krcd_wrt_tau_var : lngen.
+
 Lemma tysubst_Tau_open_Tau_wrt_tau_var :
 forall Tau1 tau1 alpha1 alpha2,
   alpha1 <> alpha2 ->
@@ -18350,11 +21082,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma tysubst_tau_spec_rec_mutual :
+Lemma tysubst_tau_spec_rec_tysubst_tyrcd_spec_rec_mutual :
 (forall tau1 tau2 alpha1 n1,
-  tysubst_tau tau2 alpha1 tau1 = open_tau_wrt_tau_rec n1 tau2 (close_tau_wrt_tau_rec n1 alpha1 tau1)).
+  tysubst_tau tau2 alpha1 tau1 = open_tau_wrt_tau_rec n1 tau2 (close_tau_wrt_tau_rec n1 alpha1 tau1)) /\
+(forall tyrcd1 tau1 alpha1 n1,
+  tysubst_tyrcd tau1 alpha1 tyrcd1 = open_tyrcd_wrt_tau_rec n1 tau1 (close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1)).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -18366,10 +21100,23 @@ Lemma tysubst_tau_spec_rec :
 forall tau1 tau2 alpha1 n1,
   tysubst_tau tau2 alpha1 tau1 = open_tau_wrt_tau_rec n1 tau2 (close_tau_wrt_tau_rec n1 alpha1 tau1).
 Proof.
-pose proof tysubst_tau_spec_rec_mutual as H; intuition eauto.
+pose proof tysubst_tau_spec_rec_tysubst_tyrcd_spec_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_tau_spec_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_tyrcd_spec_rec :
+forall tyrcd1 tau1 alpha1 n1,
+  tysubst_tyrcd tau1 alpha1 tyrcd1 = open_tyrcd_wrt_tau_rec n1 tau1 (close_tyrcd_wrt_tau_rec n1 alpha1 tyrcd1).
+Proof.
+pose proof tysubst_tau_spec_rec_tysubst_tyrcd_spec_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_spec_rec : lngen.
 
 (* end hide *)
 
@@ -18475,11 +21222,13 @@ Qed.
 
 (* begin hide *)
 
-Lemma tsubst_t_spec_rec_mutual :
+Lemma tsubst_t_spec_rec_tsubst_tmrcd_spec_rec_mutual :
 (forall t1 t2 x1 n1,
-  tsubst_t t2 x1 t1 = open_t_wrt_t_rec n1 t2 (close_t_wrt_t_rec n1 x1 t1)).
+  tsubst_t t2 x1 t1 = open_t_wrt_t_rec n1 t2 (close_t_wrt_t_rec n1 x1 t1)) /\
+(forall tmrcd1 t1 x1 n1,
+  tsubst_tmrcd t1 x1 tmrcd1 = open_tmrcd_wrt_t_rec n1 t1 (close_tmrcd_wrt_t_rec n1 x1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -18491,7 +21240,7 @@ Lemma tsubst_t_spec_rec :
 forall t1 t2 x1 n1,
   tsubst_t t2 x1 t1 = open_t_wrt_t_rec n1 t2 (close_t_wrt_t_rec n1 x1 t1).
 Proof.
-pose proof tsubst_t_spec_rec_mutual as H; intuition eauto.
+pose proof tsubst_t_spec_rec_tsubst_tmrcd_spec_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tsubst_t_spec_rec : lngen.
@@ -18500,11 +21249,26 @@ Qed.
 
 (* begin hide *)
 
-Lemma tysubst_t_spec_rec_mutual :
-(forall t1 tau1 alpha1 n1,
-  tysubst_t tau1 alpha1 t1 = open_t_wrt_tau_rec n1 tau1 (close_t_wrt_tau_rec n1 alpha1 t1)).
+Lemma tsubst_tmrcd_spec_rec :
+forall tmrcd1 t1 x1 n1,
+  tsubst_tmrcd t1 x1 tmrcd1 = open_tmrcd_wrt_t_rec n1 t1 (close_tmrcd_wrt_t_rec n1 x1 tmrcd1).
 Proof.
-apply_mutual_ind t_mutind;
+pose proof tsubst_t_spec_rec_tsubst_tmrcd_spec_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_spec_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_t_spec_rec_tysubst_tmrcd_spec_rec_mutual :
+(forall t1 tau1 alpha1 n1,
+  tysubst_t tau1 alpha1 t1 = open_t_wrt_tau_rec n1 tau1 (close_t_wrt_tau_rec n1 alpha1 t1)) /\
+(forall tmrcd1 tau1 alpha1 n1,
+  tysubst_tmrcd tau1 alpha1 tmrcd1 = open_tmrcd_wrt_tau_rec n1 tau1 (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1)).
+Proof.
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -18516,7 +21280,7 @@ Lemma tysubst_t_spec_rec :
 forall t1 tau1 alpha1 n1,
   tysubst_t tau1 alpha1 t1 = open_t_wrt_tau_rec n1 tau1 (close_t_wrt_tau_rec n1 alpha1 t1).
 Proof.
-pose proof tysubst_t_spec_rec_mutual as H; intuition eauto.
+pose proof tysubst_t_spec_rec_tysubst_tmrcd_spec_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_t_spec_rec : lngen.
@@ -18525,51 +21289,14 @@ Qed.
 
 (* begin hide *)
 
-Lemma tsubst_v_spec_rec_mutual :
-(forall v1 t1 x1 n1,
-  tsubst_v t1 x1 v1 = open_v_wrt_t_rec n1 t1 (close_v_wrt_t_rec n1 x1 v1)).
+Lemma tysubst_tmrcd_spec_rec :
+forall tmrcd1 tau1 alpha1 n1,
+  tysubst_tmrcd tau1 alpha1 tmrcd1 = open_tmrcd_wrt_tau_rec n1 tau1 (close_tmrcd_wrt_tau_rec n1 alpha1 tmrcd1).
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof tysubst_t_spec_rec_tysubst_tmrcd_spec_rec_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tsubst_v_spec_rec :
-forall v1 t1 x1 n1,
-  tsubst_v t1 x1 v1 = open_v_wrt_t_rec n1 t1 (close_v_wrt_t_rec n1 x1 v1).
-Proof.
-pose proof tsubst_v_spec_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tsubst_v_spec_rec : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tysubst_v_spec_rec_mutual :
-(forall v1 tau1 alpha1 n1,
-  tysubst_v tau1 alpha1 v1 = open_v_wrt_tau_rec n1 tau1 (close_v_wrt_tau_rec n1 alpha1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tysubst_v_spec_rec :
-forall v1 tau1 alpha1 n1,
-  tysubst_v tau1 alpha1 v1 = open_v_wrt_tau_rec n1 tau1 (close_v_wrt_tau_rec n1 alpha1 v1).
-Proof.
-pose proof tysubst_v_spec_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tysubst_v_spec_rec : lngen.
+#[export] Hint Resolve tysubst_tmrcd_spec_rec : lngen.
 
 (* end hide *)
 
@@ -18620,6 +21347,56 @@ pose proof tysubst_K_spec_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_K_spec_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tsubst_Krcd_spec_rec_mutual :
+(forall Krcd1 t1 x1 n1,
+  tsubst_Krcd t1 x1 Krcd1 = open_Krcd_wrt_t_rec n1 t1 (close_Krcd_wrt_t_rec n1 x1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tsubst_Krcd_spec_rec :
+forall Krcd1 t1 x1 n1,
+  tsubst_Krcd t1 x1 Krcd1 = open_Krcd_wrt_t_rec n1 t1 (close_Krcd_wrt_t_rec n1 x1 Krcd1).
+Proof.
+pose proof tsubst_Krcd_spec_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_spec_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_spec_rec_mutual :
+(forall Krcd1 tau1 alpha1 n1,
+  tysubst_Krcd tau1 alpha1 Krcd1 = open_Krcd_wrt_tau_rec n1 tau1 (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_spec_rec :
+forall Krcd1 tau1 alpha1 n1,
+  tysubst_Krcd tau1 alpha1 Krcd1 = open_Krcd_wrt_tau_rec n1 tau1 (close_Krcd_wrt_tau_rec n1 alpha1 Krcd1).
+Proof.
+pose proof tysubst_Krcd_spec_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_spec_rec : lngen.
 
 (* end hide *)
 
@@ -18682,6 +21459,15 @@ Qed.
 
 #[export] Hint Resolve tysubst_tau_spec : lngen.
 
+Lemma tysubst_tyrcd_spec :
+forall tyrcd1 tau1 alpha1,
+  tysubst_tyrcd tau1 alpha1 tyrcd1 = open_tyrcd_wrt_tau (close_tyrcd_wrt_tau alpha1 tyrcd1) tau1.
+Proof.
+unfold close_tyrcd_wrt_tau; unfold open_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_spec : lngen.
+
 Lemma tysubst_D_spec :
 forall D1 tau1 alpha1,
   tysubst_D tau1 alpha1 D1 = open_D_wrt_tau (close_D_wrt_tau alpha1 D1) tau1.
@@ -18727,6 +21513,15 @@ Qed.
 
 #[export] Hint Resolve tsubst_t_spec : lngen.
 
+Lemma tsubst_tmrcd_spec :
+forall tmrcd1 t1 x1,
+  tsubst_tmrcd t1 x1 tmrcd1 = open_tmrcd_wrt_t (close_tmrcd_wrt_t x1 tmrcd1) t1.
+Proof.
+unfold close_tmrcd_wrt_t; unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_spec : lngen.
+
 Lemma tysubst_t_spec :
 forall t1 tau1 alpha1,
   tysubst_t tau1 alpha1 t1 = open_t_wrt_tau (close_t_wrt_tau alpha1 t1) tau1.
@@ -18736,23 +21531,14 @@ Qed.
 
 #[export] Hint Resolve tysubst_t_spec : lngen.
 
-Lemma tsubst_v_spec :
-forall v1 t1 x1,
-  tsubst_v t1 x1 v1 = open_v_wrt_t (close_v_wrt_t x1 v1) t1.
+Lemma tysubst_tmrcd_spec :
+forall tmrcd1 tau1 alpha1,
+  tysubst_tmrcd tau1 alpha1 tmrcd1 = open_tmrcd_wrt_tau (close_tmrcd_wrt_tau alpha1 tmrcd1) tau1.
 Proof.
-unfold close_v_wrt_t; unfold open_v_wrt_t; default_simp.
+unfold close_tmrcd_wrt_tau; unfold open_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve tsubst_v_spec : lngen.
-
-Lemma tysubst_v_spec :
-forall v1 tau1 alpha1,
-  tysubst_v tau1 alpha1 v1 = open_v_wrt_tau (close_v_wrt_tau alpha1 v1) tau1.
-Proof.
-unfold close_v_wrt_tau; unfold open_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve tysubst_v_spec : lngen.
+#[export] Hint Resolve tysubst_tmrcd_spec : lngen.
 
 Lemma tsubst_K_spec :
 forall K1 t1 x1,
@@ -18771,6 +21557,24 @@ unfold close_K_wrt_tau; unfold open_K_wrt_tau; default_simp.
 Qed.
 
 #[export] Hint Resolve tysubst_K_spec : lngen.
+
+Lemma tsubst_Krcd_spec :
+forall Krcd1 t1 x1,
+  tsubst_Krcd t1 x1 Krcd1 = open_Krcd_wrt_t (close_Krcd_wrt_t x1 Krcd1) t1.
+Proof.
+unfold close_Krcd_wrt_t; unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_spec : lngen.
+
+Lemma tysubst_Krcd_spec :
+forall Krcd1 tau1 alpha1,
+  tysubst_Krcd tau1 alpha1 Krcd1 = open_Krcd_wrt_tau (close_Krcd_wrt_tau alpha1 Krcd1) tau1.
+Proof.
+unfold close_Krcd_wrt_tau; unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_spec : lngen.
 
 Lemma tysubst_Tau_spec :
 forall Tau1 tau1 alpha1,
@@ -18792,13 +21596,17 @@ Qed.
 
 (* begin hide *)
 
-Lemma tysubst_tau_tysubst_tau_mutual :
+Lemma tysubst_tau_tysubst_tau_tysubst_tyrcd_tysubst_tyrcd_mutual :
 (forall tau1 tau2 tau3 alpha2 alpha1,
   alpha2 `notin` ftv_tau tau2 ->
   alpha2 <> alpha1 ->
-  tysubst_tau tau2 alpha1 (tysubst_tau tau3 alpha2 tau1) = tysubst_tau (tysubst_tau tau2 alpha1 tau3) alpha2 (tysubst_tau tau2 alpha1 tau1)).
+  tysubst_tau tau2 alpha1 (tysubst_tau tau3 alpha2 tau1) = tysubst_tau (tysubst_tau tau2 alpha1 tau3) alpha2 (tysubst_tau tau2 alpha1 tau1)) /\
+(forall tyrcd1 tau1 tau2 alpha2 alpha1,
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 <> alpha1 ->
+  tysubst_tyrcd tau1 alpha1 (tysubst_tyrcd tau2 alpha2 tyrcd1) = tysubst_tyrcd (tysubst_tau tau1 alpha1 tau2) alpha2 (tysubst_tyrcd tau1 alpha1 tyrcd1)).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -18810,10 +21618,21 @@ forall tau1 tau2 tau3 alpha2 alpha1,
   alpha2 <> alpha1 ->
   tysubst_tau tau2 alpha1 (tysubst_tau tau3 alpha2 tau1) = tysubst_tau (tysubst_tau tau2 alpha1 tau3) alpha2 (tysubst_tau tau2 alpha1 tau1).
 Proof.
-pose proof tysubst_tau_tysubst_tau_mutual as H; intuition eauto.
+pose proof tysubst_tau_tysubst_tau_tysubst_tyrcd_tysubst_tyrcd_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_tau_tysubst_tau : lngen.
+
+Lemma tysubst_tyrcd_tysubst_tyrcd :
+forall tyrcd1 tau1 tau2 alpha2 alpha1,
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 <> alpha1 ->
+  tysubst_tyrcd tau1 alpha1 (tysubst_tyrcd tau2 alpha2 tyrcd1) = tysubst_tyrcd (tysubst_tau tau1 alpha1 tau2) alpha2 (tysubst_tyrcd tau1 alpha1 tyrcd1).
+Proof.
+pose proof tysubst_tau_tysubst_tau_tysubst_tyrcd_tysubst_tyrcd_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_tysubst_tyrcd : lngen.
 
 (* begin hide *)
 
@@ -18917,13 +21736,17 @@ Qed.
 
 (* begin hide *)
 
-Lemma tsubst_t_tsubst_t_mutual :
+Lemma tsubst_t_tsubst_t_tsubst_tmrcd_tsubst_tmrcd_mutual :
 (forall t1 t2 t3 x2 x1,
   x2 `notin` fv_t t2 ->
   x2 <> x1 ->
-  tsubst_t t2 x1 (tsubst_t t3 x2 t1) = tsubst_t (tsubst_t t2 x1 t3) x2 (tsubst_t t2 x1 t1)).
+  tsubst_t t2 x1 (tsubst_t t3 x2 t1) = tsubst_t (tsubst_t t2 x1 t3) x2 (tsubst_t t2 x1 t1)) /\
+(forall tmrcd1 t1 t2 x2 x1,
+  x2 `notin` fv_t t1 ->
+  x2 <> x1 ->
+  tsubst_tmrcd t1 x1 (tsubst_tmrcd t2 x2 tmrcd1) = tsubst_tmrcd (tsubst_t t1 x1 t2) x2 (tsubst_tmrcd t1 x1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -18935,19 +21758,33 @@ forall t1 t2 t3 x2 x1,
   x2 <> x1 ->
   tsubst_t t2 x1 (tsubst_t t3 x2 t1) = tsubst_t (tsubst_t t2 x1 t3) x2 (tsubst_t t2 x1 t1).
 Proof.
-pose proof tsubst_t_tsubst_t_mutual as H; intuition eauto.
+pose proof tsubst_t_tsubst_t_tsubst_tmrcd_tsubst_tmrcd_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tsubst_t_tsubst_t : lngen.
 
+Lemma tsubst_tmrcd_tsubst_tmrcd :
+forall tmrcd1 t1 t2 x2 x1,
+  x2 `notin` fv_t t1 ->
+  x2 <> x1 ->
+  tsubst_tmrcd t1 x1 (tsubst_tmrcd t2 x2 tmrcd1) = tsubst_tmrcd (tsubst_t t1 x1 t2) x2 (tsubst_tmrcd t1 x1 tmrcd1).
+Proof.
+pose proof tsubst_t_tsubst_t_tsubst_tmrcd_tsubst_tmrcd_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_tsubst_tmrcd : lngen.
+
 (* begin hide *)
 
-Lemma tsubst_t_tysubst_t_mutual :
+Lemma tsubst_t_tysubst_t_tsubst_tmrcd_tysubst_tmrcd_mutual :
 (forall t1 t2 tau1 alpha1 x1,
   alpha1 `notin` ftv_t t2 ->
-  tsubst_t t2 x1 (tysubst_t tau1 alpha1 t1) = tysubst_t tau1 alpha1 (tsubst_t t2 x1 t1)).
+  tsubst_t t2 x1 (tysubst_t tau1 alpha1 t1) = tysubst_t tau1 alpha1 (tsubst_t t2 x1 t1)) /\
+(forall tmrcd1 t1 tau1 alpha1 x1,
+  alpha1 `notin` ftv_t t1 ->
+  tsubst_tmrcd t1 x1 (tysubst_tmrcd tau1 alpha1 tmrcd1) = tysubst_tmrcd tau1 alpha1 (tsubst_tmrcd t1 x1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -18958,18 +21795,30 @@ forall t1 t2 tau1 alpha1 x1,
   alpha1 `notin` ftv_t t2 ->
   tsubst_t t2 x1 (tysubst_t tau1 alpha1 t1) = tysubst_t tau1 alpha1 (tsubst_t t2 x1 t1).
 Proof.
-pose proof tsubst_t_tysubst_t_mutual as H; intuition eauto.
+pose proof tsubst_t_tysubst_t_tsubst_tmrcd_tysubst_tmrcd_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tsubst_t_tysubst_t : lngen.
 
+Lemma tsubst_tmrcd_tysubst_tmrcd :
+forall tmrcd1 t1 tau1 alpha1 x1,
+  alpha1 `notin` ftv_t t1 ->
+  tsubst_tmrcd t1 x1 (tysubst_tmrcd tau1 alpha1 tmrcd1) = tysubst_tmrcd tau1 alpha1 (tsubst_tmrcd t1 x1 tmrcd1).
+Proof.
+pose proof tsubst_t_tysubst_t_tsubst_tmrcd_tysubst_tmrcd_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_tysubst_tmrcd : lngen.
+
 (* begin hide *)
 
-Lemma tysubst_t_tsubst_t_mutual :
+Lemma tysubst_t_tsubst_t_tysubst_tmrcd_tsubst_tmrcd_mutual :
 (forall t1 tau1 t2 x1 alpha1,
-  tysubst_t tau1 alpha1 (tsubst_t t2 x1 t1) = tsubst_t (tysubst_t tau1 alpha1 t2) x1 (tysubst_t tau1 alpha1 t1)).
+  tysubst_t tau1 alpha1 (tsubst_t t2 x1 t1) = tsubst_t (tysubst_t tau1 alpha1 t2) x1 (tysubst_t tau1 alpha1 t1)) /\
+(forall tmrcd1 tau1 t1 x1 alpha1,
+  tysubst_tmrcd tau1 alpha1 (tsubst_tmrcd t1 x1 tmrcd1) = tsubst_tmrcd (tysubst_t tau1 alpha1 t1) x1 (tysubst_tmrcd tau1 alpha1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -18979,20 +21828,33 @@ Lemma tysubst_t_tsubst_t :
 forall t1 tau1 t2 x1 alpha1,
   tysubst_t tau1 alpha1 (tsubst_t t2 x1 t1) = tsubst_t (tysubst_t tau1 alpha1 t2) x1 (tysubst_t tau1 alpha1 t1).
 Proof.
-pose proof tysubst_t_tsubst_t_mutual as H; intuition eauto.
+pose proof tysubst_t_tsubst_t_tysubst_tmrcd_tsubst_tmrcd_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_t_tsubst_t : lngen.
 
+Lemma tysubst_tmrcd_tsubst_tmrcd :
+forall tmrcd1 tau1 t1 x1 alpha1,
+  tysubst_tmrcd tau1 alpha1 (tsubst_tmrcd t1 x1 tmrcd1) = tsubst_tmrcd (tysubst_t tau1 alpha1 t1) x1 (tysubst_tmrcd tau1 alpha1 tmrcd1).
+Proof.
+pose proof tysubst_t_tsubst_t_tysubst_tmrcd_tsubst_tmrcd_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_tmrcd_tsubst_tmrcd : lngen.
+
 (* begin hide *)
 
-Lemma tysubst_t_tysubst_t_mutual :
+Lemma tysubst_t_tysubst_t_tysubst_tmrcd_tysubst_tmrcd_mutual :
 (forall t1 tau1 tau2 alpha2 alpha1,
   alpha2 `notin` ftv_tau tau1 ->
   alpha2 <> alpha1 ->
-  tysubst_t tau1 alpha1 (tysubst_t tau2 alpha2 t1) = tysubst_t (tysubst_tau tau1 alpha1 tau2) alpha2 (tysubst_t tau1 alpha1 t1)).
+  tysubst_t tau1 alpha1 (tysubst_t tau2 alpha2 t1) = tysubst_t (tysubst_tau tau1 alpha1 tau2) alpha2 (tysubst_t tau1 alpha1 t1)) /\
+(forall tmrcd1 tau1 tau2 alpha2 alpha1,
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 <> alpha1 ->
+  tysubst_tmrcd tau1 alpha1 (tysubst_tmrcd tau2 alpha2 tmrcd1) = tysubst_tmrcd (tysubst_tau tau1 alpha1 tau2) alpha2 (tysubst_tmrcd tau1 alpha1 tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -19004,104 +21866,21 @@ forall t1 tau1 tau2 alpha2 alpha1,
   alpha2 <> alpha1 ->
   tysubst_t tau1 alpha1 (tysubst_t tau2 alpha2 t1) = tysubst_t (tysubst_tau tau1 alpha1 tau2) alpha2 (tysubst_t tau1 alpha1 t1).
 Proof.
-pose proof tysubst_t_tysubst_t_mutual as H; intuition eauto.
+pose proof tysubst_t_tysubst_t_tysubst_tmrcd_tysubst_tmrcd_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_t_tysubst_t : lngen.
 
-(* begin hide *)
-
-Lemma tsubst_v_tsubst_v_mutual :
-(forall v1 t1 t2 x2 x1,
-  x2 `notin` fv_t t1 ->
-  x2 <> x1 ->
-  tsubst_v t1 x1 (tsubst_v t2 x2 v1) = tsubst_v (tsubst_t t1 x1 t2) x2 (tsubst_v t1 x1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma tsubst_v_tsubst_v :
-forall v1 t1 t2 x2 x1,
-  x2 `notin` fv_t t1 ->
-  x2 <> x1 ->
-  tsubst_v t1 x1 (tsubst_v t2 x2 v1) = tsubst_v (tsubst_t t1 x1 t2) x2 (tsubst_v t1 x1 v1).
-Proof.
-pose proof tsubst_v_tsubst_v_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tsubst_v_tsubst_v : lngen.
-
-(* begin hide *)
-
-Lemma tsubst_v_tysubst_v_mutual :
-(forall v1 t1 tau1 alpha1 x1,
-  alpha1 `notin` ftv_t t1 ->
-  tsubst_v t1 x1 (tysubst_v tau1 alpha1 v1) = tysubst_v tau1 alpha1 (tsubst_v t1 x1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma tsubst_v_tysubst_v :
-forall v1 t1 tau1 alpha1 x1,
-  alpha1 `notin` ftv_t t1 ->
-  tsubst_v t1 x1 (tysubst_v tau1 alpha1 v1) = tysubst_v tau1 alpha1 (tsubst_v t1 x1 v1).
-Proof.
-pose proof tsubst_v_tysubst_v_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tsubst_v_tysubst_v : lngen.
-
-(* begin hide *)
-
-Lemma tysubst_v_tsubst_v_mutual :
-(forall v1 tau1 t1 x1 alpha1,
-  tysubst_v tau1 alpha1 (tsubst_v t1 x1 v1) = tsubst_v (tysubst_t tau1 alpha1 t1) x1 (tysubst_v tau1 alpha1 v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma tysubst_v_tsubst_v :
-forall v1 tau1 t1 x1 alpha1,
-  tysubst_v tau1 alpha1 (tsubst_v t1 x1 v1) = tsubst_v (tysubst_t tau1 alpha1 t1) x1 (tysubst_v tau1 alpha1 v1).
-Proof.
-pose proof tysubst_v_tsubst_v_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tysubst_v_tsubst_v : lngen.
-
-(* begin hide *)
-
-Lemma tysubst_v_tysubst_v_mutual :
-(forall v1 tau1 tau2 alpha2 alpha1,
+Lemma tysubst_tmrcd_tysubst_tmrcd :
+forall tmrcd1 tau1 tau2 alpha2 alpha1,
   alpha2 `notin` ftv_tau tau1 ->
   alpha2 <> alpha1 ->
-  tysubst_v tau1 alpha1 (tysubst_v tau2 alpha2 v1) = tysubst_v (tysubst_tau tau1 alpha1 tau2) alpha2 (tysubst_v tau1 alpha1 v1)).
+  tysubst_tmrcd tau1 alpha1 (tysubst_tmrcd tau2 alpha2 tmrcd1) = tysubst_tmrcd (tysubst_tau tau1 alpha1 tau2) alpha2 (tysubst_tmrcd tau1 alpha1 tmrcd1).
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof tysubst_t_tysubst_t_tysubst_tmrcd_tysubst_tmrcd_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-Lemma tysubst_v_tysubst_v :
-forall v1 tau1 tau2 alpha2 alpha1,
-  alpha2 `notin` ftv_tau tau1 ->
-  alpha2 <> alpha1 ->
-  tysubst_v tau1 alpha1 (tysubst_v tau2 alpha2 v1) = tysubst_v (tysubst_tau tau1 alpha1 tau2) alpha2 (tysubst_v tau1 alpha1 v1).
-Proof.
-pose proof tysubst_v_tysubst_v_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tysubst_v_tysubst_v : lngen.
+#[export] Hint Resolve tysubst_tmrcd_tysubst_tmrcd : lngen.
 
 (* begin hide *)
 
@@ -19199,6 +21978,100 @@ Qed.
 
 (* begin hide *)
 
+Lemma tsubst_Krcd_tsubst_Krcd_mutual :
+(forall Krcd1 t1 t2 x2 x1,
+  x2 `notin` fv_t t1 ->
+  x2 <> x1 ->
+  tsubst_Krcd t1 x1 (tsubst_Krcd t2 x2 Krcd1) = tsubst_Krcd (tsubst_t t1 x1 t2) x2 (tsubst_Krcd t1 x1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tsubst_Krcd_tsubst_Krcd :
+forall Krcd1 t1 t2 x2 x1,
+  x2 `notin` fv_t t1 ->
+  x2 <> x1 ->
+  tsubst_Krcd t1 x1 (tsubst_Krcd t2 x2 Krcd1) = tsubst_Krcd (tsubst_t t1 x1 t2) x2 (tsubst_Krcd t1 x1 Krcd1).
+Proof.
+pose proof tsubst_Krcd_tsubst_Krcd_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_tsubst_Krcd : lngen.
+
+(* begin hide *)
+
+Lemma tsubst_Krcd_tysubst_Krcd_mutual :
+(forall Krcd1 t1 tau1 alpha1 x1,
+  alpha1 `notin` ftv_t t1 ->
+  tsubst_Krcd t1 x1 (tysubst_Krcd tau1 alpha1 Krcd1) = tysubst_Krcd tau1 alpha1 (tsubst_Krcd t1 x1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tsubst_Krcd_tysubst_Krcd :
+forall Krcd1 t1 tau1 alpha1 x1,
+  alpha1 `notin` ftv_t t1 ->
+  tsubst_Krcd t1 x1 (tysubst_Krcd tau1 alpha1 Krcd1) = tysubst_Krcd tau1 alpha1 (tsubst_Krcd t1 x1 Krcd1).
+Proof.
+pose proof tsubst_Krcd_tysubst_Krcd_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_tysubst_Krcd : lngen.
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_tsubst_Krcd_mutual :
+(forall Krcd1 tau1 t1 x1 alpha1,
+  tysubst_Krcd tau1 alpha1 (tsubst_Krcd t1 x1 Krcd1) = tsubst_Krcd (tysubst_t tau1 alpha1 t1) x1 (tysubst_Krcd tau1 alpha1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tysubst_Krcd_tsubst_Krcd :
+forall Krcd1 tau1 t1 x1 alpha1,
+  tysubst_Krcd tau1 alpha1 (tsubst_Krcd t1 x1 Krcd1) = tsubst_Krcd (tysubst_t tau1 alpha1 t1) x1 (tysubst_Krcd tau1 alpha1 Krcd1).
+Proof.
+pose proof tysubst_Krcd_tsubst_Krcd_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_tsubst_Krcd : lngen.
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_tysubst_Krcd_mutual :
+(forall Krcd1 tau1 tau2 alpha2 alpha1,
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 <> alpha1 ->
+  tysubst_Krcd tau1 alpha1 (tysubst_Krcd tau2 alpha2 Krcd1) = tysubst_Krcd (tysubst_tau tau1 alpha1 tau2) alpha2 (tysubst_Krcd tau1 alpha1 Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tysubst_Krcd_tysubst_Krcd :
+forall Krcd1 tau1 tau2 alpha2 alpha1,
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 <> alpha1 ->
+  tysubst_Krcd tau1 alpha1 (tysubst_Krcd tau2 alpha2 Krcd1) = tysubst_Krcd (tysubst_tau tau1 alpha1 tau2) alpha2 (tysubst_Krcd tau1 alpha1 Krcd1).
+Proof.
+pose proof tysubst_Krcd_tysubst_Krcd_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_tysubst_Krcd : lngen.
+
+(* begin hide *)
+
 Lemma tysubst_Tau_tysubst_Tau_mutual :
 (forall Tau1 tau1 tau2 alpha2 alpha1,
   alpha2 `notin` ftv_tau tau1 ->
@@ -19249,15 +22122,21 @@ Qed.
 
 (* begin hide *)
 
-Lemma tysubst_tau_close_tau_wrt_tau_rec_open_tau_wrt_tau_rec_mutual :
+Lemma tysubst_tau_close_tau_wrt_tau_rec_open_tau_wrt_tau_rec_tysubst_tyrcd_close_tyrcd_wrt_tau_rec_open_tyrcd_wrt_tau_rec_mutual :
 (forall tau2 tau1 alpha1 alpha2 n1,
   alpha2 `notin` ftv_tau tau2 ->
   alpha2 `notin` ftv_tau tau1 ->
   alpha2 <> alpha1 ->
   degree_tau_wrt_tau n1 tau1 ->
-  tysubst_tau tau1 alpha1 tau2 = close_tau_wrt_tau_rec n1 alpha2 (tysubst_tau tau1 alpha1 (open_tau_wrt_tau_rec n1 (tau_var_f alpha2) tau2))).
+  tysubst_tau tau1 alpha1 tau2 = close_tau_wrt_tau_rec n1 alpha2 (tysubst_tau tau1 alpha1 (open_tau_wrt_tau_rec n1 (tau_var_f alpha2) tau2))) *
+(forall tyrcd1 tau1 alpha1 alpha2 n1,
+  alpha2 `notin` ftv_tyrcd tyrcd1 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 <> alpha1 ->
+  degree_tau_wrt_tau n1 tau1 ->
+  tysubst_tyrcd tau1 alpha1 tyrcd1 = close_tyrcd_wrt_tau_rec n1 alpha2 (tysubst_tyrcd tau1 alpha1 (open_tyrcd_wrt_tau_rec n1 (tau_var_f alpha2) tyrcd1))).
 Proof.
-apply_mutual_ind tau_mutrec;
+apply_mutual_ind tau_tyrcd_mutrec;
 default_simp.
 Qed.
 
@@ -19273,10 +22152,27 @@ forall tau2 tau1 alpha1 alpha2 n1,
   degree_tau_wrt_tau n1 tau1 ->
   tysubst_tau tau1 alpha1 tau2 = close_tau_wrt_tau_rec n1 alpha2 (tysubst_tau tau1 alpha1 (open_tau_wrt_tau_rec n1 (tau_var_f alpha2) tau2)).
 Proof.
-pose proof tysubst_tau_close_tau_wrt_tau_rec_open_tau_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof tysubst_tau_close_tau_wrt_tau_rec_open_tau_wrt_tau_rec_tysubst_tyrcd_close_tyrcd_wrt_tau_rec_open_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_tau_close_tau_wrt_tau_rec_open_tau_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_tyrcd_close_tyrcd_wrt_tau_rec_open_tyrcd_wrt_tau_rec :
+forall tyrcd1 tau1 alpha1 alpha2 n1,
+  alpha2 `notin` ftv_tyrcd tyrcd1 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 <> alpha1 ->
+  degree_tau_wrt_tau n1 tau1 ->
+  tysubst_tyrcd tau1 alpha1 tyrcd1 = close_tyrcd_wrt_tau_rec n1 alpha2 (tysubst_tyrcd tau1 alpha1 (open_tyrcd_wrt_tau_rec n1 (tau_var_f alpha2) tyrcd1)).
+Proof.
+pose proof tysubst_tau_close_tau_wrt_tau_rec_open_tau_wrt_tau_rec_tysubst_tyrcd_close_tyrcd_wrt_tau_rec_open_tyrcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_close_tyrcd_wrt_tau_rec_open_tyrcd_wrt_tau_rec : lngen.
 
 (* end hide *)
 
@@ -19414,15 +22310,21 @@ Qed.
 
 (* begin hide *)
 
-Lemma tsubst_t_close_t_wrt_t_rec_open_t_wrt_t_rec_mutual :
+Lemma tsubst_t_close_t_wrt_t_rec_open_t_wrt_t_rec_tsubst_tmrcd_close_tmrcd_wrt_t_rec_open_tmrcd_wrt_t_rec_mutual :
 (forall t2 t1 x1 x2 n1,
   x2 `notin` fv_t t2 ->
   x2 `notin` fv_t t1 ->
   x2 <> x1 ->
   degree_t_wrt_t n1 t1 ->
-  tsubst_t t1 x1 t2 = close_t_wrt_t_rec n1 x2 (tsubst_t t1 x1 (open_t_wrt_t_rec n1 (t_var_f x2) t2))).
+  tsubst_t t1 x1 t2 = close_t_wrt_t_rec n1 x2 (tsubst_t t1 x1 (open_t_wrt_t_rec n1 (t_var_f x2) t2))) *
+(forall tmrcd1 t1 x1 x2 n1,
+  x2 `notin` fv_tmrcd tmrcd1 ->
+  x2 `notin` fv_t t1 ->
+  x2 <> x1 ->
+  degree_t_wrt_t n1 t1 ->
+  tsubst_tmrcd t1 x1 tmrcd1 = close_tmrcd_wrt_t_rec n1 x2 (tsubst_tmrcd t1 x1 (open_tmrcd_wrt_t_rec n1 (t_var_f x2) tmrcd1))).
 Proof.
-apply_mutual_ind t_mutrec;
+apply_mutual_ind t_tmrcd_mutrec;
 default_simp.
 Qed.
 
@@ -19438,7 +22340,7 @@ forall t2 t1 x1 x2 n1,
   degree_t_wrt_t n1 t1 ->
   tsubst_t t1 x1 t2 = close_t_wrt_t_rec n1 x2 (tsubst_t t1 x1 (open_t_wrt_t_rec n1 (t_var_f x2) t2)).
 Proof.
-pose proof tsubst_t_close_t_wrt_t_rec_open_t_wrt_t_rec_mutual as H; intuition eauto.
+pose proof tsubst_t_close_t_wrt_t_rec_open_t_wrt_t_rec_tsubst_tmrcd_close_tmrcd_wrt_t_rec_open_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tsubst_t_close_t_wrt_t_rec_open_t_wrt_t_rec : lngen.
@@ -19447,14 +22349,36 @@ Qed.
 
 (* begin hide *)
 
-Lemma tsubst_t_close_t_wrt_tau_rec_open_t_wrt_tau_rec_mutual :
+Lemma tsubst_tmrcd_close_tmrcd_wrt_t_rec_open_tmrcd_wrt_t_rec :
+forall tmrcd1 t1 x1 x2 n1,
+  x2 `notin` fv_tmrcd tmrcd1 ->
+  x2 `notin` fv_t t1 ->
+  x2 <> x1 ->
+  degree_t_wrt_t n1 t1 ->
+  tsubst_tmrcd t1 x1 tmrcd1 = close_tmrcd_wrt_t_rec n1 x2 (tsubst_tmrcd t1 x1 (open_tmrcd_wrt_t_rec n1 (t_var_f x2) tmrcd1)).
+Proof.
+pose proof tsubst_t_close_t_wrt_t_rec_open_t_wrt_t_rec_tsubst_tmrcd_close_tmrcd_wrt_t_rec_open_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_close_tmrcd_wrt_t_rec_open_tmrcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tsubst_t_close_t_wrt_tau_rec_open_t_wrt_tau_rec_tsubst_tmrcd_close_tmrcd_wrt_tau_rec_open_tmrcd_wrt_tau_rec_mutual :
 (forall t2 t1 x1 alpha1 n1,
   alpha1 `notin` ftv_t t2 ->
   alpha1 `notin` ftv_t t1 ->
   degree_t_wrt_tau n1 t1 ->
-  tsubst_t t1 x1 t2 = close_t_wrt_tau_rec n1 alpha1 (tsubst_t t1 x1 (open_t_wrt_tau_rec n1 (tau_var_f alpha1) t2))).
+  tsubst_t t1 x1 t2 = close_t_wrt_tau_rec n1 alpha1 (tsubst_t t1 x1 (open_t_wrt_tau_rec n1 (tau_var_f alpha1) t2))) *
+(forall tmrcd1 t1 x1 alpha1 n1,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  alpha1 `notin` ftv_t t1 ->
+  degree_t_wrt_tau n1 t1 ->
+  tsubst_tmrcd t1 x1 tmrcd1 = close_tmrcd_wrt_tau_rec n1 alpha1 (tsubst_tmrcd t1 x1 (open_tmrcd_wrt_tau_rec n1 (tau_var_f alpha1) tmrcd1))).
 Proof.
-apply_mutual_ind t_mutrec;
+apply_mutual_ind t_tmrcd_mutrec;
 default_simp.
 Qed.
 
@@ -19469,7 +22393,7 @@ forall t2 t1 x1 alpha1 n1,
   degree_t_wrt_tau n1 t1 ->
   tsubst_t t1 x1 t2 = close_t_wrt_tau_rec n1 alpha1 (tsubst_t t1 x1 (open_t_wrt_tau_rec n1 (tau_var_f alpha1) t2)).
 Proof.
-pose proof tsubst_t_close_t_wrt_tau_rec_open_t_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof tsubst_t_close_t_wrt_tau_rec_open_t_wrt_tau_rec_tsubst_tmrcd_close_tmrcd_wrt_tau_rec_open_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tsubst_t_close_t_wrt_tau_rec_open_t_wrt_tau_rec : lngen.
@@ -19478,12 +22402,31 @@ Qed.
 
 (* begin hide *)
 
-Lemma tysubst_t_close_t_wrt_t_rec_open_t_wrt_t_rec_mutual :
+Lemma tsubst_tmrcd_close_tmrcd_wrt_tau_rec_open_tmrcd_wrt_tau_rec :
+forall tmrcd1 t1 x1 alpha1 n1,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  alpha1 `notin` ftv_t t1 ->
+  degree_t_wrt_tau n1 t1 ->
+  tsubst_tmrcd t1 x1 tmrcd1 = close_tmrcd_wrt_tau_rec n1 alpha1 (tsubst_tmrcd t1 x1 (open_tmrcd_wrt_tau_rec n1 (tau_var_f alpha1) tmrcd1)).
+Proof.
+pose proof tsubst_t_close_t_wrt_tau_rec_open_t_wrt_tau_rec_tsubst_tmrcd_close_tmrcd_wrt_tau_rec_open_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_close_tmrcd_wrt_tau_rec_open_tmrcd_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_t_close_t_wrt_t_rec_open_t_wrt_t_rec_tysubst_tmrcd_close_tmrcd_wrt_t_rec_open_tmrcd_wrt_t_rec_mutual :
 (forall t1 tau1 alpha1 x1 n1,
   x1 `notin` fv_t t1 ->
-  tysubst_t tau1 alpha1 t1 = close_t_wrt_t_rec n1 x1 (tysubst_t tau1 alpha1 (open_t_wrt_t_rec n1 (t_var_f x1) t1))).
+  tysubst_t tau1 alpha1 t1 = close_t_wrt_t_rec n1 x1 (tysubst_t tau1 alpha1 (open_t_wrt_t_rec n1 (t_var_f x1) t1))) *
+(forall tmrcd1 tau1 alpha1 x1 n1,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  tysubst_tmrcd tau1 alpha1 tmrcd1 = close_tmrcd_wrt_t_rec n1 x1 (tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_t_rec n1 (t_var_f x1) tmrcd1))).
 Proof.
-apply_mutual_ind t_mutrec;
+apply_mutual_ind t_tmrcd_mutrec;
 default_simp.
 Qed.
 
@@ -19496,7 +22439,7 @@ forall t1 tau1 alpha1 x1 n1,
   x1 `notin` fv_t t1 ->
   tysubst_t tau1 alpha1 t1 = close_t_wrt_t_rec n1 x1 (tysubst_t tau1 alpha1 (open_t_wrt_t_rec n1 (t_var_f x1) t1)).
 Proof.
-pose proof tysubst_t_close_t_wrt_t_rec_open_t_wrt_t_rec_mutual as H; intuition eauto.
+pose proof tysubst_t_close_t_wrt_t_rec_open_t_wrt_t_rec_tysubst_tmrcd_close_tmrcd_wrt_t_rec_open_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_t_close_t_wrt_t_rec_open_t_wrt_t_rec : lngen.
@@ -19505,15 +22448,35 @@ Qed.
 
 (* begin hide *)
 
-Lemma tysubst_t_close_t_wrt_tau_rec_open_t_wrt_tau_rec_mutual :
+Lemma tysubst_tmrcd_close_tmrcd_wrt_t_rec_open_tmrcd_wrt_t_rec :
+forall tmrcd1 tau1 alpha1 x1 n1,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  tysubst_tmrcd tau1 alpha1 tmrcd1 = close_tmrcd_wrt_t_rec n1 x1 (tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_t_rec n1 (t_var_f x1) tmrcd1)).
+Proof.
+pose proof tysubst_t_close_t_wrt_t_rec_open_t_wrt_t_rec_tysubst_tmrcd_close_tmrcd_wrt_t_rec_open_tmrcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_tmrcd_close_tmrcd_wrt_t_rec_open_tmrcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_t_close_t_wrt_tau_rec_open_t_wrt_tau_rec_tysubst_tmrcd_close_tmrcd_wrt_tau_rec_open_tmrcd_wrt_tau_rec_mutual :
 (forall t1 tau1 alpha1 alpha2 n1,
   alpha2 `notin` ftv_t t1 ->
   alpha2 `notin` ftv_tau tau1 ->
   alpha2 <> alpha1 ->
   degree_tau_wrt_tau n1 tau1 ->
-  tysubst_t tau1 alpha1 t1 = close_t_wrt_tau_rec n1 alpha2 (tysubst_t tau1 alpha1 (open_t_wrt_tau_rec n1 (tau_var_f alpha2) t1))).
+  tysubst_t tau1 alpha1 t1 = close_t_wrt_tau_rec n1 alpha2 (tysubst_t tau1 alpha1 (open_t_wrt_tau_rec n1 (tau_var_f alpha2) t1))) *
+(forall tmrcd1 tau1 alpha1 alpha2 n1,
+  alpha2 `notin` ftv_tmrcd tmrcd1 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 <> alpha1 ->
+  degree_tau_wrt_tau n1 tau1 ->
+  tysubst_tmrcd tau1 alpha1 tmrcd1 = close_tmrcd_wrt_tau_rec n1 alpha2 (tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_tau_rec n1 (tau_var_f alpha2) tmrcd1))).
 Proof.
-apply_mutual_ind t_mutrec;
+apply_mutual_ind t_tmrcd_mutrec;
 default_simp.
 Qed.
 
@@ -19529,7 +22492,7 @@ forall t1 tau1 alpha1 alpha2 n1,
   degree_tau_wrt_tau n1 tau1 ->
   tysubst_t tau1 alpha1 t1 = close_t_wrt_tau_rec n1 alpha2 (tysubst_t tau1 alpha1 (open_t_wrt_tau_rec n1 (tau_var_f alpha2) t1)).
 Proof.
-pose proof tysubst_t_close_t_wrt_tau_rec_open_t_wrt_tau_rec_mutual as H; intuition eauto.
+pose proof tysubst_t_close_t_wrt_tau_rec_open_t_wrt_tau_rec_tysubst_tmrcd_close_tmrcd_wrt_tau_rec_open_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_t_close_t_wrt_tau_rec_open_t_wrt_tau_rec : lngen.
@@ -19538,125 +22501,18 @@ Qed.
 
 (* begin hide *)
 
-Lemma tsubst_v_close_v_wrt_t_rec_open_v_wrt_t_rec_mutual :
-(forall v1 t1 x1 x2 n1,
-  x2 `notin` fv_v v1 ->
-  x2 `notin` fv_t t1 ->
-  x2 <> x1 ->
-  degree_t_wrt_t n1 t1 ->
-  tsubst_v t1 x1 v1 = close_v_wrt_t_rec n1 x2 (tsubst_v t1 x1 (open_v_wrt_t_rec n1 (t_var_f x2) v1))).
-Proof.
-apply_mutual_ind v_mutrec;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tsubst_v_close_v_wrt_t_rec_open_v_wrt_t_rec :
-forall v1 t1 x1 x2 n1,
-  x2 `notin` fv_v v1 ->
-  x2 `notin` fv_t t1 ->
-  x2 <> x1 ->
-  degree_t_wrt_t n1 t1 ->
-  tsubst_v t1 x1 v1 = close_v_wrt_t_rec n1 x2 (tsubst_v t1 x1 (open_v_wrt_t_rec n1 (t_var_f x2) v1)).
-Proof.
-pose proof tsubst_v_close_v_wrt_t_rec_open_v_wrt_t_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tsubst_v_close_v_wrt_t_rec_open_v_wrt_t_rec : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tsubst_v_close_v_wrt_tau_rec_open_v_wrt_tau_rec_mutual :
-(forall v1 t1 x1 alpha1 n1,
-  alpha1 `notin` ftv_v v1 ->
-  alpha1 `notin` ftv_t t1 ->
-  degree_t_wrt_tau n1 t1 ->
-  tsubst_v t1 x1 v1 = close_v_wrt_tau_rec n1 alpha1 (tsubst_v t1 x1 (open_v_wrt_tau_rec n1 (tau_var_f alpha1) v1))).
-Proof.
-apply_mutual_ind v_mutrec;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tsubst_v_close_v_wrt_tau_rec_open_v_wrt_tau_rec :
-forall v1 t1 x1 alpha1 n1,
-  alpha1 `notin` ftv_v v1 ->
-  alpha1 `notin` ftv_t t1 ->
-  degree_t_wrt_tau n1 t1 ->
-  tsubst_v t1 x1 v1 = close_v_wrt_tau_rec n1 alpha1 (tsubst_v t1 x1 (open_v_wrt_tau_rec n1 (tau_var_f alpha1) v1)).
-Proof.
-pose proof tsubst_v_close_v_wrt_tau_rec_open_v_wrt_tau_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tsubst_v_close_v_wrt_tau_rec_open_v_wrt_tau_rec : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tysubst_v_close_v_wrt_t_rec_open_v_wrt_t_rec_mutual :
-(forall v1 tau1 alpha1 x1 n1,
-  x1 `notin` fv_v v1 ->
-  tysubst_v tau1 alpha1 v1 = close_v_wrt_t_rec n1 x1 (tysubst_v tau1 alpha1 (open_v_wrt_t_rec n1 (t_var_f x1) v1))).
-Proof.
-apply_mutual_ind v_mutrec;
-default_simp.
-Qed.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tysubst_v_close_v_wrt_t_rec_open_v_wrt_t_rec :
-forall v1 tau1 alpha1 x1 n1,
-  x1 `notin` fv_v v1 ->
-  tysubst_v tau1 alpha1 v1 = close_v_wrt_t_rec n1 x1 (tysubst_v tau1 alpha1 (open_v_wrt_t_rec n1 (t_var_f x1) v1)).
-Proof.
-pose proof tysubst_v_close_v_wrt_t_rec_open_v_wrt_t_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tysubst_v_close_v_wrt_t_rec_open_v_wrt_t_rec : lngen.
-
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tysubst_v_close_v_wrt_tau_rec_open_v_wrt_tau_rec_mutual :
-(forall v1 tau1 alpha1 alpha2 n1,
-  alpha2 `notin` ftv_v v1 ->
+Lemma tysubst_tmrcd_close_tmrcd_wrt_tau_rec_open_tmrcd_wrt_tau_rec :
+forall tmrcd1 tau1 alpha1 alpha2 n1,
+  alpha2 `notin` ftv_tmrcd tmrcd1 ->
   alpha2 `notin` ftv_tau tau1 ->
   alpha2 <> alpha1 ->
   degree_tau_wrt_tau n1 tau1 ->
-  tysubst_v tau1 alpha1 v1 = close_v_wrt_tau_rec n1 alpha2 (tysubst_v tau1 alpha1 (open_v_wrt_tau_rec n1 (tau_var_f alpha2) v1))).
+  tysubst_tmrcd tau1 alpha1 tmrcd1 = close_tmrcd_wrt_tau_rec n1 alpha2 (tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_tau_rec n1 (tau_var_f alpha2) tmrcd1)).
 Proof.
-apply_mutual_ind v_mutrec;
-default_simp.
+pose proof tysubst_t_close_t_wrt_tau_rec_open_t_wrt_tau_rec_tysubst_tmrcd_close_tmrcd_wrt_tau_rec_open_tmrcd_wrt_tau_rec_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-(* begin hide *)
-
-Lemma tysubst_v_close_v_wrt_tau_rec_open_v_wrt_tau_rec :
-forall v1 tau1 alpha1 alpha2 n1,
-  alpha2 `notin` ftv_v v1 ->
-  alpha2 `notin` ftv_tau tau1 ->
-  alpha2 <> alpha1 ->
-  degree_tau_wrt_tau n1 tau1 ->
-  tysubst_v tau1 alpha1 v1 = close_v_wrt_tau_rec n1 alpha2 (tysubst_v tau1 alpha1 (open_v_wrt_tau_rec n1 (tau_var_f alpha2) v1)).
-Proof.
-pose proof tysubst_v_close_v_wrt_tau_rec_open_v_wrt_tau_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tysubst_v_close_v_wrt_tau_rec_open_v_wrt_tau_rec : lngen.
+#[export] Hint Resolve tysubst_tmrcd_close_tmrcd_wrt_tau_rec_open_tmrcd_wrt_tau_rec : lngen.
 
 (* end hide *)
 
@@ -19786,6 +22642,130 @@ Qed.
 
 (* begin hide *)
 
+Lemma tsubst_Krcd_close_Krcd_wrt_t_rec_open_Krcd_wrt_t_rec_mutual :
+(forall Krcd1 t1 x1 x2 n1,
+  x2 `notin` fv_Krcd Krcd1 ->
+  x2 `notin` fv_t t1 ->
+  x2 <> x1 ->
+  degree_t_wrt_t n1 t1 ->
+  tsubst_Krcd t1 x1 Krcd1 = close_Krcd_wrt_t_rec n1 x2 (tsubst_Krcd t1 x1 (open_Krcd_wrt_t_rec n1 (t_var_f x2) Krcd1))).
+Proof.
+apply_mutual_ind Krcd_mutrec;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tsubst_Krcd_close_Krcd_wrt_t_rec_open_Krcd_wrt_t_rec :
+forall Krcd1 t1 x1 x2 n1,
+  x2 `notin` fv_Krcd Krcd1 ->
+  x2 `notin` fv_t t1 ->
+  x2 <> x1 ->
+  degree_t_wrt_t n1 t1 ->
+  tsubst_Krcd t1 x1 Krcd1 = close_Krcd_wrt_t_rec n1 x2 (tsubst_Krcd t1 x1 (open_Krcd_wrt_t_rec n1 (t_var_f x2) Krcd1)).
+Proof.
+pose proof tsubst_Krcd_close_Krcd_wrt_t_rec_open_Krcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_close_Krcd_wrt_t_rec_open_Krcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tsubst_Krcd_close_Krcd_wrt_tau_rec_open_Krcd_wrt_tau_rec_mutual :
+(forall Krcd1 t1 x1 alpha1 n1,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  alpha1 `notin` ftv_t t1 ->
+  degree_t_wrt_tau n1 t1 ->
+  tsubst_Krcd t1 x1 Krcd1 = close_Krcd_wrt_tau_rec n1 alpha1 (tsubst_Krcd t1 x1 (open_Krcd_wrt_tau_rec n1 (tau_var_f alpha1) Krcd1))).
+Proof.
+apply_mutual_ind Krcd_mutrec;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tsubst_Krcd_close_Krcd_wrt_tau_rec_open_Krcd_wrt_tau_rec :
+forall Krcd1 t1 x1 alpha1 n1,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  alpha1 `notin` ftv_t t1 ->
+  degree_t_wrt_tau n1 t1 ->
+  tsubst_Krcd t1 x1 Krcd1 = close_Krcd_wrt_tau_rec n1 alpha1 (tsubst_Krcd t1 x1 (open_Krcd_wrt_tau_rec n1 (tau_var_f alpha1) Krcd1)).
+Proof.
+pose proof tsubst_Krcd_close_Krcd_wrt_tau_rec_open_Krcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_close_Krcd_wrt_tau_rec_open_Krcd_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_close_Krcd_wrt_t_rec_open_Krcd_wrt_t_rec_mutual :
+(forall Krcd1 tau1 alpha1 x1 n1,
+  x1 `notin` fv_Krcd Krcd1 ->
+  tysubst_Krcd tau1 alpha1 Krcd1 = close_Krcd_wrt_t_rec n1 x1 (tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_t_rec n1 (t_var_f x1) Krcd1))).
+Proof.
+apply_mutual_ind Krcd_mutrec;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_close_Krcd_wrt_t_rec_open_Krcd_wrt_t_rec :
+forall Krcd1 tau1 alpha1 x1 n1,
+  x1 `notin` fv_Krcd Krcd1 ->
+  tysubst_Krcd tau1 alpha1 Krcd1 = close_Krcd_wrt_t_rec n1 x1 (tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_t_rec n1 (t_var_f x1) Krcd1)).
+Proof.
+pose proof tysubst_Krcd_close_Krcd_wrt_t_rec_open_Krcd_wrt_t_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_close_Krcd_wrt_t_rec_open_Krcd_wrt_t_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_close_Krcd_wrt_tau_rec_open_Krcd_wrt_tau_rec_mutual :
+(forall Krcd1 tau1 alpha1 alpha2 n1,
+  alpha2 `notin` ftv_Krcd Krcd1 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 <> alpha1 ->
+  degree_tau_wrt_tau n1 tau1 ->
+  tysubst_Krcd tau1 alpha1 Krcd1 = close_Krcd_wrt_tau_rec n1 alpha2 (tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_tau_rec n1 (tau_var_f alpha2) Krcd1))).
+Proof.
+apply_mutual_ind Krcd_mutrec;
+default_simp.
+Qed.
+
+(* end hide *)
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_close_Krcd_wrt_tau_rec_open_Krcd_wrt_tau_rec :
+forall Krcd1 tau1 alpha1 alpha2 n1,
+  alpha2 `notin` ftv_Krcd Krcd1 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 <> alpha1 ->
+  degree_tau_wrt_tau n1 tau1 ->
+  tysubst_Krcd tau1 alpha1 Krcd1 = close_Krcd_wrt_tau_rec n1 alpha2 (tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_tau_rec n1 (tau_var_f alpha2) Krcd1)).
+Proof.
+pose proof tysubst_Krcd_close_Krcd_wrt_tau_rec_open_Krcd_wrt_tau_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_close_Krcd_wrt_tau_rec_open_Krcd_wrt_tau_rec : lngen.
+
+(* end hide *)
+
+(* begin hide *)
+
 Lemma tysubst_Tau_close_Tau_wrt_tau_rec_open_Tau_wrt_tau_rec_mutual :
 (forall Tau1 tau1 alpha1 alpha2 n1,
   alpha2 `notin` ftv_Tau Tau1 ->
@@ -19863,6 +22843,19 @@ Qed.
 
 #[export] Hint Resolve tysubst_tau_close_tau_wrt_tau_open_tau_wrt_tau : lngen.
 
+Lemma tysubst_tyrcd_close_tyrcd_wrt_tau_open_tyrcd_wrt_tau :
+forall tyrcd1 tau1 alpha1 alpha2,
+  alpha2 `notin` ftv_tyrcd tyrcd1 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 <> alpha1 ->
+  lc_tau tau1 ->
+  tysubst_tyrcd tau1 alpha1 tyrcd1 = close_tyrcd_wrt_tau alpha2 (tysubst_tyrcd tau1 alpha1 (open_tyrcd_wrt_tau tyrcd1 (tau_var_f alpha2))).
+Proof.
+unfold close_tyrcd_wrt_tau; unfold open_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_close_tyrcd_wrt_tau_open_tyrcd_wrt_tau : lngen.
+
 Lemma tysubst_D_close_D_wrt_tau_open_D_wrt_tau :
 forall D1 tau1 alpha1 alpha2,
   alpha2 `notin` ftv_D D1 ->
@@ -19928,6 +22921,19 @@ Qed.
 
 #[export] Hint Resolve tsubst_t_close_t_wrt_t_open_t_wrt_t : lngen.
 
+Lemma tsubst_tmrcd_close_tmrcd_wrt_t_open_tmrcd_wrt_t :
+forall tmrcd1 t1 x1 x2,
+  x2 `notin` fv_tmrcd tmrcd1 ->
+  x2 `notin` fv_t t1 ->
+  x2 <> x1 ->
+  lc_t t1 ->
+  tsubst_tmrcd t1 x1 tmrcd1 = close_tmrcd_wrt_t x2 (tsubst_tmrcd t1 x1 (open_tmrcd_wrt_t tmrcd1 (t_var_f x2))).
+Proof.
+unfold close_tmrcd_wrt_t; unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_close_tmrcd_wrt_t_open_tmrcd_wrt_t : lngen.
+
 Lemma tsubst_t_close_t_wrt_tau_open_t_wrt_tau :
 forall t2 t1 x1 alpha1,
   alpha1 `notin` ftv_t t2 ->
@@ -19940,6 +22946,18 @@ Qed.
 
 #[export] Hint Resolve tsubst_t_close_t_wrt_tau_open_t_wrt_tau : lngen.
 
+Lemma tsubst_tmrcd_close_tmrcd_wrt_tau_open_tmrcd_wrt_tau :
+forall tmrcd1 t1 x1 alpha1,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  alpha1 `notin` ftv_t t1 ->
+  lc_t t1 ->
+  tsubst_tmrcd t1 x1 tmrcd1 = close_tmrcd_wrt_tau alpha1 (tsubst_tmrcd t1 x1 (open_tmrcd_wrt_tau tmrcd1 (tau_var_f alpha1))).
+Proof.
+unfold close_tmrcd_wrt_tau; unfold open_tmrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_close_tmrcd_wrt_tau_open_tmrcd_wrt_tau : lngen.
+
 Lemma tysubst_t_close_t_wrt_t_open_t_wrt_t :
 forall t1 tau1 alpha1 x1,
   x1 `notin` fv_t t1 ->
@@ -19950,6 +22968,17 @@ unfold close_t_wrt_t; unfold open_t_wrt_t; default_simp.
 Qed.
 
 #[export] Hint Resolve tysubst_t_close_t_wrt_t_open_t_wrt_t : lngen.
+
+Lemma tysubst_tmrcd_close_tmrcd_wrt_t_open_tmrcd_wrt_t :
+forall tmrcd1 tau1 alpha1 x1,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  lc_tau tau1 ->
+  tysubst_tmrcd tau1 alpha1 tmrcd1 = close_tmrcd_wrt_t x1 (tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_t tmrcd1 (t_var_f x1))).
+Proof.
+unfold close_tmrcd_wrt_t; unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_tmrcd_close_tmrcd_wrt_t_open_tmrcd_wrt_t : lngen.
 
 Lemma tysubst_t_close_t_wrt_tau_open_t_wrt_tau :
 forall t1 tau1 alpha1 alpha2,
@@ -19964,54 +22993,18 @@ Qed.
 
 #[export] Hint Resolve tysubst_t_close_t_wrt_tau_open_t_wrt_tau : lngen.
 
-Lemma tsubst_v_close_v_wrt_t_open_v_wrt_t :
-forall v1 t1 x1 x2,
-  x2 `notin` fv_v v1 ->
-  x2 `notin` fv_t t1 ->
-  x2 <> x1 ->
-  lc_t t1 ->
-  tsubst_v t1 x1 v1 = close_v_wrt_t x2 (tsubst_v t1 x1 (open_v_wrt_t v1 (t_var_f x2))).
-Proof.
-unfold close_v_wrt_t; unfold open_v_wrt_t; default_simp.
-Qed.
-
-#[export] Hint Resolve tsubst_v_close_v_wrt_t_open_v_wrt_t : lngen.
-
-Lemma tsubst_v_close_v_wrt_tau_open_v_wrt_tau :
-forall v1 t1 x1 alpha1,
-  alpha1 `notin` ftv_v v1 ->
-  alpha1 `notin` ftv_t t1 ->
-  lc_t t1 ->
-  tsubst_v t1 x1 v1 = close_v_wrt_tau alpha1 (tsubst_v t1 x1 (open_v_wrt_tau v1 (tau_var_f alpha1))).
-Proof.
-unfold close_v_wrt_tau; unfold open_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve tsubst_v_close_v_wrt_tau_open_v_wrt_tau : lngen.
-
-Lemma tysubst_v_close_v_wrt_t_open_v_wrt_t :
-forall v1 tau1 alpha1 x1,
-  x1 `notin` fv_v v1 ->
-  lc_tau tau1 ->
-  tysubst_v tau1 alpha1 v1 = close_v_wrt_t x1 (tysubst_v tau1 alpha1 (open_v_wrt_t v1 (t_var_f x1))).
-Proof.
-unfold close_v_wrt_t; unfold open_v_wrt_t; default_simp.
-Qed.
-
-#[export] Hint Resolve tysubst_v_close_v_wrt_t_open_v_wrt_t : lngen.
-
-Lemma tysubst_v_close_v_wrt_tau_open_v_wrt_tau :
-forall v1 tau1 alpha1 alpha2,
-  alpha2 `notin` ftv_v v1 ->
+Lemma tysubst_tmrcd_close_tmrcd_wrt_tau_open_tmrcd_wrt_tau :
+forall tmrcd1 tau1 alpha1 alpha2,
+  alpha2 `notin` ftv_tmrcd tmrcd1 ->
   alpha2 `notin` ftv_tau tau1 ->
   alpha2 <> alpha1 ->
   lc_tau tau1 ->
-  tysubst_v tau1 alpha1 v1 = close_v_wrt_tau alpha2 (tysubst_v tau1 alpha1 (open_v_wrt_tau v1 (tau_var_f alpha2))).
+  tysubst_tmrcd tau1 alpha1 tmrcd1 = close_tmrcd_wrt_tau alpha2 (tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_tau tmrcd1 (tau_var_f alpha2))).
 Proof.
-unfold close_v_wrt_tau; unfold open_v_wrt_tau; default_simp.
+unfold close_tmrcd_wrt_tau; unfold open_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve tysubst_v_close_v_wrt_tau_open_v_wrt_tau : lngen.
+#[export] Hint Resolve tysubst_tmrcd_close_tmrcd_wrt_tau_open_tmrcd_wrt_tau : lngen.
 
 Lemma tsubst_K_close_K_wrt_t_open_K_wrt_t :
 forall K1 t1 x1 x2,
@@ -20061,6 +23054,55 @@ unfold close_K_wrt_tau; unfold open_K_wrt_tau; default_simp.
 Qed.
 
 #[export] Hint Resolve tysubst_K_close_K_wrt_tau_open_K_wrt_tau : lngen.
+
+Lemma tsubst_Krcd_close_Krcd_wrt_t_open_Krcd_wrt_t :
+forall Krcd1 t1 x1 x2,
+  x2 `notin` fv_Krcd Krcd1 ->
+  x2 `notin` fv_t t1 ->
+  x2 <> x1 ->
+  lc_t t1 ->
+  tsubst_Krcd t1 x1 Krcd1 = close_Krcd_wrt_t x2 (tsubst_Krcd t1 x1 (open_Krcd_wrt_t Krcd1 (t_var_f x2))).
+Proof.
+unfold close_Krcd_wrt_t; unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_close_Krcd_wrt_t_open_Krcd_wrt_t : lngen.
+
+Lemma tsubst_Krcd_close_Krcd_wrt_tau_open_Krcd_wrt_tau :
+forall Krcd1 t1 x1 alpha1,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  alpha1 `notin` ftv_t t1 ->
+  lc_t t1 ->
+  tsubst_Krcd t1 x1 Krcd1 = close_Krcd_wrt_tau alpha1 (tsubst_Krcd t1 x1 (open_Krcd_wrt_tau Krcd1 (tau_var_f alpha1))).
+Proof.
+unfold close_Krcd_wrt_tau; unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_close_Krcd_wrt_tau_open_Krcd_wrt_tau : lngen.
+
+Lemma tysubst_Krcd_close_Krcd_wrt_t_open_Krcd_wrt_t :
+forall Krcd1 tau1 alpha1 x1,
+  x1 `notin` fv_Krcd Krcd1 ->
+  lc_tau tau1 ->
+  tysubst_Krcd tau1 alpha1 Krcd1 = close_Krcd_wrt_t x1 (tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_t Krcd1 (t_var_f x1))).
+Proof.
+unfold close_Krcd_wrt_t; unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_close_Krcd_wrt_t_open_Krcd_wrt_t : lngen.
+
+Lemma tysubst_Krcd_close_Krcd_wrt_tau_open_Krcd_wrt_tau :
+forall Krcd1 tau1 alpha1 alpha2,
+  alpha2 `notin` ftv_Krcd Krcd1 ->
+  alpha2 `notin` ftv_tau tau1 ->
+  alpha2 <> alpha1 ->
+  lc_tau tau1 ->
+  tysubst_Krcd tau1 alpha1 Krcd1 = close_Krcd_wrt_tau alpha2 (tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_tau Krcd1 (tau_var_f alpha2))).
+Proof.
+unfold close_Krcd_wrt_tau; unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_close_Krcd_wrt_tau_open_Krcd_wrt_tau : lngen.
 
 Lemma tysubst_Tau_close_Tau_wrt_tau_open_Tau_wrt_tau :
 forall Tau1 tau1 alpha1 alpha2,
@@ -20176,36 +23218,17 @@ Qed.
 
 #[export] Hint Resolve tysubst_t_t_let : lngen.
 
-Lemma tsubst_v_v_Abs :
-forall x2 t2 t1 x1,
-  lc_t t1 ->
-  x2 `notin` fv_t t1 `union` fv_t t2 `union` singleton x1 ->
-  tsubst_v t1 x1 (v_Abs t2) = v_Abs (close_t_wrt_t x2 (tsubst_t t1 x1 (open_t_wrt_t t2 (t_var_f x2)))).
-Proof.
-default_simp.
-Qed.
-
-#[export] Hint Resolve tsubst_v_v_Abs : lngen.
-
-Lemma tysubst_v_v_Abs :
-forall x1 t1 tau1 alpha1,
-  lc_tau tau1 ->
-  x1 `notin` fv_t t1 ->
-  tysubst_v tau1 alpha1 (v_Abs t1) = v_Abs (close_t_wrt_t x1 (tysubst_t tau1 alpha1 (open_t_wrt_t t1 (t_var_f x1)))).
-Proof.
-default_simp.
-Qed.
-
-#[export] Hint Resolve tysubst_v_v_Abs : lngen.
-
 (* begin hide *)
 
-Lemma tysubst_tau_intro_rec_mutual :
+Lemma tysubst_tau_intro_rec_tysubst_tyrcd_intro_rec_mutual :
 (forall tau1 alpha1 tau2 n1,
   alpha1 `notin` ftv_tau tau1 ->
-  open_tau_wrt_tau_rec n1 tau2 tau1 = tysubst_tau tau2 alpha1 (open_tau_wrt_tau_rec n1 (tau_var_f alpha1) tau1)).
+  open_tau_wrt_tau_rec n1 tau2 tau1 = tysubst_tau tau2 alpha1 (open_tau_wrt_tau_rec n1 (tau_var_f alpha1) tau1)) /\
+(forall tyrcd1 alpha1 tau1 n1,
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  open_tyrcd_wrt_tau_rec n1 tau1 tyrcd1 = tysubst_tyrcd tau1 alpha1 (open_tyrcd_wrt_tau_rec n1 (tau_var_f alpha1) tyrcd1)).
 Proof.
-apply_mutual_ind tau_mutind;
+apply_mutual_ind tau_tyrcd_mutind;
 default_simp.
 Qed.
 
@@ -20216,11 +23239,22 @@ forall tau1 alpha1 tau2 n1,
   alpha1 `notin` ftv_tau tau1 ->
   open_tau_wrt_tau_rec n1 tau2 tau1 = tysubst_tau tau2 alpha1 (open_tau_wrt_tau_rec n1 (tau_var_f alpha1) tau1).
 Proof.
-pose proof tysubst_tau_intro_rec_mutual as H; intuition eauto.
+pose proof tysubst_tau_intro_rec_tysubst_tyrcd_intro_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_tau_intro_rec : lngen.
 #[export] Hint Rewrite tysubst_tau_intro_rec using solve [auto] : lngen.
+
+Lemma tysubst_tyrcd_intro_rec :
+forall tyrcd1 alpha1 tau1 n1,
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  open_tyrcd_wrt_tau_rec n1 tau1 tyrcd1 = tysubst_tyrcd tau1 alpha1 (open_tyrcd_wrt_tau_rec n1 (tau_var_f alpha1) tyrcd1).
+Proof.
+pose proof tysubst_tau_intro_rec_tysubst_tyrcd_intro_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_intro_rec : lngen.
+#[export] Hint Rewrite tysubst_tyrcd_intro_rec using solve [auto] : lngen.
 
 (* begin hide *)
 
@@ -20320,12 +23354,15 @@ Qed.
 
 (* begin hide *)
 
-Lemma tsubst_t_intro_rec_mutual :
+Lemma tsubst_t_intro_rec_tsubst_tmrcd_intro_rec_mutual :
 (forall t1 x1 t2 n1,
   x1 `notin` fv_t t1 ->
-  open_t_wrt_t_rec n1 t2 t1 = tsubst_t t2 x1 (open_t_wrt_t_rec n1 (t_var_f x1) t1)).
+  open_t_wrt_t_rec n1 t2 t1 = tsubst_t t2 x1 (open_t_wrt_t_rec n1 (t_var_f x1) t1)) /\
+(forall tmrcd1 x1 t1 n1,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  open_tmrcd_wrt_t_rec n1 t1 tmrcd1 = tsubst_tmrcd t1 x1 (open_tmrcd_wrt_t_rec n1 (t_var_f x1) tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -20336,20 +23373,34 @@ forall t1 x1 t2 n1,
   x1 `notin` fv_t t1 ->
   open_t_wrt_t_rec n1 t2 t1 = tsubst_t t2 x1 (open_t_wrt_t_rec n1 (t_var_f x1) t1).
 Proof.
-pose proof tsubst_t_intro_rec_mutual as H; intuition eauto.
+pose proof tsubst_t_intro_rec_tsubst_tmrcd_intro_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tsubst_t_intro_rec : lngen.
 #[export] Hint Rewrite tsubst_t_intro_rec using solve [auto] : lngen.
 
+Lemma tsubst_tmrcd_intro_rec :
+forall tmrcd1 x1 t1 n1,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  open_tmrcd_wrt_t_rec n1 t1 tmrcd1 = tsubst_tmrcd t1 x1 (open_tmrcd_wrt_t_rec n1 (t_var_f x1) tmrcd1).
+Proof.
+pose proof tsubst_t_intro_rec_tsubst_tmrcd_intro_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_intro_rec : lngen.
+#[export] Hint Rewrite tsubst_tmrcd_intro_rec using solve [auto] : lngen.
+
 (* begin hide *)
 
-Lemma tysubst_t_intro_rec_mutual :
+Lemma tysubst_t_intro_rec_tysubst_tmrcd_intro_rec_mutual :
 (forall t1 alpha1 tau1 n1,
   alpha1 `notin` ftv_t t1 ->
-  open_t_wrt_tau_rec n1 tau1 t1 = tysubst_t tau1 alpha1 (open_t_wrt_tau_rec n1 (tau_var_f alpha1) t1)).
+  open_t_wrt_tau_rec n1 tau1 t1 = tysubst_t tau1 alpha1 (open_t_wrt_tau_rec n1 (tau_var_f alpha1) t1)) /\
+(forall tmrcd1 alpha1 tau1 n1,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1 = tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_tau_rec n1 (tau_var_f alpha1) tmrcd1)).
 Proof.
-apply_mutual_ind t_mutind;
+apply_mutual_ind t_tmrcd_mutind;
 default_simp.
 Qed.
 
@@ -20360,59 +23411,22 @@ forall t1 alpha1 tau1 n1,
   alpha1 `notin` ftv_t t1 ->
   open_t_wrt_tau_rec n1 tau1 t1 = tysubst_t tau1 alpha1 (open_t_wrt_tau_rec n1 (tau_var_f alpha1) t1).
 Proof.
-pose proof tysubst_t_intro_rec_mutual as H; intuition eauto.
+pose proof tysubst_t_intro_rec_tysubst_tmrcd_intro_rec_mutual as H; intuition eauto.
 Qed.
 
 #[export] Hint Resolve tysubst_t_intro_rec : lngen.
 #[export] Hint Rewrite tysubst_t_intro_rec using solve [auto] : lngen.
 
-(* begin hide *)
-
-Lemma tsubst_v_intro_rec_mutual :
-(forall v1 x1 t1 n1,
-  x1 `notin` fv_v v1 ->
-  open_v_wrt_t_rec n1 t1 v1 = tsubst_v t1 x1 (open_v_wrt_t_rec n1 (t_var_f x1) v1)).
+Lemma tysubst_tmrcd_intro_rec :
+forall tmrcd1 alpha1 tau1 n1,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  open_tmrcd_wrt_tau_rec n1 tau1 tmrcd1 = tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_tau_rec n1 (tau_var_f alpha1) tmrcd1).
 Proof.
-apply_mutual_ind v_mutind;
-default_simp.
+pose proof tysubst_t_intro_rec_tysubst_tmrcd_intro_rec_mutual as H; intuition eauto.
 Qed.
 
-(* end hide *)
-
-Lemma tsubst_v_intro_rec :
-forall v1 x1 t1 n1,
-  x1 `notin` fv_v v1 ->
-  open_v_wrt_t_rec n1 t1 v1 = tsubst_v t1 x1 (open_v_wrt_t_rec n1 (t_var_f x1) v1).
-Proof.
-pose proof tsubst_v_intro_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tsubst_v_intro_rec : lngen.
-#[export] Hint Rewrite tsubst_v_intro_rec using solve [auto] : lngen.
-
-(* begin hide *)
-
-Lemma tysubst_v_intro_rec_mutual :
-(forall v1 alpha1 tau1 n1,
-  alpha1 `notin` ftv_v v1 ->
-  open_v_wrt_tau_rec n1 tau1 v1 = tysubst_v tau1 alpha1 (open_v_wrt_tau_rec n1 (tau_var_f alpha1) v1)).
-Proof.
-apply_mutual_ind v_mutind;
-default_simp.
-Qed.
-
-(* end hide *)
-
-Lemma tysubst_v_intro_rec :
-forall v1 alpha1 tau1 n1,
-  alpha1 `notin` ftv_v v1 ->
-  open_v_wrt_tau_rec n1 tau1 v1 = tysubst_v tau1 alpha1 (open_v_wrt_tau_rec n1 (tau_var_f alpha1) v1).
-Proof.
-pose proof tysubst_v_intro_rec_mutual as H; intuition eauto.
-Qed.
-
-#[export] Hint Resolve tysubst_v_intro_rec : lngen.
-#[export] Hint Rewrite tysubst_v_intro_rec using solve [auto] : lngen.
+#[export] Hint Resolve tysubst_tmrcd_intro_rec : lngen.
+#[export] Hint Rewrite tysubst_tmrcd_intro_rec using solve [auto] : lngen.
 
 (* begin hide *)
 
@@ -20461,6 +23475,54 @@ Qed.
 
 #[export] Hint Resolve tysubst_K_intro_rec : lngen.
 #[export] Hint Rewrite tysubst_K_intro_rec using solve [auto] : lngen.
+
+(* begin hide *)
+
+Lemma tsubst_Krcd_intro_rec_mutual :
+(forall Krcd1 x1 t1 n1,
+  x1 `notin` fv_Krcd Krcd1 ->
+  open_Krcd_wrt_t_rec n1 t1 Krcd1 = tsubst_Krcd t1 x1 (open_Krcd_wrt_t_rec n1 (t_var_f x1) Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tsubst_Krcd_intro_rec :
+forall Krcd1 x1 t1 n1,
+  x1 `notin` fv_Krcd Krcd1 ->
+  open_Krcd_wrt_t_rec n1 t1 Krcd1 = tsubst_Krcd t1 x1 (open_Krcd_wrt_t_rec n1 (t_var_f x1) Krcd1).
+Proof.
+pose proof tsubst_Krcd_intro_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_intro_rec : lngen.
+#[export] Hint Rewrite tsubst_Krcd_intro_rec using solve [auto] : lngen.
+
+(* begin hide *)
+
+Lemma tysubst_Krcd_intro_rec_mutual :
+(forall Krcd1 alpha1 tau1 n1,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  open_Krcd_wrt_tau_rec n1 tau1 Krcd1 = tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_tau_rec n1 (tau_var_f alpha1) Krcd1)).
+Proof.
+apply_mutual_ind Krcd_mutind;
+default_simp.
+Qed.
+
+(* end hide *)
+
+Lemma tysubst_Krcd_intro_rec :
+forall Krcd1 alpha1 tau1 n1,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  open_Krcd_wrt_tau_rec n1 tau1 Krcd1 = tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_tau_rec n1 (tau_var_f alpha1) Krcd1).
+Proof.
+pose proof tysubst_Krcd_intro_rec_mutual as H; intuition eauto.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_intro_rec : lngen.
+#[export] Hint Rewrite tysubst_Krcd_intro_rec using solve [auto] : lngen.
 
 (* begin hide *)
 
@@ -20520,6 +23582,16 @@ Qed.
 
 #[export] Hint Resolve tysubst_tau_intro : lngen.
 
+Lemma tysubst_tyrcd_intro :
+forall alpha1 tyrcd1 tau1,
+  alpha1 `notin` ftv_tyrcd tyrcd1 ->
+  open_tyrcd_wrt_tau tyrcd1 tau1 = tysubst_tyrcd tau1 alpha1 (open_tyrcd_wrt_tau tyrcd1 (tau_var_f alpha1)).
+Proof.
+unfold open_tyrcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_tyrcd_intro : lngen.
+
 Lemma tysubst_D_intro :
 forall alpha1 D1 tau1,
   alpha1 `notin` ftv_D D1 ->
@@ -20570,6 +23642,16 @@ Qed.
 
 #[export] Hint Resolve tsubst_t_intro : lngen.
 
+Lemma tsubst_tmrcd_intro :
+forall x1 tmrcd1 t1,
+  x1 `notin` fv_tmrcd tmrcd1 ->
+  open_tmrcd_wrt_t tmrcd1 t1 = tsubst_tmrcd t1 x1 (open_tmrcd_wrt_t tmrcd1 (t_var_f x1)).
+Proof.
+unfold open_tmrcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_tmrcd_intro : lngen.
+
 Lemma tysubst_t_intro :
 forall alpha1 t1 tau1,
   alpha1 `notin` ftv_t t1 ->
@@ -20580,25 +23662,15 @@ Qed.
 
 #[export] Hint Resolve tysubst_t_intro : lngen.
 
-Lemma tsubst_v_intro :
-forall x1 v1 t1,
-  x1 `notin` fv_v v1 ->
-  open_v_wrt_t v1 t1 = tsubst_v t1 x1 (open_v_wrt_t v1 (t_var_f x1)).
+Lemma tysubst_tmrcd_intro :
+forall alpha1 tmrcd1 tau1,
+  alpha1 `notin` ftv_tmrcd tmrcd1 ->
+  open_tmrcd_wrt_tau tmrcd1 tau1 = tysubst_tmrcd tau1 alpha1 (open_tmrcd_wrt_tau tmrcd1 (tau_var_f alpha1)).
 Proof.
-unfold open_v_wrt_t; default_simp.
+unfold open_tmrcd_wrt_tau; default_simp.
 Qed.
 
-#[export] Hint Resolve tsubst_v_intro : lngen.
-
-Lemma tysubst_v_intro :
-forall alpha1 v1 tau1,
-  alpha1 `notin` ftv_v v1 ->
-  open_v_wrt_tau v1 tau1 = tysubst_v tau1 alpha1 (open_v_wrt_tau v1 (tau_var_f alpha1)).
-Proof.
-unfold open_v_wrt_tau; default_simp.
-Qed.
-
-#[export] Hint Resolve tysubst_v_intro : lngen.
+#[export] Hint Resolve tysubst_tmrcd_intro : lngen.
 
 Lemma tsubst_K_intro :
 forall x1 K1 t1,
@@ -20620,6 +23692,26 @@ Qed.
 
 #[export] Hint Resolve tysubst_K_intro : lngen.
 
+Lemma tsubst_Krcd_intro :
+forall x1 Krcd1 t1,
+  x1 `notin` fv_Krcd Krcd1 ->
+  open_Krcd_wrt_t Krcd1 t1 = tsubst_Krcd t1 x1 (open_Krcd_wrt_t Krcd1 (t_var_f x1)).
+Proof.
+unfold open_Krcd_wrt_t; default_simp.
+Qed.
+
+#[export] Hint Resolve tsubst_Krcd_intro : lngen.
+
+Lemma tysubst_Krcd_intro :
+forall alpha1 Krcd1 tau1,
+  alpha1 `notin` ftv_Krcd Krcd1 ->
+  open_Krcd_wrt_tau Krcd1 tau1 = tysubst_Krcd tau1 alpha1 (open_Krcd_wrt_tau Krcd1 (tau_var_f alpha1)).
+Proof.
+unfold open_Krcd_wrt_tau; default_simp.
+Qed.
+
+#[export] Hint Resolve tysubst_Krcd_intro : lngen.
+
 Lemma tysubst_Tau_intro :
 forall alpha1 Tau1 tau1,
   alpha1 `notin` ftv_Tau Tau1 ->
@@ -20639,7 +23731,6 @@ unfold open_PI_wrt_tau; default_simp.
 Qed.
 
 #[export] Hint Resolve tysubst_PI_intro : lngen.
-
 
 (* *********************************************************************** *)
 (** * "Restore" tactics *)

@@ -1,0 +1,151 @@
+DIGEST 399f6620a241b8f9c77798fe88eefbe0
+Fmsubst
+R15:32 Metalib.Metatheory <> <> lib
+R50:56 out_pre <> <> lib
+R58:60 out <> <> lib
+def 75:80 <> lc_sub
+R89:92 Corelib.Init.Datatypes <> list ind
+R102:104 Corelib.Init.Datatypes <> ::type_scope:x_'*'_x not
+R95:101 out_pre <> typevar def
+R105:107 out_pre <> tau ind
+binder 83:85 <> sub:1
+binder 121:121 <> a:2
+binder 123:123 <> u:3
+R139:142 Corelib.Init.Logic <> ::type_scope:x_'->'_x not
+R126:127 Stdlib.Lists.List <> In def
+R136:138 msubst <> sub:1 var
+R129:129 Corelib.Init.Datatypes <> ::core_scope:'('_x_','_x_','_'..'_','_x_')' not
+R131:132 Corelib.Init.Datatypes <> ::core_scope:'('_x_','_x_','_'..'_','_x_')' not
+R134:134 Corelib.Init.Datatypes <> ::core_scope:'('_x_','_x_','_'..'_','_x_')' not
+R130:130 msubst <> a:2 var
+R133:133 msubst <> u:3 var
+R143:148 out_pre <> lc_tau ind
+R150:150 msubst <> u:3 var
+prf 160:172 <> list_assoc_in
+binder 183:185 <> sub:4
+R192:198 out_pre <> typevar def
+binder 188:188 <> a:5
+R206:208 out_pre <> tau ind
+binder 202:202 <> u:6
+R250:253 Corelib.Init.Logic <> ::type_scope:x_'->'_x not
+R241:243 Corelib.Init.Logic <> ::type_scope:x_'='_x not
+R214:223 out_pre <> list_assoc def
+R238:240 msubst <> sub:4 var
+R236:236 msubst <> a:5 var
+R225:234 out_pre <> eq_typevar def
+R244:247 Corelib.Init.Datatypes <> Some constr
+R249:249 msubst <> u:6 var
+R254:255 Stdlib.Lists.List <> In def
+R264:266 msubst <> sub:4 var
+R257:257 Corelib.Init.Datatypes <> ::core_scope:'('_x_','_x_','_'..'_','_x_')' not
+R259:260 Corelib.Init.Datatypes <> ::core_scope:'('_x_','_x_','_'..'_','_x_')' not
+R262:262 Corelib.Init.Datatypes <> ::core_scope:'('_x_','_x_','_'..'_','_x_')' not
+R258:258 msubst <> a:5 var
+R261:261 msubst <> u:6 var
+R362:371 out_pre <> eq_typevar def
+R362:371 out_pre <> eq_typevar def
+prf 434:452 <> mtysubst_single_mut
+binder 463:463 <> a:7
+binder 465:465 <> u:8
+R470:470 Corelib.Init.Logic <> ::type_scope:x_'/\'_x not
+R528:535 Corelib.Init.Logic <> ::type_scope:x_'/\'_x not
+R597:597 Corelib.Init.Logic <> ::type_scope:x_'/\'_x not
+binder 478:478 <> T:9
+R508:510 Corelib.Init.Logic <> ::type_scope:x_'='_x not
+R481:492 out_pre <> mtysubst_tau def
+R500:501 Corelib.Init.Datatypes <> ::list_scope:x_'::'_x not
+R495:495 Corelib.Init.Datatypes <> ::core_scope:'('_x_','_x_','_'..'_','_x_')' not
+R497:497 Corelib.Init.Datatypes <> ::core_scope:'('_x_','_x_','_'..'_','_x_')' not
+R499:499 Corelib.Init.Datatypes <> ::core_scope:'('_x_','_x_','_'..'_','_x_')' not
+R496:496 msubst <> a:7 var
+R498:498 msubst <> u:8 var
+R502:504 Corelib.Init.Datatypes <> nil constr
+R507:507 msubst <> T:9 var
+R511:521 out_pre <> tysubst_tau def
+R523:523 msubst <> u:8 var
+R525:525 msubst <> a:7 var
+R527:527 msubst <> T:9 var
+binder 543:543 <> r:10
+R575:577 Corelib.Init.Logic <> ::type_scope:x_'='_x not
+R546:559 out_pre <> mtysubst_tyrcd def
+R567:568 Corelib.Init.Datatypes <> ::list_scope:x_'::'_x not
+R562:562 Corelib.Init.Datatypes <> ::core_scope:'('_x_','_x_','_'..'_','_x_')' not
+R564:564 Corelib.Init.Datatypes <> ::core_scope:'('_x_','_x_','_'..'_','_x_')' not
+R566:566 Corelib.Init.Datatypes <> ::core_scope:'('_x_','_x_','_'..'_','_x_')' not
+R563:563 msubst <> a:7 var
+R565:565 msubst <> u:8 var
+R569:571 Corelib.Init.Datatypes <> nil constr
+R574:574 msubst <> r:10 var
+R578:590 out_pre <> tysubst_tyrcd def
+R592:592 msubst <> u:8 var
+R594:594 msubst <> a:7 var
+R596:596 msubst <> r:10 var
+R627:642 out <> tau_tyrcd_mutind scheme
+R627:642 out <> tau_tyrcd_mutind scheme
+R687:696 out_pre <> eq_typevar def
+R723:726 Metalib.Metatheory <> ::coqeqdec_scope:x_'=='_x not
+R687:696 out_pre <> eq_typevar def
+R723:726 Metalib.Metatheory <> ::coqeqdec_scope:x_'=='_x not
+R723:726 Metalib.Metatheory <> ::coqeqdec_scope:x_'=='_x not
+prf 755:771 <> mtysubst_open_mut
+binder 782:784 <> sub:11
+R797:802 Corelib.Init.Logic <> ::type_scope:x_'->'_x not
+R787:792 msubst <> lc_sub def
+R794:796 msubst <> sub:11 var
+R803:803 Corelib.Init.Logic <> ::type_scope:x_'/\'_x not
+R935:942 Corelib.Init.Logic <> ::type_scope:x_'/\'_x not
+R1082:1082 Corelib.Init.Logic <> ::type_scope:x_'/\'_x not
+binder 811:811 <> T:12
+binder 813:813 <> n:13
+binder 815:815 <> U:14
+R863:870 Corelib.Init.Logic <> ::type_scope:x_'='_x not
+R818:829 out_pre <> mtysubst_tau def
+R831:833 msubst <> sub:11 var
+R836:855 out_pre <> open_tau_wrt_tau_rec def
+R857:857 msubst <> n:13 var
+R859:859 msubst <> U:14 var
+R861:861 msubst <> T:12 var
+R871:890 out_pre <> open_tau_wrt_tau_rec def
+R892:892 msubst <> n:13 var
+R895:906 out_pre <> mtysubst_tau def
+R908:910 msubst <> sub:11 var
+R912:912 msubst <> U:14 var
+R916:927 out_pre <> mtysubst_tau def
+R929:931 msubst <> sub:11 var
+R933:933 msubst <> T:12 var
+binder 950:950 <> r:15
+binder 952:952 <> n:16
+binder 954:954 <> U:17
+R1006:1013 Corelib.Init.Logic <> ::type_scope:x_'='_x not
+R957:970 out_pre <> mtysubst_tyrcd def
+R972:974 msubst <> sub:11 var
+R977:998 out_pre <> open_tyrcd_wrt_tau_rec def
+R1000:1000 msubst <> n:16 var
+R1002:1002 msubst <> U:17 var
+R1004:1004 msubst <> r:15 var
+R1014:1035 out_pre <> open_tyrcd_wrt_tau_rec def
+R1037:1037 msubst <> n:16 var
+R1040:1051 out_pre <> mtysubst_tau def
+R1053:1055 msubst <> sub:11 var
+R1057:1057 msubst <> U:17 var
+R1061:1074 out_pre <> mtysubst_tyrcd def
+R1076:1078 msubst <> sub:11 var
+R1080:1080 msubst <> r:15 var
+R1114:1129 out <> tau_tyrcd_mutind scheme
+R1114:1129 out <> tau_tyrcd_mutind scheme
+R1188:1199 Stdlib.Arith.Compare_dec <> lt_eq_lt_dec def
+R1188:1199 Stdlib.Arith.Compare_dec <> lt_eq_lt_dec def
+R1247:1256 out_pre <> list_assoc def
+R1258:1267 out_pre <> eq_typevar def
+R1247:1256 out_pre <> list_assoc def
+R1258:1267 out_pre <> eq_typevar def
+R1323:1361 out <> open_tau_wrt_tau_rec_degree_tau_wrt_tau thm
+R1323:1361 out <> open_tau_wrt_tau_rec_degree_tau_wrt_tau thm
+R1374:1393 out <> degree_tau_wrt_tau_O thm
+R1374:1393 out <> degree_tau_wrt_tau_O thm
+R1402:1429 out <> degree_tau_wrt_tau_of_lc_tau thm
+R1402:1429 out <> degree_tau_wrt_tau_of_lc_tau thm
+R1446:1458 msubst <> list_assoc_in thm
+R1446:1458 msubst <> list_assoc_in thm
+R1487:1505 msubst <> mtysubst_single_mut thm
+R1526:1542 msubst <> mtysubst_open_mut thm
